@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — architecture
 
-Status: accepted design baseline; application not implemented. Decisions and API contract: [Requirements](REQUIREMENTS.md). Test execution rules: [Test strategy](TEST-STRATEGY.md).
+Status: accepted design baseline; 3B.04 workspace scaffold prepared, application not implemented. Decisions and API contract: [Requirements](REQUIREMENTS.md). Test execution rules: [Test strategy](TEST-STRATEGY.md).
 
 ## 1. System boundaries
 
@@ -37,24 +37,25 @@ flowchart LR
 | `package.json`, `package-lock.json` | Root npm workspaces, tooling and lockfile |
 | `tsconfig.json`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.*` | Planned configuration; actual filenames finalized at implementation |
 
-Only documentation, ignore files and the documentation checker exist in this baseline. Create source/config/test directories when required. One npm lockfile; no pnpm config, no extra workspace or speculative abstraction. Root scripts coordinate app workspaces and test runners; avoid test discovery overlap between Vitest and Playwright.
+Documentation, ignore files, the documentation checker and minimal TypeScript workspace scaffolds exist. Create source/config/test directories when required. One npm lockfile; no pnpm config, no extra workspace or speculative abstraction. Root scripts coordinate app workspaces and test runners; avoid test discovery overlap between Vitest and Playwright.
 
 ## 3. Development and execution
 
 Reference environment: Node.js 26.15.0 / npm 11.21.3, Fedora workstation. Verify runtime support, package metadata and browser dependencies before installation. Fedora native browser compatibility is not yet demonstrated; validate Chromium first, then consider a supported Linux CI/container environment if necessary.
 
-Proposed root scripts, not runnable yet:
+Root scripts (foundation scripts require a successful dependency installation):
 
 | Script | Purpose |
 | --- | --- |
-| `dev` | Start frontend and backend |
-| `build` | Build both workspaces |
+| `dev` (planned) | Start frontend and backend |
+| `build` (planned) | Build both workspaces |
 | `lint`, `format:check`, `typecheck` | Static quality checks |
-| `test:unit`, `test:integration` | Non-interactive Vitest suites |
-| `test:api`, `test:e2e` | Separate Playwright projects/suites |
-| `validate` | Run applicable quality gates after configuration |
+| `test:unit`, `test:integration` (planned) | Non-interactive Vitest suites |
+| `test:api`, `test:e2e` (planned) | Separate Playwright projects/suites |
+| `docs:check` | Validate documentation structure and traceability |
+| `validate` | Run documentation, typecheck, lint and format checks; expand later |
 
-Use a committed root lockfile and `npm ci` after foundation setup. Exact versions, scripts, ports and runner images must be verified, not invented. The application and all tests must run without Cline/Ollama. Local AI is an optional development layer; it is not a security boundary or an offline guarantee.
+Use a committed root lockfile and `npm ci` after foundation setup. The foundation pins direct tooling versions; verify the registry metadata and resolved lockfile locally. Ports, app dependencies and runner images are selected in later milestones. The application and all tests must run without Cline/Ollama. Local AI is an optional development layer; it is not a security boundary or an offline guarantee.
 
 ## 4. Isolation and CI
 
