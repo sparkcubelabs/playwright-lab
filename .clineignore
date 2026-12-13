@@ -1,0 +1,32 @@
+# Context exclusions, not a security sandbox
+.git/
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+coverage/
+.nyc_output/
+.vite/
+.cache/
+playwright-report/
+blob-report/
+test-results/
+playwright/.auth/
+.playwright/
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.tgz
+*.zip
+*.tar
+*.tar.gz
+.idea/
+# Keep documentation, source, tests and lockfile available for targeted review.
