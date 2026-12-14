@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — test strategy
 
-Status: Vitest passed 35/35 and Playwright API passed 27/27 locally. Chromium smoke source prepared; browser launch and full-stack smoke validation pending. Full E2E suite remains planned. See [Requirements](REQUIREMENTS.md) and [Traceability](TRACEABILITY-MATRIX.md).
+Status: Vitest passed 35/35 and Playwright API passed 27/27 locally. Chromium smoke passed 1/1 locally. The 17 initial E2E traceability scenarios are implemented; execution remains pending. See [Requirements](REQUIREMENTS.md) and [Traceability](TRACEABILITY-MATRIX.md).
 
 ## 1. Scope and risk
 
@@ -35,7 +35,7 @@ Cover equivalence partitions, boundary lengths (title 0/1/100/101 after trim; de
 ## 3. Test isolation and data
 
 - Unit/integration: instantiate a fresh repository/service for each test; inject deterministic clock/ID sources where useful. Do not rely on wall-clock sleeps to check timestamps.
-- API: a test-scoped fixture creates a fresh repository/service/Express app and binds an HTTP server to port 0 on loopback. A fresh APIRequestContext sends real HTTP requests; teardown disposes context and closes the server. In-process repository seeding is limited to deterministic ordering and fault injection tests. Browser smoke: a fresh Express app and Vite preview of the built frontend start on loopback ephemeral ports per test; teardown closes both. Reuse this lifecycle for later browser journeys. Never expose a production-accessible reset endpoint.
+- API: a test-scoped fixture creates a fresh repository/service/Express app and binds an HTTP server to port 0 on loopback. A fresh APIRequestContext sends real HTTP requests; teardown disposes context and closes the server. In-process repository seeding is limited to deterministic ordering and fault injection tests. Browser: a fresh Express app and Vite preview of the built frontend start on loopback ephemeral ports per test; teardown closes both. The full browser suite reuses this lifecycle and a test-scoped TaskPage Page Object. Never expose a production-accessible reset endpoint.
 - One worker initially for shared-state Playwright tests. Do not run separate suites concurrently against the same mutable backend. Unique IDs alone do not isolate list/filter/statistics assertions. Fresh browser context does not reset backend state.
 - Arrange only the fixtures needed, run the operation, assert behavior, dispose contexts/processes in teardown even on failure. No production data. Tests must work alone and in any order.
 - Later enable isolated per-worker backend instances or equivalent data isolation, then demonstrate parallel execution. Transaction rollback applies only to future database-backed tests where appropriate.
@@ -50,7 +50,7 @@ Official reference: [Playwright best practices](https://playwright.dev/docs/best
 
 | Target | Status |
 | --- | --- |
-| Chromium | Initial local/CI target; smoke configuration prepared, native browser validation pending |
+| Chromium | Initial local/CI target; native Chromium smoke passed, 17 E2E scenarios await execution |
 | Firefox / WebKit | Later compatibility expansion |
 | Branded Safari / mobile | Not initial coverage; WebKit is not proof of Safari compatibility |
 
@@ -62,6 +62,6 @@ Planned: Playwright HTML and JUnit reports; retain traces/screenshots on failure
 
 Documentation gate: `python3 scripts/check_docs.py` checks structure and traceability; semantic review remains mandatory. Use `--baseline` before implementation.
 
-Entry: approved relevant requirements and decisions, implemented test target, verified dependencies, deterministic setup and reachable environment. Exit for initial release: in-scope criteria mapped to actual tests or review evidence; lint/typecheck/build pass; unit/integration/API and supported Chromium E2E pass; no unresolved blocking defects or high/critical dependency findings without documented human exception. Vitest and Playwright API are included in the local validation gate; Run `npm run test:browser` separately for Chromium smoke acceptance; full E2E and CI gates remain planned. Execution results require actual run evidence.
+Entry: approved relevant requirements and decisions, implemented test target, verified dependencies, deterministic setup and reachable environment. Exit for initial release: in-scope criteria mapped to actual tests or review evidence; lint/typecheck/build pass; unit/integration/API and supported Chromium E2E pass; no unresolved blocking defects or high/critical dependency findings without documented human exception. Vitest and Playwright API are included in the local validation gate; Run `npm run test:browser` separately for Chromium smoke and full E2E acceptance; CI gates remain planned. Execution results require actual run evidence.
 
 Run `npm audit` from first dependency installation, review all findings and installation scripts, retain lockfile; audit is a point-in-time check. Do not introduce thresholds or claim absence of risk. Performance benchmarking and broader observability are deferred. See [AGENTS.md](../AGENTS.md) for approval and reporting policy.

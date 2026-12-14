@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — requirements specification
 
-Status: accepted requirements and design baseline. Application, Vitest and Playwright API test sources exist; automated execution evidence is recorded separately. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
+Status: accepted requirements and design baseline. Application, Vitest, Playwright API and initial Chromium E2E test sources exist; automated execution evidence is recorded separately. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
 
 ## 1. Scope
 

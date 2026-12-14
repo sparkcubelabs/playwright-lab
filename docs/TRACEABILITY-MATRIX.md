@@ -1,35 +1,35 @@
 # Sparkcube Task Manager — traceability matrix
 
-Status: mixed PLANNED / IMPLEMENTED. This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Five unit/integration IDs and 27 API IDs have test sources. Vitest passed 35/35 locally; API execution evidence is pending. Browser test cases remain planned. All initial decisions are recorded; deferred scope is excluded.
+Status: all 49 planned test IDs have implementation sources. This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Vitest passed 35/35, Playwright API 27/27 and Chromium infrastructure smoke 1/1 locally before 3B.09. The 17 browser traceability tests await execution. The five non-test verification checks remain planned. Deferred scope is excluded.
 
 ## 1. Functional traceability
 
 | FR ID | AC ID | Test case ID | Layer | Verification objective | Status |
 | --- | --- | --- | --- | --- | --- |
-| FR-001 | AC-FR001-01 | TC-E2E-FR001-01 | E2E | Seed tasks; assert each visible title, status and priority. | PLANNED |
+| FR-001 | AC-FR001-01 | TC-E2E-FR001-01 | E2E | Seed tasks; assert each visible title, status and priority. | IMPLEMENTED |
 | FR-001 | AC-FR001-01 | TC-API-FR001-01 | API | GET list returns 200 with expected task objects. | IMPLEMENTED |
-| FR-001 | AC-FR001-02 | TC-E2E-FR001-02 | E2E | Empty backend state displays empty message. | PLANNED |
-| FR-001 | AC-FR001-03 | TC-E2E-FR001-03 | E2E | Hold list response; assert loading indicator before release. | PLANNED |
+| FR-001 | AC-FR001-02 | TC-E2E-FR001-02 | E2E | Empty backend state displays empty message. | IMPLEMENTED |
+| FR-001 | AC-FR001-03 | TC-E2E-FR001-03 | E2E | Hold list response; assert loading indicator before release. | IMPLEMENTED |
 | FR-002 | AC-FR002-01 | TC-API-FR002-01 | API | POST valid explicit fields; verify 201, returned task and retrieval. | IMPLEMENTED |
 | FR-002 | AC-FR002-02 | TC-API-FR002-02 | API | POST empty/101-character title; verify 400 problem response and no creation. | IMPLEMENTED |
-| FR-002 | AC-FR002-03 | TC-E2E-FR002-03 | E2E | Create valid task in UI; verify it appears in list. | PLANNED |
+| FR-002 | AC-FR002-03 | TC-E2E-FR002-03 | E2E | Create valid task in UI; verify it appears in list. | IMPLEMENTED |
 | FR-003 | AC-FR003-01 | TC-API-FR003-01 | API | PATCH supplied valid edit; verify 200 and updated fields. | IMPLEMENTED |
-| FR-003 | AC-FR003-01 | TC-E2E-FR003-01 | E2E | Edit task through UI; verify visible result. | PLANNED |
+| FR-003 | AC-FR003-01 | TC-E2E-FR003-01 | E2E | Edit task through UI; verify visible result. | IMPLEMENTED |
 | FR-003 | AC-FR003-02 | TC-API-FR003-02 | API | PATCH missing valid UUID; verify 404. | IMPLEMENTED |
 | FR-003 | AC-FR003-03 | TC-API-FR003-03 | API | PATCH invalid title; verify 400 and original task unchanged. | IMPLEMENTED |
 | FR-004 | AC-FR004-01 | TC-API-FR004-01 | API | DELETE existing ID; verify 204 empty body and absence in list. | IMPLEMENTED |
-| FR-004 | AC-FR004-01 | TC-E2E-FR004-01 | E2E | Confirm deletion of existing task; verify it disappears. | PLANNED |
-| FR-004 | AC-FR004-01 | TC-E2E-FR004-03 | E2E | Verify accessible deletion confirmation dialog; cancel leaves data unchanged (D-UI-001). | PLANNED |
+| FR-004 | AC-FR004-01 | TC-E2E-FR004-01 | E2E | Confirm deletion of existing task; verify it disappears. | IMPLEMENTED |
+| FR-004 | AC-FR004-01 | TC-E2E-FR004-03 | E2E | Verify accessible deletion confirmation dialog; cancel leaves data unchanged (D-UI-001). | IMPLEMENTED |
 | FR-004 | AC-FR004-02 | TC-API-FR004-02 | API | DELETE missing valid UUID; verify 404. | IMPLEMENTED |
 | FR-005 | AC-FR005-01 | TC-API-FR005-01 | API | Set each allowed enum; verify returned and retrieved status. | IMPLEMENTED |
-| FR-005 | AC-FR005-01 | TC-E2E-FR005-01 | E2E | Change task status through UI; verify visible status. | PLANNED |
+| FR-005 | AC-FR005-01 | TC-E2E-FR005-01 | E2E | Change task status through UI; verify visible status. | IMPLEMENTED |
 | FR-005 | AC-FR005-02 | TC-API-FR005-02 | API | PATCH unsupported status; verify 400 and unchanged task. | IMPLEMENTED |
 | FR-005 | AC-FR005-03 | TC-INT-FR005-03 | INT | Use controlled clock; verify updatedAt advances on status change. | IMPLEMENTED |
 | FR-006 | AC-FR006-01 | TC-API-FR006-01 | API | Filter by valid status; assert exact matching set. | IMPLEMENTED |
-| FR-006 | AC-FR006-01 | TC-E2E-FR006-01 | E2E | Select status filter; verify matching visible tasks. | PLANNED |
+| FR-006 | AC-FR006-01 | TC-E2E-FR006-01 | E2E | Select status filter; verify matching visible tasks. | IMPLEMENTED |
 | FR-006 | AC-FR006-02 | TC-API-FR006-02 | API | Omit filter; verify all seeded tasks returned. | IMPLEMENTED |
 | FR-007 | AC-FR007-01 | TC-API-FR007-01 | API | Search title substring with different case; verify exact set. | IMPLEMENTED |
-| FR-007 | AC-FR007-01 | TC-E2E-FR007-01 | E2E | Search title through UI; verify visible matches. | PLANNED |
+| FR-007 | AC-FR007-01 | TC-E2E-FR007-01 | E2E | Search title through UI; verify visible matches. | IMPLEMENTED |
 | FR-007 | AC-FR007-02 | TC-API-FR007-02 | API | Empty query returns all seeded tasks. | IMPLEMENTED |
 | FR-007 | AC-FR007-03 | TC-API-FR007-03 | API | Nonmatching query returns empty tasks array. | IMPLEMENTED |
 | FR-008 | AC-FR008-01 | TC-UNIT-FR008-01 | UNIT | Trim whitespace-only title; reject. | IMPLEMENTED |
@@ -37,12 +37,12 @@ Status: mixed PLANNED / IMPLEMENTED. This matrix references the canonical accept
 | FR-008 | AC-FR008-02 | TC-UNIT-FR008-02 | UNIT | Accept trimmed lengths 1/100; reject 101. | IMPLEMENTED |
 | FR-008 | AC-FR008-03 | TC-UNIT-FR008-03 | UNIT | Accept 500-character description; reject 501. | IMPLEMENTED |
 | FR-008 | AC-FR008-03 | TC-API-FR008-03 | API | POST 501-character description; verify 400. | IMPLEMENTED |
-| FR-009 | AC-FR009-01 | TC-E2E-FR009-01 | E2E | Verify empty UI with no tasks (can share scenario with AC-FR001-02). | PLANNED |
-| FR-009 | AC-FR009-02 | TC-E2E-FR009-02 | E2E | Verify loading UI while controlled response is pending. | PLANNED |
-| FR-009 | AC-FR009-03 | TC-E2E-FR009-03 | E2E | Exercise non-2xx and network failure separately; verify visible error in both cases (D-UI-001). | PLANNED |
+| FR-009 | AC-FR009-01 | TC-E2E-FR009-01 | E2E | Verify empty UI with no tasks (can share scenario with AC-FR001-02). | IMPLEMENTED |
+| FR-009 | AC-FR009-02 | TC-E2E-FR009-02 | E2E | Verify loading UI while controlled response is pending. | IMPLEMENTED |
+| FR-009 | AC-FR009-03 | TC-E2E-FR009-03 | E2E | Exercise non-2xx and network failure separately; verify visible error in both cases (D-UI-001). | IMPLEMENTED |
 | FR-010 | AC-FR010-01 | TC-UNIT-FR010-01 | UNIT | Compute totals by status and priority from known fixture; statistics reflect filtered task list (D-UI-001). | IMPLEMENTED |
-| FR-010 | AC-FR010-01 | TC-E2E-FR010-01 | E2E | Verify total, status and priority counts against displayed tasks before and after filtering (D-UI-001). | PLANNED |
-| FR-010 | AC-FR010-02 | TC-E2E-FR010-02 | E2E | Mutate list through UI; verify updated statistics. | PLANNED |
+| FR-010 | AC-FR010-01 | TC-E2E-FR010-01 | E2E | Verify total, status and priority counts against displayed tasks before and after filtering (D-UI-001). | IMPLEMENTED |
+| FR-010 | AC-FR010-02 | TC-E2E-FR010-02 | E2E | Mutate list through UI; verify updated statistics. | IMPLEMENTED |
 
 ## 2. Non-functional and API contract verification
 
@@ -54,9 +54,9 @@ These entries include review and CI gates; they are not all executable test case
 | NFR-002 | CHECK-NFR002-01 | Execute independently and in changed order; inspect state isolation and report flakes. | PLANNED |
 | NFR-003 | CHECK-NFR003-01 | Review application/test boundaries and dependency direction. | PLANNED |
 | NFR-004 | TC-API-NFR004-01 | Verify problem content type, status and no sensitive internals in errors. | IMPLEMENTED |
-| NFR-004 | TC-E2E-NFR004-02 | Verify user-supplied text is rendered safely, not executed. | PLANNED |
+| NFR-004 | TC-E2E-NFR004-02 | Verify user-supplied text is rendered safely, not executed. | IMPLEMENTED |
 | NFR-005 | CHECK-NFR005-01 | Run supported Chromium suite; additional browsers later. | PLANNED |
-| NFR-006 | TC-E2E-NFR006-01 | Verify accessible form names and keyboard interactions; review semantic HTML. | PLANNED |
+| NFR-006 | TC-E2E-NFR006-01 | Verify accessible form names and keyboard interactions; review semantic HTML. | IMPLEMENTED |
 | NFR-007 | CHECK-NFR007-01 | Review install scripts, lockfile, registry metadata and npm audit output. | PLANNED |
 | API contract | TC-API-CONTRACT-01 | GET /api/health returns 200 and expected status body. | IMPLEMENTED |
 | API contract | TC-API-CONTRACT-02 | GET /api/tasks/:id returns expected task or 404 for missing valid UUID. | IMPLEMENTED |

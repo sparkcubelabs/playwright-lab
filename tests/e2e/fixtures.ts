@@ -6,6 +6,7 @@ import { test as base, expect } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 import { preview } from 'vite';
 import { createApp } from '../../apps/backend/src/app.js';
+import { TaskPage } from './task-page.js';
 
 const frontendRoot = fileURLToPath(new URL('../../apps/frontend/', import.meta.url));
 
@@ -16,7 +17,10 @@ interface BrowserLab {
 }
 
 // A fresh real API and built frontend per test. No development servers are reused.
-export const test = base.extend<{ lab: BrowserLab }>({
+export const test = base.extend<{ lab: BrowserLab; taskPage: TaskPage }>({
+  taskPage: async ({ page, lab }, use) => {
+    await use(new TaskPage(page, lab.webURL));
+  },
   lab: async ({ playwright }, use) => {
     await access(new URL('../../apps/frontend/dist/index.html', import.meta.url));
     const backend = createServer(createApp());

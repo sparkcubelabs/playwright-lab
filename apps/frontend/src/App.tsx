@@ -161,8 +161,9 @@ export function App() {
             <input value={search} onChange={(event) => setSearch(event.target.value)} />
           </label>
           <label>
-            Filter by status
+            <span id="status-filter-label">Filter by status</span>
             <select
+              aria-labelledby="status-filter-label"
               value={status}
               onChange={(event) =>
                 setStatus(statuses.find((value) => value === event.target.value) ?? '')
