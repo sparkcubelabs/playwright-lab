@@ -14,19 +14,21 @@
   "scripts": {
     "docs:check": "python3 scripts/check_docs.py",
     "typecheck": "npm run typecheck --workspaces && tsc --project tsconfig.tests.json",
-    "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" apps/frontend/vite.config.ts \"tests/{unit,integration}/**/*.ts\" vitest.config.ts eslint.config.mjs --max-warnings 0",
-    "format:check": "prettier --check package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts \"tests/{unit,integration}/**/*.ts\"",
-    "validate": "npm run docs:check && npm run typecheck && npm run lint && npm run format:check && npm test",
+    "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" apps/frontend/vite.config.ts \"tests/{unit,integration,api}/**/*.ts\" vitest.config.ts playwright.config.ts eslint.config.mjs --max-warnings 0",
+    "format:check": "prettier --check package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts playwright.config.ts \"tests/{unit,integration,api}/**/*.ts\"",
+    "validate": "npm run docs:check && npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:api",
     "dev:api": "npm run dev --workspace @sparkcubelabs/backend",
     "dev:web": "npm run dev --workspace @sparkcubelabs/frontend",
     "build": "npm run build --workspaces",
-    "format": "prettier --write package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts \"tests/{unit,integration}/**/*.ts\"",
+    "format": "prettier --write package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts playwright.config.ts \"tests/{unit,integration,api}/**/*.ts\"",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit/",
-    "test:integration": "vitest run tests/integration/"
+    "test:integration": "vitest run tests/integration/",
+    "test:api": "playwright test --config playwright.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "prettier": "3.10.2",

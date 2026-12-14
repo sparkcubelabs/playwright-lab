@@ -4,7 +4,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 
 ## Current status
 
-**Phase 3B.06 — Vitest unit and integration test sources prepared; local execution pending.** Phase 3B.05 requires local acceptance before this patch is applied. The requirements and decision baseline is unchanged. Playwright suites and CI remain planned.
+**Phase 3B.07 — Playwright API test sources prepared; local execution pending.** Phase 3B.06 passed 35/35 Vitest tests on the reference workstation. Browser suites and CI remain planned.
 
 ## Architecture and quality engineering
 
@@ -59,7 +59,7 @@ npm run dev:web
 
 Open <http://127.0.0.1:43100>. API health: <http://127.0.0.1:43101/api/health>. Both servers bind to loopback. Vite proxies `/api` to port 43101. If overriding the API port with `PORT`, set the same value in both server terminals and the smoke-check environment. Stop the servers with Ctrl+C; restarting the backend clears all tasks. Backend development command builds once and starts the server; restart it after source changes. The frontend preview server is available via `npm run preview --workspace @sparkcubelabs/frontend` on port 43102 after building (the backend must also be running).
 
-The documentation checker validates identifiers and traceability, not application correctness. `validate` runs static quality gates and Vitest; `build` is separate. Run `npm run test:unit` or `npm run test:integration` independently. Tests require no running app server. Playwright is a later milestone. No application deployment or external service is required.
+The documentation checker validates identifiers and traceability, not application correctness. `validate` runs static quality gates, Vitest and Playwright API tests; `build` is separate. Run `npm run test:unit`, `npm run test:integration` or `npm run test:api` independently. API tests start fresh loopback HTTP servers on OS-assigned ports and require no browser download or running app server. No application deployment or external service is required.
 
 ## Roadmap
 
@@ -70,8 +70,9 @@ The documentation checker validates identifiers and traceability, not applicatio
 | 3B.03 Engineering governance baseline | Complete |
 | 3B.04 TypeScript / npm workspace foundation | Complete |
 | 3B.05 Task Manager application | Accepted before 3B.06 |
-| 3B.06 Vitest unit and integration | Source prepared; local validation pending |
-| 3B.07–3B.11 Layered tests, reporting, CI | Planned |
+| 3B.06 Vitest unit and integration | Complete: 35/35 tests passed |
+| 3B.07 Playwright API tests | Source prepared; local validation pending |
+| 3B.08–3B.11 Browser tests, reporting, CI | Planned |
 | 3B.12–3B.15 Rules, skills, independent review, MCP | Planned |
 | 3B.16–3B.17 Advanced testing and portfolio release | Planned |
 

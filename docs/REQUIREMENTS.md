@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — requirements specification
 
-Status: accepted requirements and design baseline. Application and initial Vitest sources exist; automated execution evidence is recorded separately. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
+Status: accepted requirements and design baseline. Application, Vitest and Playwright API test sources exist; automated execution evidence is recorded separately. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
 
 ## 1. Scope
 
@@ -135,7 +135,7 @@ Returned tasks include all server-owned and required fields; description may be 
 
 ## 5. API contract
 
-All paths below are relative to the backend base URL. Successful JSON responses use application/json; DELETE 204 has no response body. The following contracts reflect the accepted decisions; application source is prepared; execution is pending.
+All paths below are relative to the backend base URL. Successful JSON responses use application/json; DELETE 204 has no response body. The following contracts reflect the accepted decisions; application source exists; execution evidence is recorded separately.
 
 | Method | Path | Request | Success | Expected errors |
 | --- | --- | --- | --- | --- |
