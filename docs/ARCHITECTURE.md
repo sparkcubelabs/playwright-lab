@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — architecture
 
-Status: accepted design baseline; 3B.04 workspace scaffold prepared, application not implemented. Decisions and API contract: [Requirements](REQUIREMENTS.md). Test execution rules: [Test strategy](TEST-STRATEGY.md).
+Status: accepted design baseline; 3B.05 application source prepared; local build and smoke validation pending. Decisions and API contract: [Requirements](REQUIREMENTS.md). Test execution rules: [Test strategy](TEST-STRATEGY.md).
 
 ## 1. System boundaries
 
@@ -19,7 +19,9 @@ flowchart LR
 - Frontend: simple React SPA, built-in hooks, native fetch preferred; render accessible forms, task list, filters and states. No additional routing/state/styling dependency unless justified and approved.
 - Backend: Express routes, input validation, task service and repository interface; central error handling. Server-owned IDs and timestamps. Use RFC 9457 errors per contract.
 - Repository: fresh in-memory instance for initial local runs; data is lost on restart. Design the smallest interface needed by CRUD; PostgreSQL replacement is a later milestone, not an implemented feature.
-- API: planned same-origin relative `/api` requests through Vite's development proxy; configure loopback host/ports explicitly in implementation. If cross-origin access is needed, approve a narrow policy. No production deployment or authentication at this stage.
+- API: same-origin relative `/api` requests through Vite's development/preview proxy; frontend 127.0.0.1:43100 (preview 43102), backend 127.0.0.1:43101. These dedicated development defaults avoid the observed port 3001 conflict; any `PORT` override must match in both processes. If cross-origin access is needed, approve a narrow policy. No production deployment or authentication at this stage.
+
+Implementation details for this local lab: JavaScript string length (UTF-16 code units) is used for title and description limits; UUID input is checked for canonical hexadecimal group syntax and normalized to lowercase. PATCH checks the resource ID/existence before field validation (JSON parsing occurs first); update timestamps advance at least one millisecond. JSON bodies are limited to 16 KiB, with invalid requests mapped to HTTP 400. Each `createApp()` call creates a fresh repository by default; tests may inject a service and deterministic clock/ID generator. No test-only HTTP routes.
 
 ## 2. Repository boundaries (target)
 
@@ -37,29 +39,29 @@ flowchart LR
 | `package.json`, `package-lock.json` | Root npm workspaces, tooling and lockfile |
 | `tsconfig.json`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.*` | Planned configuration; actual filenames finalized at implementation |
 
-Documentation, ignore files, the documentation checker and minimal TypeScript workspace scaffolds exist. Create source/config/test directories when required. One npm lockfile; no pnpm config, no extra workspace or speculative abstraction. Root scripts coordinate app workspaces and test runners; avoid test discovery overlap between Vitest and Playwright.
+Documentation, the checker, workspace foundation and application source exist; automated tests and CI remain planned. Create source/config/test directories when required. One npm lockfile; no pnpm config, no extra workspace or speculative abstraction. Root scripts coordinate app workspaces and test runners; avoid test discovery overlap between Vitest and Playwright.
 
 ## 3. Development and execution
 
 Reference environment: Node.js 26.15.0 / npm 11.21.3, Fedora workstation. Verify runtime support, package metadata and browser dependencies before installation. Fedora native browser compatibility is not yet demonstrated; validate Chromium first, then consider a supported Linux CI/container environment if necessary.
 
-Root scripts (foundation scripts require a successful dependency installation):
+Root scripts (require successful dependency installation):
 
 | Script | Purpose |
 | --- | --- |
-| `dev` (planned) | Start frontend and backend |
-| `build` (planned) | Build both workspaces |
+| `dev:api`, `dev:web` | Start backend and frontend in separate terminals |
+| `build` | Build both workspaces |
 | `lint`, `format:check`, `typecheck` | Static quality checks |
 | `test:unit`, `test:integration` (planned) | Non-interactive Vitest suites |
 | `test:api`, `test:e2e` (planned) | Separate Playwright projects/suites |
 | `docs:check` | Validate documentation structure and traceability |
 | `validate` | Run documentation, typecheck, lint and format checks; expand later |
 
-Use a committed root lockfile and `npm ci` after foundation setup. The foundation pins direct tooling versions; verify the registry metadata and resolved lockfile locally. Ports, app dependencies and runner images are selected in later milestones. The application and all tests must run without Cline/Ollama. Local AI is an optional development layer; it is not a security boundary or an offline guarantee.
+Use a committed root lockfile and `npm ci` after foundation setup. The foundation pins direct tooling versions; verify the registry metadata and resolved lockfile locally. Application ports and direct dependencies are pinned in the implementation; runner images are selected later. The application and all tests must run without Cline/Ollama. Local AI is an optional development layer; it is not a security boundary or an offline guarantee.
 
 ## 4. Isolation and CI
 
-Vitest creates fresh repository/service instances per test. API and E2E suites use controlled backend state; see [Test strategy](TEST-STRATEGY.md#3-test-isolation-and-data). Shared in-memory backend tests run with one worker and no concurrent suites sharing that instance. Later, each worker can use a separate backend/port or equivalent isolation. No production-accessible reset route.
+Future Vitest tests create fresh repository/service instances per test. API and E2E suites use controlled backend state; see [Test strategy](TEST-STRATEGY.md#3-test-isolation-and-data). Shared in-memory backend tests run with one worker and no concurrent suites sharing that instance. Later, each worker can use a separate backend/port or equivalent isolation. No production-accessible reset route.
 
 GitHub Actions is planned to execute checkout, verified Node/npm setup, `npm ci`, lint/format check, typecheck, build, audit, unit/integration, API and Chromium E2E. Separate jobs need their own app processes, ports, dependencies and browser setup; share artifacts, not mutable app state. Select maintained actions and verified versions at CI implementation. Upload test evidence even on failure. No workflow exists yet.
 

@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — requirements specification
 
-Status: accepted requirements and design baseline. No implementation or execution evidence exists. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
+Status: accepted requirements and design baseline. Application source is prepared in 3B.05; runtime acceptance and automated execution evidence are pending. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
 
 ## 1. Scope
 
@@ -133,9 +133,9 @@ The application SHALL display summary statistics for the task list.
 
 Returned tasks include all server-owned and required fields; description may be absent. POST inputs and PATCH semantics are defined below. All initial design decisions are recorded in section 6.
 
-## 5. API contract (not implemented)
+## 5. API contract
 
-All paths below are relative to the backend base URL. Successful JSON responses use application/json; DELETE 204 has no response body. The following contracts reflect the accepted decisions; implementation and execution are pending.
+All paths below are relative to the backend base URL. Successful JSON responses use application/json; DELETE 204 has no response body. The following contracts reflect the accepted decisions; application source is prepared; execution is pending.
 
 | Method | Path | Request | Success | Expected errors |
 | --- | --- | --- | --- | --- |
