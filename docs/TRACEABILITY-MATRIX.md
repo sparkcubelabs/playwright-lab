@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — traceability matrix
 
-Status: PLANNED. This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. No test cases have been implemented or executed. All initial decisions are recorded; deferred scope is excluded.
+Status: mixed PLANNED / IMPLEMENTED. This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Five unit/integration IDs have test sources; local execution evidence pending. Playwright test cases remain planned. All initial decisions are recorded; deferred scope is excluded.
 
 ## 1. Functional traceability
 
@@ -24,7 +24,7 @@ Status: PLANNED. This matrix references the canonical acceptance criteria in [RE
 | FR-005 | AC-FR005-01 | TC-API-FR005-01 | API | Set each allowed enum; verify returned and retrieved status. | PLANNED |
 | FR-005 | AC-FR005-01 | TC-E2E-FR005-01 | E2E | Change task status through UI; verify visible status. | PLANNED |
 | FR-005 | AC-FR005-02 | TC-API-FR005-02 | API | PATCH unsupported status; verify 400 and unchanged task. | PLANNED |
-| FR-005 | AC-FR005-03 | TC-INT-FR005-03 | INT | Use controlled clock; verify updatedAt advances on status change. | PLANNED |
+| FR-005 | AC-FR005-03 | TC-INT-FR005-03 | INT | Use controlled clock; verify updatedAt advances on status change. | IMPLEMENTED |
 | FR-006 | AC-FR006-01 | TC-API-FR006-01 | API | Filter by valid status; assert exact matching set. | PLANNED |
 | FR-006 | AC-FR006-01 | TC-E2E-FR006-01 | E2E | Select status filter; verify matching visible tasks. | PLANNED |
 | FR-006 | AC-FR006-02 | TC-API-FR006-02 | API | Omit filter; verify all seeded tasks returned. | PLANNED |
@@ -32,15 +32,15 @@ Status: PLANNED. This matrix references the canonical acceptance criteria in [RE
 | FR-007 | AC-FR007-01 | TC-E2E-FR007-01 | E2E | Search title through UI; verify visible matches. | PLANNED |
 | FR-007 | AC-FR007-02 | TC-API-FR007-02 | API | Empty query returns all seeded tasks. | PLANNED |
 | FR-007 | AC-FR007-03 | TC-API-FR007-03 | API | Nonmatching query returns empty tasks array. | PLANNED |
-| FR-008 | AC-FR008-01 | TC-UNIT-FR008-01 | UNIT | Trim whitespace-only title; reject. | PLANNED |
+| FR-008 | AC-FR008-01 | TC-UNIT-FR008-01 | UNIT | Trim whitespace-only title; reject. | IMPLEMENTED |
 | FR-008 | AC-FR008-01 | TC-API-FR008-01 | API | POST whitespace-only title; verify 400. | PLANNED |
-| FR-008 | AC-FR008-02 | TC-UNIT-FR008-02 | UNIT | Accept trimmed lengths 1/100; reject 101. | PLANNED |
-| FR-008 | AC-FR008-03 | TC-UNIT-FR008-03 | UNIT | Accept 500-character description; reject 501. | PLANNED |
+| FR-008 | AC-FR008-02 | TC-UNIT-FR008-02 | UNIT | Accept trimmed lengths 1/100; reject 101. | IMPLEMENTED |
+| FR-008 | AC-FR008-03 | TC-UNIT-FR008-03 | UNIT | Accept 500-character description; reject 501. | IMPLEMENTED |
 | FR-008 | AC-FR008-03 | TC-API-FR008-03 | API | POST 501-character description; verify 400. | PLANNED |
 | FR-009 | AC-FR009-01 | TC-E2E-FR009-01 | E2E | Verify empty UI with no tasks (can share scenario with AC-FR001-02). | PLANNED |
 | FR-009 | AC-FR009-02 | TC-E2E-FR009-02 | E2E | Verify loading UI while controlled response is pending. | PLANNED |
 | FR-009 | AC-FR009-03 | TC-E2E-FR009-03 | E2E | Exercise non-2xx and network failure separately; verify visible error in both cases (D-UI-001). | PLANNED |
-| FR-010 | AC-FR010-01 | TC-UNIT-FR010-01 | UNIT | Compute totals by status and priority from known fixture; statistics reflect filtered task list (D-UI-001). | PLANNED |
+| FR-010 | AC-FR010-01 | TC-UNIT-FR010-01 | UNIT | Compute totals by status and priority from known fixture; statistics reflect filtered task list (D-UI-001). | IMPLEMENTED |
 | FR-010 | AC-FR010-01 | TC-E2E-FR010-01 | E2E | Verify total, status and priority counts against displayed tasks before and after filtering (D-UI-001). | PLANNED |
 | FR-010 | AC-FR010-02 | TC-E2E-FR010-02 | E2E | Mutate list through UI; verify updated statistics. | PLANNED |
 

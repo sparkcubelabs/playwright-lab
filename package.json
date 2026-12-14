@@ -13,14 +13,17 @@
   },
   "scripts": {
     "docs:check": "python3 scripts/check_docs.py",
-    "typecheck": "npm run typecheck --workspaces",
-    "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" apps/frontend/vite.config.ts eslint.config.mjs --max-warnings 0",
-    "format:check": "prettier --check package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts",
-    "validate": "npm run docs:check && npm run typecheck && npm run lint && npm run format:check",
+    "typecheck": "npm run typecheck --workspaces && tsc --project tsconfig.tests.json",
+    "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" apps/frontend/vite.config.ts \"tests/{unit,integration}/**/*.ts\" vitest.config.ts eslint.config.mjs --max-warnings 0",
+    "format:check": "prettier --check package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts \"tests/{unit,integration}/**/*.ts\"",
+    "validate": "npm run docs:check && npm run typecheck && npm run lint && npm run format:check && npm test",
     "dev:api": "npm run dev --workspace @sparkcubelabs/backend",
     "dev:web": "npm run dev --workspace @sparkcubelabs/frontend",
     "build": "npm run build --workspaces",
-    "format": "prettier --write package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts"
+    "format": "prettier --write package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts \"tests/{unit,integration}/**/*.ts\"",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit/",
+    "test:integration": "vitest run tests/integration/"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -28,6 +31,8 @@
     "eslint": "10.17.0",
     "prettier": "3.10.2",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
   }
 }

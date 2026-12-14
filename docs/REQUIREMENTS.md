@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — requirements specification
 
-Status: accepted requirements and design baseline. Application source is prepared in 3B.05; runtime acceptance and automated execution evidence are pending. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
+Status: accepted requirements and design baseline. Application and initial Vitest sources exist; automated execution evidence is recorded separately. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
 
 ## 1. Scope
 

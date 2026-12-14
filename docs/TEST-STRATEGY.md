@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — test strategy
 
-Status: planned application testing. No application tests have been implemented or executed. See [Requirements](REQUIREMENTS.md) and [Traceability](TRACEABILITY-MATRIX.md).
+Status: Vitest unit and integration sources implemented; local execution evidence pending. Playwright suites remain planned. See [Requirements](REQUIREMENTS.md) and [Traceability](TRACEABILITY-MATRIX.md).
 
 ## 1. Scope and risk
 
@@ -62,6 +62,6 @@ Planned: Playwright HTML and JUnit reports; retain traces/screenshots on failure
 
 Documentation gate: `python3 scripts/check_docs.py` checks structure and traceability; semantic review remains mandatory. Use `--baseline` before implementation.
 
-Entry: approved relevant requirements and decisions, implemented test target, verified dependencies, deterministic setup and reachable environment. Exit for initial release: in-scope criteria mapped to actual tests or review evidence; lint/typecheck/build pass; unit/integration/API and supported Chromium E2E pass; no unresolved blocking defects or high/critical dependency findings without documented human exception. All gates are planned, not current results.
+Entry: approved relevant requirements and decisions, implemented test target, verified dependencies, deterministic setup and reachable environment. Exit for initial release: in-scope criteria mapped to actual tests or review evidence; lint/typecheck/build pass; unit/integration/API and supported Chromium E2E pass; no unresolved blocking defects or high/critical dependency findings without documented human exception. Vitest is included in the local validation gate; API/E2E and CI gates remain planned. Execution results require actual run evidence.
 
 Run `npm audit` from first dependency installation, review all findings and installation scripts, retain lockfile; audit is a point-in-time check. Do not introduce thresholds or claim absence of risk. Performance benchmarking and broader observability are deferred. See [AGENTS.md](../AGENTS.md) for approval and reporting policy.
