@@ -4,7 +4,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 
 ## Current status
 
-**Phase 3B.07 — Playwright API test sources prepared; local execution pending.** Phase 3B.06 passed 35/35 Vitest tests on the reference workstation. Browser suites and CI remain planned.
+**Phase 3B.08 — Chromium configuration and browser smoke test prepared; local browser validation pending.** Phase 3B.07 passed 35/35 Vitest and 27/27 Playwright API tests on the reference workstation. Full browser journeys and CI remain planned.
 
 ## Architecture and quality engineering
 
@@ -61,6 +61,19 @@ Open <http://127.0.0.1:43100>. API health: <http://127.0.0.1:43101/api/health>. 
 
 The documentation checker validates identifiers and traceability, not application correctness. `validate` runs static quality gates, Vitest and Playwright API tests; `build` is separate. Run `npm run test:unit`, `npm run test:integration` or `npm run test:api` independently. API tests start fresh loopback HTTP servers on OS-assigned ports and require no browser download or running app server. No application deployment or external service is required.
 
+## Browser testing (Chromium)
+
+Install the browser for the pinned Playwright version as your regular user:
+
+```bash
+npm run browser:install
+npm run test:browser
+```
+
+The browser command builds the frontend and runs the separate Chromium configuration. It creates fresh Express and Vite preview servers on loopback with ephemeral ports per test. No running development servers, reset endpoint or external target is needed. Browser smoke evidence is distinct from full E2E requirement coverage. `npm run validate` remains browser-independent; run both commands for browser acceptance.
+
+Fedora is not an officially supported Playwright Linux distribution. Native Chromium compatibility must be established locally; if the browser reports missing system libraries, use a supported Debian/Ubuntu runner or a version-matched Playwright container rather than running Ubuntu-specific dependency installation on Fedora. See [Playwright system requirements](https://playwright.dev/docs/intro#system-requirements).
+
 ## Roadmap
 
 | Milestone | State |
@@ -71,8 +84,9 @@ The documentation checker validates identifiers and traceability, not applicatio
 | 3B.04 TypeScript / npm workspace foundation | Complete |
 | 3B.05 Task Manager application | Accepted before 3B.06 |
 | 3B.06 Vitest unit and integration | Complete: 35/35 tests passed |
-| 3B.07 Playwright API tests | Source prepared; local validation pending |
-| 3B.08–3B.11 Browser tests, reporting, CI | Planned |
+| 3B.07 Playwright API tests | Complete: 27/27 tests passed |
+| 3B.08 Chromium browser configuration | Source prepared; local validation pending |
+| 3B.09–3B.11 E2E tests, reporting, CI | Planned |
 | 3B.12–3B.15 Rules, skills, independent review, MCP | Planned |
 | 3B.16–3B.17 Advanced testing and portfolio release | Planned |
 

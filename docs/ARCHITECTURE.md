@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — architecture
 
-Status: accepted design baseline; 3B.07 API test sources prepared; local execution pending. Decisions and API contract: [Requirements](REQUIREMENTS.md). Test execution rules: [Test strategy](TEST-STRATEGY.md).
+Status: accepted design baseline; 3B.08 Chromium smoke source prepared; local browser validation pending. Decisions and API contract: [Requirements](REQUIREMENTS.md). Test execution rules: [Test strategy](TEST-STRATEGY.md).
 
 ## 1. System boundaries
 
@@ -37,9 +37,9 @@ Implementation details for this local lab: JavaScript string length (UTF-16 code
 | `scripts/check_docs.py` | Existing standard-library documentation checker; no application dependency |
 | `.github/workflows/` | GitHub Actions CI |
 | `package.json`, `package-lock.json` | Root npm workspaces, tooling and lockfile |
-| `tsconfig.json`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.*` | Planned configuration; actual filenames finalized at implementation |
+| `tsconfig.json`, `vitest.config.ts`, `playwright.config.ts`, `playwright.browser.config.ts`, `eslint.config.*` | Tool and test-runner configuration |
 
-Documentation, the checker, workspace foundation and application source exist; Vitest and Playwright API suites exist; browser suites and CI remain planned. Create source/config/test directories when required. One npm lockfile; no pnpm config, no extra workspace or speculative abstraction. Root scripts coordinate app workspaces and test runners; avoid test discovery overlap between Vitest and Playwright.
+Documentation, the checker, workspace foundation and application source exist; Vitest and Playwright API suites exist; Chromium smoke source exists; full browser journeys and CI remain planned. Create source/config/test directories when required. One npm lockfile; no pnpm config, no extra workspace or speculative abstraction. Root scripts coordinate app workspaces and test runners; avoid test discovery overlap between Vitest and Playwright.
 
 ## 3. Development and execution
 
@@ -54,7 +54,8 @@ Root scripts (require successful dependency installation):
 | `lint`, `format:check`, `typecheck` | Static quality checks |
 | `test`, `test:unit`, `test:integration` | Non-interactive Vitest suites |
 | `test:api` | Playwright API suite (browserless) |
-| `test:e2e` (planned) | Separate browser suite |
+| `browser:install` | Install the pinned Playwright Chromium browser |
+| `test:browser` | Build frontend and run separate Chromium browser smoke suite |
 | `docs:check` | Validate documentation structure and traceability |
 | `validate` | Run documentation, typecheck, lint, format checks, Vitest and API tests |
 
@@ -62,7 +63,7 @@ Use a committed root lockfile and `npm ci` after foundation setup. The foundatio
 
 ## 4. Isolation and CI
 
-Vitest integration tests create fresh repository/service instances per test. API tests use a fresh Express application, repository, ephemeral loopback HTTP server and APIRequestContext per test, disposed during fixture teardown. E2E suites will use controlled backend state; see [Test strategy](TEST-STRATEGY.md#3-test-isolation-and-data). Shared in-memory backend tests run with one worker and no concurrent suites sharing that instance. Later, each worker can use a separate backend/port or equivalent isolation. No production-accessible reset route.
+Vitest integration tests create fresh repository/service instances per test. API tests use a fresh Express application, repository, ephemeral loopback HTTP server and APIRequestContext per test, disposed during fixture teardown. The browser smoke fixture uses a fresh Express application and Vite production-build preview with a test-specific API proxy and ephemeral loopback ports; both servers close during teardown. Full E2E suites will reuse this controlled lifecycle; see [Test strategy](TEST-STRATEGY.md#3-test-isolation-and-data). Shared in-memory backend tests run with one worker and no concurrent suites sharing that instance. Later, each worker can use a separate backend/port or equivalent isolation. No production-accessible reset route.
 
 GitHub Actions is planned to execute checkout, verified Node/npm setup, `npm ci`, lint/format check, typecheck, build, audit, unit/integration, API and Chromium E2E. Separate jobs need their own app processes, ports, dependencies and browser setup; share artifacts, not mutable app state. Select maintained actions and verified versions at CI implementation. Upload test evidence even on failure. No workflow exists yet.
 

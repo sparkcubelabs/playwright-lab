@@ -10,7 +10,9 @@
     "tests/unit",
     "tests/integration",
     "tests/api",
+    "tests/e2e",
     "vitest.config.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "playwright.browser.config.ts"
   ]
 }
