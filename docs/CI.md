@@ -1,0 +1,35 @@
+# Continuous integration
+
+Status: 3B.11 workflow prepared; acceptance requires a successful GitHub-hosted run and artifact inspection.
+
+## Execution
+
+The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes to main, pull requests targeting main, and manual dispatch. The single job uses a GitHub-hosted Ubuntu 24.04 runner, Node 26.15.0 from .nvmrc, the bundled npm 11.21.3 and Python 3.12 (latest patch resolved by setup-python). The evidence manifest records the actual versions. The runner is disposable, not the personal NUC.
+
+1. Check out the exact workflow revision with read-only repository access and no persisted Git credentials.
+2. Check runtime versions; install the committed lockfile with engine/peer checks and dependency lifecycle scripts disabled. Record installation-script review output.
+3. Install Chromium for the locked Playwright version and system browser packages on the disposable Ubuntu host. Do not copy the OS dependency-install command to Fedora. This setup uses the host runner's package-manager privileges.
+4. Verify a clean working tree and the expected commit; execute the same nine gates as the local evidence runner, once.
+5. On success, check the manifest's PASS status, clean-tree flag and exact commit, summarize gates/test counts and verify that the tree is still clean.
+6. Upload the evidence tree on success or failure unless the run is cancelled. If installation fails before evidence exists, read the failed setup step's Actions log; no complete evidence is claimed.
+
+The job has a 20-minute limit, cancels superseded runs on the same ref, retains one worker per existing Playwright suite, and adds no test retries. No npm/browser cache, secrets, deployments, self-hosted runner or AI service is configured. Runtime downloads, npm audit, GitHub Actions and artifact storage require network access. GitHub-hosted usage may consume repository/account Actions and storage allowances. Dependency audit findings are point-in-time results.
+
+## Action versions
+
+Actions are pinned by full release commit SHA. Review upstream changes and security advisories before updating pins.
+
+| Action | Release | Source |
+| --- | --- | --- |
+| checkout | v7.0.1 | [Release](https://github.com/actions/checkout/releases/tag/v7.0.1) |
+| setup-node | v7.2.0 | [Release](https://github.com/actions/setup-node/releases/tag/v7.2.0) |
+| setup-python | v7.1.0 | [Release](https://github.com/actions/setup-python/releases/tag/v7.1.0) |
+| upload-artifact | v7.0.2 | [Release](https://github.com/actions/upload-artifact/releases/tag/v7.0.2) |
+
+References: [Playwright CI](https://playwright.dev/docs/ci), [Node.js version archive](https://nodejs.org/en/download/archive/v26.15.0), [GitHub Actions security guidance](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions).
+
+## Evidence and acceptance
+
+Open the repository Actions tab, select the Quality gates run, inspect the job summary and download the artifact named quality-evidence-<run-id>-<attempt>. The artifact includes the manifest, per-gate logs, Vitest JUnit and V8 coverage, separate Playwright API/browser JUnit and HTML, and available browser failure traces/screenshots. Hidden files are excluded. Retention is 14 days subject to repository settings. Artifacts are not committed; use synthetic data only and inspect files before distributing them. Local Vitest coverage does not measure Playwright execution.
+
+Accept 3B.11 only after verifying a green run for the intended commit, nine exit codes of zero, 35/27/18 passing tests with zero failures and skips, clean commit identity in the manifest, audit output, and downloadable reports. An upload warning on a failed setup does not imply tests ran. Configure required checks/branch protection separately after confirming the check name and repository plan; no repository settings are changed by the workflow.

@@ -4,7 +4,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 
 ## Current status
 
-**Phase 3B.10 — Reporting and execution evidence prepared; local validation pending.** Phase 3B.09 passed 35/35 Vitest, 27/27 Playwright API and 18/18 Chromium tests on the reference workstation. CI remains planned.
+**Phase 3B.11 — GitHub Actions workflow prepared; hosted execution pending.** Phase 3B.10 passed all nine local evidence gates and 80/80 tests (35 Vitest, 27 API, 18 Chromium) on December 16, 2026. The recorded initial run used an uncommitted working tree; clean-commit evidence is required for CI acceptance.
 
 ## Architecture and quality engineering
 
@@ -28,6 +28,7 @@ See the specifications for details. PostgreSQL, Podman, k6, Grafana, additional 
 | [Architecture](docs/ARCHITECTURE.md) | System boundaries, workspace layout and CI design |
 | [Test strategy](docs/TEST-STRATEGY.md) | Risk, test isolation, test layers and quality gates |
 | [Traceability matrix](docs/TRACEABILITY-MATRIX.md) | Planned tests and requirement coverage |
+| [CI guide](docs/CI.md) | Hosted workflow, artifact retention and acceptance |
 | [Agent instructions](AGENTS.md) | Engineering workflow, approvals and reporting |
 
 ## Getting started
@@ -85,7 +86,11 @@ Individual test commands write the latest reports to `test-results/reports/`: Vi
 
 `npm run evidence` executes the documentation, typecheck, lint, formatting, build, Vitest with coverage, API, browser and audit gates once in a new `test-results/evidence/<run-id>/` directory. It records Git commit/dirty status, lockfile SHA-256, runtime and runner versions, per-command exit codes and durations, test counts from JUnit, coverage summary and raw logs. It returns nonzero on any failed gate or missing/invalid required report. The initial expected suite sizes are 35, 27 and 18; change those expectations with an approved test-scope change. Run from a clean tree for commit-specific evidence. Evidence is not a substitute for semantic review. A dirty-tree run is explicitly identified and does not attest to the commit alone.
 
-Open individual Playwright HTML reports with `npm exec --offline -- playwright show-report test-results/reports/api/html` (or `test-results/reports/browser/html`). For a full evidence run, substitute its reported run directory for `test-results`. Coverage HTML is under `reports/vitest/coverage/index.html`. Browser failure traces and screenshots are retained under `browser/` in the corresponding output root. All outputs are ignored by Git; inspect/redact before sharing, since raw logs and traces can contain local paths or sensitive data. CI upload and retention policy are separate work in 3B.11.
+Open individual Playwright HTML reports with `npm exec --offline -- playwright show-report test-results/reports/api/html` (or `test-results/reports/browser/html`). For a full evidence run, substitute its reported run directory for `test-results`. Coverage HTML is under `reports/vitest/coverage/index.html`. Browser failure traces and screenshots are retained under `browser/` in the corresponding output root. All outputs are ignored by Git; inspect/redact before sharing, since raw logs and traces can contain local paths or sensitive data. The hosted workflow uploads the run-specific evidence with 14-day retention; see the [CI guide](docs/CI.md).
+
+## Continuous integration
+
+The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. Hosted execution remains unverified until the first run finishes.
 
 ## Roadmap
 
@@ -100,8 +105,8 @@ Open individual Playwright HTML reports with `npm exec --offline -- playwright s
 | 3B.07 Playwright API tests | Complete: 27/27 tests passed |
 | 3B.08 Chromium browser configuration | Complete: 1/1 smoke test passed |
 | 3B.09 E2E tests and Page Objects | Complete: 18/18 browser tests passed |
-| 3B.10 Reporting and evidence | Source prepared; local validation pending |
-| 3B.11 CI | Planned |
+| 3B.10 Reporting and evidence | Complete: nine local gates and 80/80 tests passed |
+| 3B.11 CI | Workflow prepared; hosted execution pending |
 | 3B.12–3B.15 Rules, skills, independent review, MCP | Planned |
 | 3B.16–3B.17 Advanced testing and portfolio release | Planned |
 

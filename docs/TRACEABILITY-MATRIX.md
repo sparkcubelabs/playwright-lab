@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — traceability matrix
 
-Status: all 49 planned test IDs have implementation sources. This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Phase 3B.09 passed 35/35 Vitest, 27/27 Playwright API and 18/18 Chromium browser tests (one smoke and 17 traceability scenarios) locally. Phase 3B.10 introduces structured execution evidence; its first run is pending. The five non-test verification checks remain planned. Deferred scope is excluded.
+Status: all 49 planned test IDs have implementation sources. This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Phase 3B.09 passed 35/35 Vitest, 27/27 Playwright API and 18/18 Chromium browser tests (one smoke and 17 traceability scenarios) locally. Phase 3B.10 passed all nine local evidence gates and 80/80 tests on December 16, 2026; the initial manifest records a dirty working tree. Phase 3B.11 hosted execution is pending. The five non-test verification checks remain planned. Deferred scope is excluded.
 
 ## 1. Functional traceability
 

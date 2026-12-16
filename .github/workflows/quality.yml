@@ -1,0 +1,109 @@
+name: Quality gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Full quality evidence (Chromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Verify runtime versions
+        run: |
+          node --version
+          npm --version
+          python3 --version
+          test "$(node --version)" = "v26.15.0"
+          test "$(npm --version)" = "11.21.3"
+
+      - name: Install locked dependencies (no lifecycle scripts)
+        run: |
+          npm ci --ignore-scripts --engine-strict --strict-peer-deps
+          npm install-scripts ls
+
+      - name: Install pinned Chromium and Ubuntu browser dependencies
+        run: npm exec --offline -- playwright install --with-deps chromium
+
+      - name: Verify clean checkout
+        run: |
+          git status --short
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Run all quality gates
+        id: evidence
+        run: npm run evidence
+
+      - name: Verify commit-specific evidence and summarize
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          manifests = list(Path("test-results/evidence").glob("*/manifest.json"))
+          if len(manifests) != 1:
+              raise SystemExit(f"Expected one fresh evidence manifest, got {len(manifests)}")
+          manifest = json.loads(manifests[0].read_text(encoding="utf-8"))
+          if manifest["status"] != "PASS":
+              raise SystemExit("Evidence status is not PASS")
+          environment = manifest["environment"]
+          if environment["dirty"] is not False or environment["commit"] != os.environ["GITHUB_SHA"]:
+              raise SystemExit("Evidence does not attest to the checked-out commit")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## Quality evidence\n\n")
+              summary.write(f"Commit: `{environment['commit']}`\n\n")
+              summary.write("| Gate | Exit code | Duration (s) |\n|---|---:|---:|\n")
+              for gate in manifest["gates"]:
+                  summary.write(f"| {gate['name']} | {gate['exit_code']} | {gate['duration_seconds']} |\n")
+              summary.write("\n| Suite | Passed | Total | Failed | Skipped |\n|---|---:|---:|---:|---:|\n")
+              for suite, counts in manifest["tests"].items():
+                  summary.write(f"| {suite} | {counts['passed']} | {counts['total']} | {counts['failed']} | {counts['skipped']} |\n")
+              summary.write(f"\nVitest-only line coverage: {manifest['coverage']['lines']['pct']}%\n")
+          PY
+          test -z "$(git status --porcelain)"
+
+      - name: Upload execution evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/evidence/
+          retention-days: 14
+          if-no-files-found: ${{ steps.evidence.outcome == 'success' && 'error' || 'warn' }}
+          include-hidden-files: false

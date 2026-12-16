@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — architecture
 
-Status: accepted design baseline; 3B.09 passed 80/80 tests; 3B.10 reporting and evidence sources prepared, local validation pending. Decisions and API contract: [Requirements](REQUIREMENTS.md). Test execution rules: [Test strategy](TEST-STRATEGY.md).
+Status: accepted design baseline; 3B.10 passed all nine local evidence gates and 80/80 tests; 3B.11 hosted workflow prepared, execution pending. Decisions and API contract: [Requirements](REQUIREMENTS.md). Test execution rules: [Test strategy](TEST-STRATEGY.md).
 
 ## 1. System boundaries
 
@@ -39,7 +39,7 @@ Implementation details for this local lab: JavaScript string length (UTF-16 code
 | `package.json`, `package-lock.json` | Root npm workspaces, tooling and lockfile |
 | `tsconfig.json`, `vitest.config.ts`, `playwright.config.ts`, `playwright.browser.config.ts`, `eslint.config.*` | Tool and test-runner configuration |
 
-Documentation, the checker, workspace foundation and application source exist; Vitest and Playwright API suites exist; Chromium smoke and full initial browser journey sources exist; CI remains planned. Create source/config/test directories when required. One npm lockfile; no pnpm config, no extra workspace or speculative abstraction. Root scripts coordinate app workspaces and test runners; avoid test discovery overlap between Vitest and Playwright.
+Documentation, the checker, workspace foundation and application source exist; Vitest and Playwright API suites exist; Chromium smoke and full initial browser journey sources exist; CI workflow exists; hosted execution remains pending. Create source/config/test directories when required. One npm lockfile; no pnpm config, no extra workspace or speculative abstraction. Root scripts coordinate app workspaces and test runners; avoid test discovery overlap between Vitest and Playwright.
 
 ## 3. Development and execution
 
@@ -61,13 +61,13 @@ Root scripts (require successful dependency installation):
 | `test:coverage` | Vitest with V8 coverage of application sources |
 | `evidence` | Run all local gates, collect separate reports and a JSON manifest per run |
 
-Use a committed root lockfile and `npm ci` after foundation setup. The foundation pins direct tooling versions; verify the registry metadata and resolved lockfile locally. Application ports and direct dependencies are pinned in the implementation; runner images are selected later. The application and all tests must run without Cline/Ollama. Local AI is an optional development layer; it is not a security boundary or an offline guarantee.
+Use a committed root lockfile and `npm ci` after foundation setup. The foundation pins direct tooling versions; verify the registry metadata and resolved lockfile locally. Application ports and direct dependencies are pinned in the implementation; the CI runner is Ubuntu 24.04. The application and all tests must run without Cline/Ollama. Local AI is an optional development layer; it is not a security boundary or an offline guarantee.
 
 ## 4. Isolation and CI
 
 Vitest integration tests create fresh repository/service instances per test. API tests use a fresh Express application, repository, ephemeral loopback HTTP server and APIRequestContext per test, disposed during fixture teardown. The browser fixture uses a fresh Express application and Vite production-build preview with a test-specific API proxy and ephemeral loopback ports; both servers close during teardown. The E2E suite reuses this controlled lifecycle and a test-scoped TaskPage Page Object; see [Test strategy](TEST-STRATEGY.md#3-test-isolation-and-data). Shared in-memory backend tests run with one worker and no concurrent suites sharing that instance. Later, each worker can use a separate backend/port or equivalent isolation. No production-accessible reset route.
 
-Local reporting uses separate HTML/JUnit destinations for API and browser runs and JUnit plus coverage for Vitest. The Python standard-library evidence runner creates a unique ignored output root, records actual exit codes, and verifies expected report files/counts. CI integration is pending. GitHub Actions is planned to execute checkout, verified Node/npm setup, `npm ci`, lint/format check, typecheck, build, audit, unit/integration, API and Chromium E2E. Separate jobs need their own app processes, ports, dependencies and browser setup; share artifacts, not mutable app state. Select maintained actions and verified versions at CI implementation. Upload test evidence even on failure. No workflow exists yet.
+Local reporting uses separate HTML/JUnit destinations for API and browser runs and JUnit plus coverage for Vitest. The Python standard-library evidence runner creates a unique ignored output root, records actual exit codes, and verifies expected report files/counts. The GitHub Actions workflow runs one isolated job on a hosted Ubuntu 24.04 runner, installs locked dependencies with lifecycle scripts disabled, installs pinned Chromium and runs the same nine gates via the evidence runner. It checks commit identity and clean-tree status, uploads available evidence on failure or success unless cancelled, and uses read-only permissions and full-SHA action pins. See [CI guide](CI.md) for configuration, retention and acceptance. Hosted execution remains pending.
 
 ## 5. Deferred architecture
 
