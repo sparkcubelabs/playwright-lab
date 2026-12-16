@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — test strategy
 
-Status: Vitest passed 35/35 and Playwright API passed 27/27 locally. Chromium smoke passed 1/1 locally. The 17 initial E2E traceability scenarios are implemented; execution remains pending. See [Requirements](REQUIREMENTS.md) and [Traceability](TRACEABILITY-MATRIX.md).
+Status: Vitest passed 35/35 and Playwright API passed 27/27 locally. Chromium smoke and E2E passed 18/18 locally. Phase 3B.10 reporting is configured; evidence-run validation remains pending. See [Requirements](REQUIREMENTS.md) and [Traceability](TRACEABILITY-MATRIX.md).
 
 ## 1. Scope and risk
 
@@ -50,7 +50,7 @@ Official reference: [Playwright best practices](https://playwright.dev/docs/best
 
 | Target | Status |
 | --- | --- |
-| Chromium | Initial local/CI target; native Chromium smoke passed, 17 E2E scenarios await execution |
+| Chromium | Initial local/CI target; native Chromium smoke and all 17 E2E scenarios passed |
 | Firefox / WebKit | Later compatibility expansion |
 | Branded Safari / mobile | Not initial coverage; WebKit is not proof of Safari compatibility |
 
@@ -58,7 +58,7 @@ Basic semantic HTML, accessible form labels and keyboard navigation apply initia
 
 ## 6. Evidence, reporting and gates
 
-Planned: Playwright HTML and JUnit reports; retain traces/screenshots on failures; Vitest test output and coverage when configured. CI records commit, runtime/browser versions, suite, actual exit code and results; redact sensitive data. Report flaky tests and diagnose rather than suppress them. Artifact retention and coverage targets require later configuration/approval.
+Configured: separate Playwright HTML and JUnit reports, browser failure traces/screenshots, Vitest JUnit and optional V8 text/HTML/LCOV/JSON-summary coverage. Coverage includes application TS/TSX source including untested files; it measures Vitest execution only, not API/browser test coverage. No numeric coverage threshold is approved. The local evidence runner captures one run of each gate and its exit code, logs, commit/dirty status, lockfile digest, runtime/tool versions and JUnit results in a unique ignored run directory. Missing or invalid expected reports fail evidence acceptance. Inspect/redact raw artifacts before sharing. CI upload and retention policy remain planned. Report flaky tests and diagnose rather than suppress them.
 
 Documentation gate: `python3 scripts/check_docs.py` checks structure and traceability; semantic review remains mandatory. Use `--baseline` before implementation.
 
