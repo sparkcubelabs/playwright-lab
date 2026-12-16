@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — test strategy
 
-Status: Vitest passed 35/35 and Playwright API passed 27/27 locally. Chromium smoke and E2E passed 18/18 locally. Phase 3B.10 passed all nine local evidence gates on December 16, 2026; Phase 3B.11 hosted execution remains pending. See [Requirements](REQUIREMENTS.md) and [Traceability](TRACEABILITY-MATRIX.md).
+Status: Vitest passed 35/35 and Playwright API passed 27/27 locally. Chromium smoke and E2E passed 18/18 locally. Phase 3B.10 passed all nine local evidence gates on December 16, 2026; Phase 3B.11 first hosted run passed at commit 430964e (all nine gates, 80/80 tests). See [Requirements](REQUIREMENTS.md) and [Traceability](TRACEABILITY-MATRIX.md).
 
 ## 1. Scope and risk
 

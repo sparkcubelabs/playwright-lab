@@ -1,6 +1,6 @@
 # Continuous integration
 
-Status: 3B.11 workflow prepared; acceptance requires a successful GitHub-hosted run and artifact inspection.
+Status: 3B.11 first hosted run passed on December 16, 2026. Commit 430964e; [run 49895904258](https://github.com/sparkcubelabs/playwright-lab/actions/runs/49895904258); all nine gates passed, 80/80 tests passed, zero failed/skipped, zero vulnerabilities reported, clean identity verified and 39 files uploaded (527,806-byte archive). Artifact upload is verified from logs; independent inspection of the downloaded archive is separate.
 
 ## Execution
 

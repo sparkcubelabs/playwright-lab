@@ -12,6 +12,10 @@ DOCS = (
     "README.md", "AGENTS.md", "docs/REQUIREMENTS.md", "docs/ARCHITECTURE.md",
     "docs/TEST-STRATEGY.md", "docs/TRACEABILITY-MATRIX.md",
 )
+AI_RULE_DOCS = (
+    "docs/CI.md", "docs/AI-WORKFLOW.md",
+    ".clinerules/01-local-workflow.md", ".github/copilot-instructions.md",
+)
 
 
 def rows(text):
@@ -38,7 +42,8 @@ def main():
         return set(values)
 
     try:
-        texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in DOCS}
+        required = DOCS if args.baseline else DOCS + AI_RULE_DOCS
+        texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in required}
     except (OSError, UnicodeError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
@@ -49,6 +54,11 @@ def main():
                 relative = target.split("#", 1)[0]
                 check((ROOT / name).parent.joinpath(relative).is_file(),
                       f"{name}: missing relative link target {target}")
+
+    if not args.baseline:
+        for adapter in AI_RULE_DOCS[-2:]:
+            check("[AGENTS.md](../AGENTS.md)" in texts[adapter],
+                  f"{adapter}: missing canonical AGENTS.md reference")
 
     requirements = texts["docs/REQUIREMENTS.md"]
     frs = unique(re.findall(r"^### (FR-\d{3}):", requirements, re.M), "FR")
@@ -138,6 +148,8 @@ def main():
         for error in errors:
             print(f"FAIL: {error}", file=sys.stderr)
         return 1
+    if not args.baseline:
+        print("PASS: AI rule files, canonical references and documentation links (not agent behavior).")
     print("PASS: documentation structure and traceability (not semantic or application validation).")
     return 0
 
