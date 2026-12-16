@@ -4,7 +4,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 
 ## Current status
 
-**Phase 3B.12 — AI engineering rules prepared; local read-only agent acceptance pending.** Phase 3B.11 passed all nine hosted quality gates and 80/80 tests (35 Vitest, 27 API, 18 Chromium) on December 16, 2026, at commit 430964e. The [first CI run](https://github.com/sparkcubelabs/playwright-lab/actions/runs/49895904258) verified clean commit identity and uploaded 39 evidence files.
+**Phase 3B.13 — reusable agent skills prepared; local discovery and behavioral acceptance pending.** Phase 3B.12 passed all nine hosted quality gates and 80/80 tests (35 Vitest, 27 API, 18 Chromium) on December 16, 2026, at commit f787477. The [second CI run](https://github.com/sparkcubelabs/playwright-lab/actions/runs/49910607571) verified clean commit identity and uploaded 39 evidence files. Phase 3B.12 read-only agent acceptance and the new 3B.13 checks remain separate from this hosted result.
 
 ## Architecture and quality engineering
 
@@ -31,6 +31,7 @@ See the specifications for details. PostgreSQL, Podman, k6, Grafana, additional 
 | [CI guide](docs/CI.md) | Hosted workflow, artifact retention and acceptance |
 | [Agent instructions](AGENTS.md) | Shared engineering rules, approvals and reporting |
 | [AI workflow](docs/AI-WORKFLOW.md) | Client adapters, bounded prompts and read-only rule acceptance |
+| [AI skills](docs/AI-SKILLS.md) | Seven focused, reusable agent workflows and combined acceptance smoke |
 
 ## Getting started
 
@@ -91,7 +92,7 @@ Open individual Playwright HTML reports with `npm exec --offline -- playwright s
 
 ## Continuous integration
 
-The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first hosted run passed; later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
+The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first two hosted runs passed; later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
 
 ## Roadmap
 
@@ -108,8 +109,9 @@ The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/work
 | 3B.09 E2E tests and Page Objects | Complete: 18/18 browser tests passed |
 | 3B.10 Reporting and evidence | Complete: nine local gates and 80/80 tests passed |
 | 3B.11 CI | Complete: first hosted run passed, evidence uploaded |
-| 3B.12 AI engineering rules | Prepared; read-only agent acceptance pending |
-| 3B.13–3B.15 Skills, independent review, MCP | Planned |
+| 3B.12 AI engineering rules | CI passed at f787477; behavioral smoke pending |
+| 3B.13 Reusable agent skills | Prepared; structural, client and hosted acceptance pending |
+| 3B.14–3B.15 Independent review, MCP | Planned |
 | 3B.16–3B.17 Advanced testing and portfolio release | Planned |
 
 ## Engineering and privacy

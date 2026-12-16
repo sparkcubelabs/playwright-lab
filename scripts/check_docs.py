@@ -17,6 +17,16 @@ AI_RULE_DOCS = (
     ".clinerules/01-local-workflow.md", ".github/copilot-instructions.md",
 )
 
+SKILLS_ROOT = ".claude/skills"
+SKILL_NAMES = (
+    "sparkcube-requirements", "sparkcube-patch-review", "sparkcube-fullstack",
+    "sparkcube-vitest", "sparkcube-playwright-api", "sparkcube-playwright-e2e",
+    "sparkcube-ci-evidence",
+)
+SKILL_DOCS = ("docs/AI-SKILLS.md",) + tuple(
+    f"{SKILLS_ROOT}/{name}/SKILL.md" for name in SKILL_NAMES
+)
+
 
 def rows(text):
     """Return Markdown table rows from the repository's simple pipe-table format."""
@@ -42,7 +52,7 @@ def main():
         return set(values)
 
     try:
-        required = DOCS if args.baseline else DOCS + AI_RULE_DOCS
+        required = DOCS if args.baseline else DOCS + AI_RULE_DOCS + SKILL_DOCS
         texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in required}
     except (OSError, UnicodeError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
@@ -59,6 +69,34 @@ def main():
         for adapter in AI_RULE_DOCS[-2:]:
             check("[AGENTS.md](../AGENTS.md)" in texts[adapter],
                   f"{adapter}: missing canonical AGENTS.md reference")
+
+        inventory = ROOT / SKILLS_ROOT
+        actual = {entry.name for entry in inventory.iterdir()}
+        check(actual == set(SKILL_NAMES),
+              f"Unexpected skill inventory: {sorted(actual ^ set(SKILL_NAMES))}")
+        catalog = texts["docs/AI-SKILLS.md"]
+        check("[AI skills](docs/AI-SKILLS.md)" in texts["AGENTS.md"],
+              "AGENTS.md: missing skill catalog reference")
+        check("[AI skills](docs/AI-SKILLS.md)" in texts["README.md"],
+              "README.md: missing skill catalog reference")
+        for skill in SKILL_NAMES:
+            path = f"{SKILLS_ROOT}/{skill}/SKILL.md"
+            text = texts[path]
+            # Deliberately validate only this repository's simple two-field format.
+            header = re.match(r"\A---\nname: ([^\n]+)\ndescription: ([^\n]+)\n---\n", text)
+            check(bool(header), f"{path}: invalid two-field frontmatter")
+            if header:
+                name, description = header.groups()
+                check(name == skill and 1 <= len(name) <= 64
+                      and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name),
+                      f"{path}: invalid or mismatched skill name")
+                check(1 <= len(description.strip()) <= 1024,
+                      f"{path}: invalid description length")
+                check(bool(text[header.end():].strip()), f"{path}: empty instructions")
+            check("[AGENTS.md](../../../AGENTS.md)" in text,
+                  f"{path}: missing canonical AGENTS.md reference")
+            check(f"[{skill}](../{path})" in catalog,
+                  f"{path}: missing catalog link")
 
     requirements = texts["docs/REQUIREMENTS.md"]
     frs = unique(re.findall(r"^### (FR-\d{3}):", requirements, re.M), "FR")
@@ -150,6 +188,7 @@ def main():
         return 1
     if not args.baseline:
         print("PASS: AI rule files, canonical references and documentation links (not agent behavior).")
+        print(f"PASS: {len(SKILL_NAMES)} skill files, metadata and catalog links (not client discovery or behavior).")
     print("PASS: documentation structure and traceability (not semantic or application validation).")
     return 0
 
