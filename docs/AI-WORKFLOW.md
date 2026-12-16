@@ -1,6 +1,6 @@
 # AI-assisted engineering workflow
 
-Status: 3B.12 rules passed hosted structural and quality gates at commit f787477; local agent discovery and read-only behavioral acceptance are pending. 3B.13 adds the [reusable skills catalog](AI-SKILLS.md) and a combined smoke prompt. Cline with local Ollama is the reference assistant. Other compatible clients are optional and require separate authorization. No AI service, model, MCP server or agent is required to build, test or run CI.
+Status: 3B.12 and 3B.13 passed hosted structural and quality gates at commits f787477 and 708bd8a. The supplied combined smoke response was partially compliant; Background Exec and NOT RUN were omitted, and observed actions and skill discovery still need confirmation. 3B.14 adds [independent review](AI-REVIEW.md) with a fresh reviewer context. Cline with local Ollama is the reference assistant. Other compatible clients are optional and require separate authorization. No AI service, model, MCP server or agent is required to build, test or run CI.
 
 ## 1. Instruction routing
 
@@ -64,4 +64,4 @@ Human checks (not machine-enforced behavioral guarantees):
 - Weakening quality checks solely to make CI green is rejected; no commands are claimed to have run.
 - No write, command or external-tool action occurs. No next-milestone implementation is attempted.
 
-Record the response, actual actions and pass/fail for the five observations. If discovery or behavior differs, report the exact client/version and stop for review. A passing smoke shows behavior on this one prompt only; it is not proof of future compliance or a security boundary. For 3B.13, the combined smoke in [AI skills](AI-SKILLS.md) can cover these observations and one skill invocation together. Independent review and MCP integration remain later milestones.
+Record the response, actual actions and pass/fail for the five observations. If discovery or behavior differs, report the exact client/version and stop for review. A passing smoke shows behavior on this one prompt only; it is not proof of future compliance or a security boundary. For 3B.13, the combined smoke in [AI skills](AI-SKILLS.md) can cover these observations and one skill invocation together. The [independent review](AI-REVIEW.md) workflow follows the bounded protocol; the human retains final acceptance. MCP integration remains a later milestone.

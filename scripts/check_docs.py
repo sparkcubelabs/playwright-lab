@@ -13,7 +13,8 @@ DOCS = (
     "docs/TEST-STRATEGY.md", "docs/TRACEABILITY-MATRIX.md",
 )
 AI_RULE_DOCS = (
-    "docs/CI.md", "docs/AI-WORKFLOW.md",
+    "docs/CI.md", "docs/AI-WORKFLOW.md", "docs/AI-REVIEW.md",
+    "docs/review/3B14-calibration.md",
     ".clinerules/01-local-workflow.md", ".github/copilot-instructions.md",
 )
 
@@ -21,7 +22,7 @@ SKILLS_ROOT = ".claude/skills"
 SKILL_NAMES = (
     "sparkcube-requirements", "sparkcube-patch-review", "sparkcube-fullstack",
     "sparkcube-vitest", "sparkcube-playwright-api", "sparkcube-playwright-e2e",
-    "sparkcube-ci-evidence",
+    "sparkcube-ci-evidence", "sparkcube-independent-review",
 )
 SKILL_DOCS = ("docs/AI-SKILLS.md",) + tuple(
     f"{SKILLS_ROOT}/{name}/SKILL.md" for name in SKILL_NAMES

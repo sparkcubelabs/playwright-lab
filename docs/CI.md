@@ -4,6 +4,8 @@ Status: 3B.11 first hosted run passed on December 16, 2026. Commit 430964e; [run
 
 The second hosted run (3B.12) also passed on December 16, 2026: commit f787477, [run 49910607571](https://github.com/sparkcubelabs/playwright-lab/actions/runs/49910607571), all nine gates and 80/80 tests passed, zero failed/skipped and zero vulnerabilities reported. The job summary reported 37.14% Vitest-only line coverage and the logs confirmed 39 evidence files uploaded. Rule/skill behavior is not a CI assertion.
 
+The third hosted run (3B.13) passed on December 16, 2026: commit 708bd8a, [run 49912476810](https://github.com/sparkcubelabs/playwright-lab/actions/runs/49912476810), all nine gates and 80/80 tests passed, zero failed/skipped and zero vulnerabilities reported. The logs confirm 39 files uploaded (527,841-byte archive), and the job summary reports 37.14% Vitest-only line coverage. AI discovery, independent review and behavior are separate human acceptance activities.
+
 ## Execution
 
 The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes to main, pull requests targeting main, and manual dispatch. The single job uses a GitHub-hosted Ubuntu 24.04 runner, Node 26.15.0 from .nvmrc, the bundled npm 11.21.3 and Python 3.12 (latest patch resolved by setup-python). The evidence manifest records the actual versions. The runner is disposable, not the personal NUC.

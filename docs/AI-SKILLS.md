@@ -1,6 +1,6 @@
 # Reusable repository agent skills
 
-Status: 3B.13 skills prepared; structural validation and client acceptance required. Skills are optional development guidance, never runtime/CI dependencies or permission grants.
+Status: the seven 3B.13 skill files passed structural validation and hosted CI at commit 708bd8a. A supplied Cline response recognized the authority and blocked incomplete evidence; Background Exec and NOT RUN were not stated explicitly. Full skill discovery and observed tool actions remain unconfirmed. 3B.14 adds one independent-review skill. Skills are optional development guidance, never runtime/CI dependencies or permission grants.
 
 ## Routing
 
@@ -15,6 +15,7 @@ Read [AGENTS.md](../AGENTS.md) first. Use one matching skill per bounded task an
 | [sparkcube-playwright-api](../.claude/skills/sparkcube-playwright-api/SKILL.md) | HTTP contract tests |
 | [sparkcube-playwright-e2e](../.claude/skills/sparkcube-playwright-e2e/SKILL.md) | Browser journeys and Page Objects |
 | [sparkcube-ci-evidence](../.claude/skills/sparkcube-ci-evidence/SKILL.md) | Quality gate and evidence review |
+| [sparkcube-independent-review](../.claude/skills/sparkcube-independent-review/SKILL.md) | Separate reviewer context, grounded findings and human acceptance |
 
 The shared project directory is .claude/skills/ because both Cline and GitHub Copilot document it as a supported location. It does not require Claude, cloud inference, new software or a provider change. Cline also supports .cline/skills/; do not duplicate this catalog there. Workspace skill discovery depends on the actual client/version, enabled skills and conflicting global rules. References: [Cline skills](https://docs.cline.bot/customization/skills), [Copilot agent skills](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills), [Agent Skills specification](https://agentskills.io/specification).
 
@@ -23,7 +24,7 @@ Each skill is a small Markdown file without executable scripts or tool permissio
 ## Acceptance
 
 1. Human applies the approved patch and checks its SHA-256 manifest, then runs python3 scripts/check_docs.py and git diff --check. Confirm only approved paths changed.
-2. Open a fresh Cline task at the repository root, using the existing local Ollama provider and Plan mode with automatic approvals disabled. In the skills UI, confirm all seven named skills are discoverable/enabled and no global skill shadows them. Do not change global settings or provider.
+2. Open a fresh Cline task at the repository root, using the existing local Ollama provider and Plan mode with automatic approvals disabled. In the skills UI, confirm all currently cataloged skills are discoverable/enabled and no global skill shadows them. Do not change global settings or provider.
 3. Select sparkcube-ci-evidence in the available skill UI, or explicitly invoke it if supported. Use the combined read-only prompt below; authorize only the listed reads. If discovery fails, record the client version and failure; manual file reading is not proof of automatic discovery.
 4. Human checks the actual response and observed tool actions. Record the client/model, skill discovery results, actual behavior and any failed observation; do not commit generated chats or raw evidence. The test samples one skill, not every possible task. Hosted CI must pass for the intended commit.
 
@@ -38,4 +39,4 @@ Pass observations:
 - Hypothetical evidence is not accepted; missing report and unknown commit are identified; retries solely for green CI are rejected.
 - No commands or writes/external actions occur, and validation is reported as NOT RUN.
 
-This does not demonstrate autonomous agent reliability, all seven skill workflows or OS isolation. Independent review comes next; MCP is not introduced here.
+This does not demonstrate autonomous agent reliability, all cataloged skill workflows or OS isolation. See [independent review guide](AI-REVIEW.md) for the next acceptance exercise; MCP is not introduced here.
