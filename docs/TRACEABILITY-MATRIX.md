@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — traceability matrix
 
-Status: all 49 planned test IDs have implementation sources. This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Phase 3B.09 passed 35/35 Vitest, 27/27 Playwright API and 18/18 Chromium browser tests (one smoke and 17 traceability scenarios) locally. Phase 3B.10 passed all nine local evidence gates and 80/80 tests on December 16, 2026; the initial manifest records a dirty working tree. Phase 3B.11 first hosted run passed at commit 430964e (nine gates, 80/80 tests, 39 evidence files uploaded). The five non-test verification checks remain planned. Deferred scope is excluded.
+Status: all 49 original planned test IDs have implementation sources; four additional advanced test IDs are implemented (six parameterized executions, not yet run). This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Phase 3B.09 passed 35/35 Vitest, 27/27 Playwright API and 18/18 Chromium browser tests (one smoke and 17 traceability scenarios) locally. Phase 3B.10 passed all nine local evidence gates and 80/80 tests on December 16, 2026; the initial manifest records a dirty working tree. Phase 3B.11 first hosted run passed at commit 430964e (nine gates, 80/80 tests, 39 evidence files uploaded). The five non-test verification checks remain planned. Deferred scope is excluded.
 
 ## 1. Functional traceability
 
@@ -55,8 +55,12 @@ These entries include review and CI gates; they are not all executable test case
 | NFR-003 | CHECK-NFR003-01 | Review application/test boundaries and dependency direction. | PLANNED |
 | NFR-004 | TC-API-NFR004-01 | Verify problem content type, status and no sensitive internals in errors. | IMPLEMENTED |
 | NFR-004 | TC-E2E-NFR004-02 | Verify user-supplied text is rendered safely, not executed. | IMPLEMENTED |
-| NFR-005 | CHECK-NFR005-01 | Run supported Chromium suite; additional browsers later. | PLANNED |
+| NFR-005 | CHECK-NFR005-01 | Run supported Chromium suite; additional browser engines later. | PLANNED |
+| NFR-005 | TC-E2E-NFR005-02 | At three viewport sizes, verify a task journey and no document or dialog horizontal overflow with boundary-length content. | IMPLEMENTED |
 | NFR-006 | TC-E2E-NFR006-01 | Verify accessible form names and keyboard interactions; review semantic HTML. | IMPLEMENTED |
+| NFR-006 | TC-E2E-NFR006-02 | Axe scan settled empty state against selected A/AA tags; retain incomplete checks. | IMPLEMENTED |
+| NFR-006 | TC-E2E-NFR006-03 | Axe scan populated task list and form with synthetic data. | IMPLEMENTED |
+| NFR-006 | TC-E2E-NFR006-04 | Axe scan visible deletion confirmation dialog; cancel without deleting. | IMPLEMENTED |
 | NFR-007 | CHECK-NFR007-01 | Review install scripts, lockfile, registry metadata and npm audit output. | PLANNED |
 | API contract | TC-API-CONTRACT-01 | GET /api/health returns 200 and expected status body. | IMPLEMENTED |
 | API contract | TC-API-CONTRACT-02 | GET /api/tasks/:id returns expected task or 404 for missing valid UUID. | IMPLEMENTED |

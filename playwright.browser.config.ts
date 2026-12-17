@@ -6,6 +6,7 @@ const evidenceRoot = process.env.SPARKCUBE_EVIDENCE_DIR ?? 'test-results';
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.ts',
+  testIgnore: '**/advanced/**',
   workers: 1,
   retries: 0,
   forbidOnly: true,

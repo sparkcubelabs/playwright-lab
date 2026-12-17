@@ -4,7 +4,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 
 ## Current status
 
-**Phase 3B.15 — local Playwright MCP workflow prepared; live connection and smoke pending.** Phase 3B.14 passed all nine hosted quality gates and 80/80 tests (35 Vitest, 27 API, 18 Chromium) on December 16, 2026, at commit d49873e (Quality gates run #4, supplied job summary). The independent reviewer identified all three synthetic issues and flagged an unverified fixture property in the real review. Human confirmation of client/model, observed actions, discovery and any behavioral deviations remains separate.
+**Phase 3B.16A/B — accessibility and responsive test sources added; execution pending.** Phase 3B.15 passed all nine hosted quality gates and 80/80 tests (35 Vitest, 27 API, 18 Chromium) on December 17, 2026, at commit e059168 (Quality gates run #5, supplied job summary). A local MCP navigation, snapshot and closure were reported as successful; exact human approval observations and downloaded CI artifact inspection remain separate.
 
 ## Architecture and quality engineering
 
@@ -18,7 +18,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 | CI / evidence | GitHub Actions, quality gates, HTML/JUnit reports, failure artifacts |
 | AI-assisted SDLC | Optional local Cline/Ollama, bounded tasks, evidence-based review |
 
-See the specifications for details. PostgreSQL, Podman, k6, Grafana, additional browsers, authentication and advanced accessibility are later milestones. No production service or third-party test target is needed.
+See the specifications for details. PostgreSQL, Podman, k6, Grafana, additional browsers and authentication are later milestones. Automated accessibility and responsive tests are introduced in 3B.16A/B. No production service or third-party test target is needed.
 
 ## Documentation
 
@@ -79,6 +79,14 @@ The browser command builds the frontend and runs the separate Chromium configura
 
 Fedora is not an officially supported Playwright Linux distribution. The pinned Chromium fallback build passed the native smoke test on the reference Fedora workstation; this does not establish official support. On other installations, if the browser reports missing system libraries, use a supported Debian/Ubuntu runner or a version-matched Playwright container rather than running Ubuntu-specific dependency installation on Fedora. See [Playwright system requirements](https://playwright.dev/docs/intro#system-requirements).
 
+## Advanced browser testing (Chromium)
+
+```bash
+npm run test:advanced
+```
+
+This separate suite adds three full-page axe scans (settled empty state, populated state, deletion confirmation) and three task journeys at 320×800, 768×1024 and 1280×720 CSS-pixel viewports. It uses the same isolated real API and frontend fixtures, one worker and zero retries. The original 18-case browser suite excludes the advanced directory. Axe checks selected WCAG A/AA rule tags and attaches JSON results, including incomplete checks requiring manual review; passing scans are not proof of WCAG conformance. Viewport simulation is not physical device testing. See [Test strategy](docs/TEST-STRATEGY.md#5-browser-and-accessibility-coverage).
+
 ## Reports and execution evidence
 
 ```bash
@@ -86,15 +94,15 @@ npm run test:coverage
 npm run evidence
 ```
 
-Individual test commands write the latest reports to `test-results/reports/`: Vitest JUnit and (with `test:coverage`) V8 coverage, plus separate Playwright API/browser HTML and JUnit reports. Subsequent individual runs can replace these reports; a filtered test run is not full-suite evidence. Coverage measures only execution by Vitest across the application source, not Playwright execution. No coverage percentage threshold is imposed before review.
+Individual test commands write the latest reports to `test-results/reports/`: Vitest JUnit and (with `test:coverage`) V8 coverage, plus separate Playwright API/browser/advanced HTML and JUnit reports. Subsequent individual runs can replace these reports; a filtered test run is not full-suite evidence. Coverage measures only execution by Vitest across the application source, not Playwright execution. No coverage percentage threshold is imposed before review.
 
-`npm run evidence` executes the documentation, typecheck, lint, formatting, build, Vitest with coverage, API, browser and audit gates once in a new `test-results/evidence/<run-id>/` directory. It records Git commit/dirty status, lockfile SHA-256, runtime and runner versions, per-command exit codes and durations, test counts from JUnit, coverage summary and raw logs. It returns nonzero on any failed gate or missing/invalid required report. The initial expected suite sizes are 35, 27 and 18; change those expectations with an approved test-scope change. Run from a clean tree for commit-specific evidence. Evidence is not a substitute for semantic review. A dirty-tree run is explicitly identified and does not attest to the commit alone.
+`npm run evidence` executes the documentation, typecheck, lint, formatting, build, Vitest with coverage, API, browser, advanced and audit gates once in a new `test-results/evidence/<run-id>/` directory. It records Git commit/dirty status, lockfile SHA-256, runtime and runner versions, per-command exit codes and durations, test counts from JUnit, coverage summary and raw logs. It returns nonzero on any failed gate or missing/invalid required report. The expected suite sizes for 3B.16A/B are 35 Vitest, 27 API, 18 baseline browser and 6 advanced browser executions (86 total); actual results require evidence. Run from a clean tree for commit-specific evidence. Evidence is not a substitute for semantic review. A dirty-tree run is explicitly identified and does not attest to the commit alone.
 
 Open individual Playwright HTML reports with `npm exec --offline -- playwright show-report test-results/reports/api/html` (or `test-results/reports/browser/html`). For a full evidence run, substitute its reported run directory for `test-results`. Coverage HTML is under `reports/vitest/coverage/index.html`. Browser failure traces and screenshots are retained under `browser/` in the corresponding output root. All outputs are ignored by Git; inspect/redact before sharing, since raw logs and traces can contain local paths or sensitive data. The hosted workflow uploads the run-specific evidence with 14-day retention; see the [CI guide](docs/CI.md).
 
 ## Continuous integration
 
-The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first four hosted runs passed; later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
+The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first five hosted runs passed; later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
 
 ## Roadmap
 
@@ -114,8 +122,10 @@ The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/work
 | 3B.12 AI engineering rules | CI passed at f787477; exact smoke observations pending |
 | 3B.13 Reusable agent skills | CI passed at 708bd8a; discovery and behavioral confirmation pending |
 | 3B.14 Independent review | CI passed at d49873e; substantive reviewer response received, human confirmation pending |
-| 3B.15 MCP integration | Prepared; local package, client smoke and hosted acceptance pending |
-| 3B.16–3B.17 Advanced testing and portfolio release | Planned |
+| 3B.15 MCP integration | CI passed at e059168; local smoke reported PASS; human confirmation of approvals separate |
+| 3B.16A/B Accessibility and responsive testing | Test sources prepared; local/hosted execution pending |
+| 3B.16C–F Compatibility, reliability, coverage and final evidence | Planned |
+| 3B.17 Portfolio release | Planned |
 
 ## Engineering and privacy
 

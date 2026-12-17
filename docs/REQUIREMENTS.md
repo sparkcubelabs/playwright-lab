@@ -116,7 +116,7 @@ The application SHALL display summary statistics for the task list.
 | NFR-003 | Maintainability | Separate application/test code; review scope and boundaries. |
 | NFR-004 | Security | RFC 9457 errors; no stack traces or sensitive internals in responses; safe text rendering. |
 | NFR-005 | Browser compatibility | Chromium initially; Firefox/WebKit later; pass current supported matrix. |
-| NFR-006 | Basic accessibility | Semantic HTML, accessible form labels, keyboard navigation. Advanced tooling deferred. |
+| NFR-006 | Basic accessibility | Semantic HTML, accessible form labels, keyboard navigation. Advanced tooling deferred from the initial release; 3B.16A/B adds scoped automated checks without claiming full conformance. |
 | NFR-007 | Dependency security | Audit from first install, review scripts, verify versions and lockfile; report findings. |
 
 ## 4. Task data model

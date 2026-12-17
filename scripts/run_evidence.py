@@ -23,9 +23,10 @@ GATES = (
     ("vitest", ["npm", "run", "test:coverage"]),
     ("api", ["npm", "run", "test:api"]),
     ("browser", ["npm", "run", "test:browser"]),
+    ("advanced", ["npm", "run", "test:advanced"]),
     ("audit", ["npm", "audit"]),
 )
-EXPECTED = {"vitest": 35, "api": 27, "browser": 18}
+EXPECTED = {"vitest": 35, "api": 27, "browser": 18, "advanced": 6}
 
 
 def now():
@@ -51,7 +52,8 @@ def metadata():
         "npm": read_command("npm", "--version"),
         "python": platform.python_version(),
         "packages": {name: package_version(name) for name in (
-            "vitest", "@vitest/coverage-v8", "@playwright/test", "typescript", "vite"
+            "vitest", "@vitest/coverage-v8", "@playwright/test", "@axe-core/playwright",
+            "typescript", "vite"
         )},
         "chromium_target": next(
             browser for browser in json.loads(
@@ -104,6 +106,7 @@ def verify_reports(run_dir):
         except (OSError, ET.ParseError) as exc:
             problems.append(f"{suite}: missing or invalid JUnit report ({exc})")
     for relative in ("reports/api/html/index.html", "reports/browser/html/index.html",
+                     "reports/advanced/html/index.html",
                      "reports/vitest/coverage/index.html", "reports/vitest/coverage/lcov.info"):
         path = run_dir / relative
         if not path.is_file() or path.stat().st_size == 0:

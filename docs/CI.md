@@ -8,6 +8,10 @@ The third hosted run (3B.13) passed on December 16, 2026: commit 708bd8a, [run 4
 
 The fourth hosted run (3B.14) passed on December 16, 2026: commit d49873e, all nine gate exit codes zero, 80/80 tests passed, zero failures/skips, 37.14% Vitest-only line coverage, one artifact listed and total workflow duration 1m 22s (supplied job summary). Full downloaded artifact contents and log-level audit details for this run were not independently inspected. External MCP installation, model behavior and live browser exploration are not CI quality gates.
 
+The fifth hosted run (3B.15) passed on December 17, 2026: commit e059168, nine gate exit codes zero, 80/80 tests passed, zero failures/skips, 37.14% Vitest-only line coverage, one artifact listed and total workflow duration 1m 3s (supplied job summary). The local MCP smoke was reported separately. Full artifact contents and log-level audit details for this run were not independently inspected.
+
+Phase 3B.16A/B extends the evidence runner with an advanced browser gate. Expected results are 35/27/18/6 (86 executions), ten gates, separate advanced HTML/JUnit and axe result attachments. The new suite runs on the same pinned Chromium; no additional browser installation is needed. These are expected counts, not measured results; acceptance awaits the intended commit's actual hosted run.
+
 ## Execution
 
 The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes to main, pull requests targeting main, and manual dispatch. The single job uses a GitHub-hosted Ubuntu 24.04 runner, Node 26.15.0 from .nvmrc, the bundled npm 11.21.3 and Python 3.12 (latest patch resolved by setup-python). The evidence manifest records the actual versions. The runner is disposable, not the personal NUC.
@@ -15,7 +19,7 @@ The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes t
 1. Check out the exact workflow revision with read-only repository access and no persisted Git credentials.
 2. Check runtime versions; install the committed lockfile with engine/peer checks and dependency lifecycle scripts disabled. Record installation-script review output.
 3. Install Chromium for the locked Playwright version and system browser packages on the disposable Ubuntu host. Do not copy the OS dependency-install command to Fedora. This setup uses the host runner's package-manager privileges.
-4. Verify a clean working tree and the expected commit; execute the same nine gates as the local evidence runner, once.
+4. Verify a clean working tree and the expected commit; execute the same ten gates as the local evidence runner, once (3B.16A/B).
 5. On success, check the manifest's PASS status, clean-tree flag and exact commit, summarize gates/test counts and verify that the tree is still clean.
 6. Upload the evidence tree on success or failure unless the run is cancelled. If installation fails before evidence exists, read the failed setup step's Actions log; no complete evidence is claimed.
 
@@ -36,6 +40,6 @@ References: [Playwright CI](https://playwright.dev/docs/ci), [Node.js version ar
 
 ## Evidence and acceptance
 
-Open the repository Actions tab, select the Quality gates run, inspect the job summary and download the artifact named quality-evidence-<run-id>-<attempt>. The artifact includes the manifest, per-gate logs, Vitest JUnit and V8 coverage, separate Playwright API/browser JUnit and HTML, and available browser failure traces/screenshots. Hidden files are excluded. Retention is 14 days subject to repository settings. Artifacts are not committed; use synthetic data only and inspect files before distributing them. Local Vitest coverage does not measure Playwright execution.
+Open the repository Actions tab, select the Quality gates run, inspect the job summary and download the artifact named quality-evidence-<run-id>-<attempt>. The artifact includes the manifest, per-gate logs, Vitest JUnit and V8 coverage, separate Playwright API/browser/advanced JUnit and HTML, and available browser failure traces/screenshots. Hidden files are excluded. Retention is 14 days subject to repository settings. Artifacts are not committed; use synthetic data only and inspect files before distributing them. Local Vitest coverage does not measure Playwright execution.
 
-Accept 3B.11 only after verifying a green run for the intended commit, nine exit codes of zero, 35/27/18 passing tests with zero failures and skips, clean commit identity in the manifest, audit output, and downloadable reports. An upload warning on a failed setup does not imply tests ran. Configure required checks/branch protection separately after confirming the check name and repository plan; no repository settings are changed by the workflow.
+Accept 3B.11 only after verifying a green run for the intended commit, nine exit codes of zero, 35/27/18 passing tests with zero failures and skips, clean commit identity in the manifest, audit output, and downloadable reports. An upload warning on a failed setup does not imply tests ran. For 3B.16A/B, additionally require the advanced report and gate with six passing executions, its axe JSON attachments and no failures or skips. Configure required checks/branch protection separately after confirming the check name and repository plan; no repository settings are changed by the workflow.
