@@ -30,3 +30,13 @@ playwright/.auth/
 *.tar.gz
 .idea/
 # Keep documentation, source, tests and lockfile available for targeted review.
+
+# Local credentials, HTTP captures and browser sessions
+.npmrc
+id_rsa
+id_ed25519
+*.har
+.auth/
+storageState.json
+storage-state.json
+*.sarif

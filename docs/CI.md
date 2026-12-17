@@ -65,3 +65,13 @@ References: [Playwright CI](https://playwright.dev/docs/ci), [Node.js version ar
 Open the repository Actions tab, select the Quality gates run, inspect the job summary and download the artifact named quality-evidence-<run-id>-<attempt>. The artifact includes the manifest, per-gate logs, Vitest JUnit and V8 coverage, separate Playwright API/browser/advanced JUnit and HTML, and available browser failure traces/screenshots. Hidden files are excluded. Retention is 14 days subject to repository settings. Artifacts are not committed; use synthetic data only and inspect files before distributing them. Local Vitest coverage does not measure Playwright execution.
 
 Require fresh reports on the intended commit. A failed setup may still upload partial results. Treat missing evidence as incomplete. Review branch protection and required checks separately in repository settings.
+
+## Dependency controls
+
+Each quality job runs the offline supply chain check before npm ci. This setup
+step leaves the ten evidence gates unchanged. The Chromium job also runs `python3 scripts/test_supply_chain.py` against temporary fixtures. The separate Dependency audit
+workflow checks the root lock every Wednesday at 06:23 UTC and on manual dispatch.
+Investigate registry failures separately from advisories. Neither is a pass.
+Dependabot is configured for weekly npm workspace and Actions proposals. Review
+lockfile changes, peer compatibility, scripts and upstream action SHAs before merge.
+Use [the maintainer checklist](SECURITY-REVIEW.md) for GitHub-side controls.
