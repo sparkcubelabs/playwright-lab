@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — traceability matrix
 
-Status: all 49 original planned test IDs have implementation sources; four additional advanced test IDs are implemented (six executions passed), and 15 targeted coverage test IDs are implemented (23 new Vitest executions, execution pending). This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Phase 3B.09 passed 35/35 Vitest, 27/27 Playwright API and 18/18 Chromium browser tests (one smoke and 17 traceability scenarios) locally. Phase 3B.10 passed all nine local evidence gates and 80/80 tests on December 16, 2026; the initial manifest records a dirty working tree. Phase 3B.11 first hosted run passed at commit 430964e (nine gates, 80/80 tests, 39 evidence files uploaded). The five non-test verification checks remain separately tracked; 3B.16D reported 171/171 reliability executions and hosted run #8 reported 122/122 at 5c3a6ac. Deferred scope is excluded.
+Each row links a test objective to its primary requirement. IMPLEMENTED identifies a source test. For run-specific results and the distinction between IDs and executions, see the [release checklist](RELEASE.md). The [requirements](REQUIREMENTS.md) remain authoritative.
 
 ## 1. Functional traceability
 
@@ -54,6 +54,16 @@ Status: all 49 original planned test IDs have implementation sources; four addit
 | FR-004 | AC-FR004-01 | TC-UNIT-FR004-04 | UNIT | Verify frontend client sends DELETE and accepts bodyless 204. | IMPLEMENTED |
 | FR-009 | AC-FR009-03 | TC-UNIT-FR009-04 | UNIT | Verify HTTP problem detail and fallback error propagation; UI visibility tested in E2E. | IMPLEMENTED |
 | FR-009 | AC-FR009-03 | TC-UNIT-FR009-05 | UNIT | Verify transport rejection and cancellation propagation without retry; UI visibility tested in E2E. | IMPLEMENTED |
+| FR-002 | AC-FR002-01 | TC-INT-FR002-07 | INT | Preserve a rejected draft and reset it on successful creation. | IMPLEMENTED |
+| FR-002 | AC-FR002-01 | TC-INT-FR002-08 | INT | Prevent duplicate saves during an outstanding request. | IMPLEMENTED |
+| FR-003 | AC-FR003-03 | TC-INT-FR003-06 | INT | Clear validation feedback when cancelling an invalid edit. | IMPLEMENTED |
+| FR-003 | AC-FR003-01 | TC-INT-FR003-07 | INT | Send edits for the selected ID and refresh the view. | IMPLEMENTED |
+| FR-004 | AC-FR004-01 | TC-INT-FR004-05 | INT | Keep the task after a rejected deletion and clear its editor after success. | IMPLEMENTED |
+| FR-006 | AC-FR006-01 | TC-INT-FR006-05 | INT | Combine filters and retain the search when status is cleared. | IMPLEMENTED |
+| FR-007 | AC-FR007-01 | TC-INT-FR007-05 | INT | Keep newer results when an obsolete request completes late. | IMPLEMENTED |
+| FR-008 | AC-FR008-01 | TC-INT-FR008-04 | INT | Block whitespace and oversized drafts before transport (also AC-FR008-02 and AC-FR008-03). | IMPLEMENTED |
+| FR-009 | AC-FR009-03 | TC-INT-FR009-06 | INT | Recover from a failed list request on explicit retry. | IMPLEMENTED |
+| FR-009 | AC-FR009-02 | TC-INT-FR009-07 | INT | Cancel an outstanding load on unmount. | IMPLEMENTED |
 
 ## 2. Non-functional and API contract verification
 
@@ -62,11 +72,11 @@ These entries include review and CI gates; they are not all executable test case
 | Reference | Verification ID | Verification | Status |
 | --- | --- | --- | --- |
 | NFR-001 | CHECK-NFR001-01 | Measure baseline before agreeing numerical targets; deferred performance milestone. | PLANNED (deferred) |
-| NFR-002 | CHECK-NFR002-01 | Run opt-in three-repeat, two-worker API/Chromium/advanced suites and independent reverse-order browser spec groups; inspect isolation, reports and any failure (3B.16D). | PLANNED |
+| NFR-002 | CHECK-NFR002-01 | Run opt-in three-repeat, two-worker API/Chromium/advanced suites and independent reverse-order browser spec groups; inspect isolation, reports and any failure (3B.16D). | IMPLEMENTED |
 | NFR-003 | CHECK-NFR003-01 | Review application/test boundaries and dependency direction. | PLANNED |
 | NFR-004 | TC-API-NFR004-01 | Verify problem content type, status and no sensitive internals in errors. | IMPLEMENTED |
 | NFR-004 | TC-E2E-NFR004-02 | Verify user-supplied text is rendered safely, not executed. | IMPLEMENTED |
-| NFR-005 | CHECK-NFR005-01 | Run Chromium baseline and advanced suites; reuse baseline scenarios on Firefox and WebKit in separate hosted jobs (3B.16C). | PLANNED |
+| NFR-005 | CHECK-NFR005-01 | Run Chromium baseline and advanced suites; reuse baseline scenarios on Firefox and WebKit in separate hosted jobs (3B.16C). | IMPLEMENTED |
 | NFR-005 | TC-E2E-NFR005-02 | At three viewport sizes, verify a task journey and no document or dialog horizontal overflow with boundary-length content. | IMPLEMENTED |
 | NFR-006 | TC-E2E-NFR006-01 | Verify accessible form names and keyboard interactions; review semantic HTML. | IMPLEMENTED |
 | NFR-006 | TC-E2E-NFR006-02 | Axe scan settled empty state against selected A/AA tags; retain incomplete checks. | IMPLEMENTED |

@@ -14,7 +14,7 @@ DOCS = (
     "docs/TEST-STRATEGY.md", "docs/TRACEABILITY-MATRIX.md",
 )
 AI_RULE_DOCS = (
-    "docs/CI.md", "docs/AI-WORKFLOW.md", "docs/AI-REVIEW.md",
+    "docs/CI.md", "docs/RELEASE.md", "docs/AI-WORKFLOW.md", "docs/AI-REVIEW.md",
     "docs/review/3B14-calibration.md", "docs/MCP.md",
     "docs/mcp/cline-playwright.example.json",
     ".clinerules/01-local-workflow.md", ".github/copilot-instructions.md",

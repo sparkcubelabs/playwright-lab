@@ -26,7 +26,7 @@ GATES = (
     ("advanced", ["npm", "run", "test:advanced"]),
     ("audit", ["npm", "audit"]),
 )
-EXPECTED = {"vitest": 58, "api": 27, "browser": 18, "advanced": 6}
+EXPECTED = {"vitest": 70, "api": 27, "browser": 18, "advanced": 6}
 
 
 def now():
@@ -53,7 +53,7 @@ def metadata():
         "python": platform.python_version(),
         "packages": {name: package_version(name) for name in (
             "vitest", "@vitest/coverage-v8", "@playwright/test", "@axe-core/playwright",
-            "typescript", "vite"
+            "typescript", "vite", "jsdom", "@testing-library/react", "@testing-library/dom"
         )},
         "chromium_target": next(
             browser for browser in json.loads(
@@ -147,7 +147,7 @@ def verify_reports(run_dir):
         }
         if set(coverage_files) != expected_files:
             raise ValueError(f"Coverage source inventory differs: {sorted(set(coverage_files) ^ expected_files)}")
-        for relative in ("apps/backend/src/app.ts", "apps/frontend/src/api.ts"):
+        for relative in ("apps/backend/src/app.ts", "apps/frontend/src/api.ts", "apps/frontend/src/App.tsx"):
             if coverage_files[relative]["lines"]["covered"] <= 0:
                 raise ValueError(f"Targeted coverage missing for {relative}")
     except (OSError, KeyError, TypeError, ValueError) as exc:

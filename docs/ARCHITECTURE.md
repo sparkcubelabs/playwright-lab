@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — architecture
 
-Status: accepted design baseline; 3B.10 passed all nine local evidence gates and 80/80 tests; 3B.11 first hosted workflow passed all nine gates and 80/80 tests at commit 430964e. Decisions and API contract: [Requirements](REQUIREMENTS.md). Test execution rules: [Test strategy](TEST-STRATEGY.md).
+The application, browser fixtures and evidence runners share a repository. Each test instance owns its data and lifecycle.
 
 ## 1. System boundaries
 
@@ -23,7 +23,7 @@ flowchart LR
 
 Implementation details for this local lab: JavaScript string length (UTF-16 code units) is used for title and description limits; UUID input is checked for canonical hexadecimal group syntax and normalized to lowercase. PATCH checks the resource ID/existence before field validation (JSON parsing occurs first); update timestamps advance at least one millisecond. JSON bodies are limited to 16 KiB, with invalid requests mapped to HTTP 400. Each `createApp()` call creates a fresh repository by default; tests may inject a service and deterministic clock/ID generator. No test-only HTTP routes.
 
-## 2. Repository boundaries (target)
+## 2. Repository boundaries
 
 | Path | Responsibility |
 | --- | --- |
@@ -71,7 +71,7 @@ Use a committed root lockfile and `npm ci` after foundation setup. The foundatio
 
 Vitest integration tests create fresh repository/service instances per test; HTTP adapter tests also bind an independent Express server to an ephemeral loopback port and close connections in teardown. Frontend client unit tests stub and restore fetch per case. API tests use a fresh Express application, repository, ephemeral loopback HTTP server and APIRequestContext per test, disposed during fixture teardown. The browser fixture uses a fresh Express application and Vite production-build preview with a test-specific API proxy and ephemeral loopback ports; both servers close during teardown. The E2E suite reuses this controlled lifecycle and a test-scoped TaskPage Page Object; see [Test strategy](TEST-STRATEGY.md#3-test-isolation-and-data). Standard Playwright suites run with one worker; the opt-in reliability check uses two workers with fully independent per-test backends, frontends and ephemeral ports. No concurrent suites share a mutable backend. No production-accessible reset route.
 
-Local reporting uses separate HTML/JUnit destinations for API, baseline browser and advanced browser runs and JUnit plus coverage for Vitest. The Python standard-library evidence runner creates a unique ignored output root, records actual exit codes, and verifies expected report files/counts. The GitHub Actions workflow retains the existing isolated Chromium quality job on Ubuntu 24.04, with locked dependencies, disabled lifecycle scripts and the ten local evidence gates (109 expected executions from 3B.16E). Phase 3B.16C adds separate Firefox and WebKit jobs on the same supported OS, each installing its pinned browser and reusing the 18 baseline browser scenarios, fixtures and build with independent evidence roots. Hosted compatibility passed at 3f20826 (run #7). The separate local reliability runner does not modify the hosted gate. It checks commit identity and clean-tree status, uploads available evidence on failure or success unless cancelled, and uses read-only permissions and full-SHA action pins. See [CI guide](CI.md) for configuration, retention and acceptance. The first hosted run passed; a later commit requires a new run.
+Component tests mount the React UI in jsdom and mock only the API client boundary. Real HTTP integration tests exercise Express. Browser fixtures connect the production frontend build to a fresh backend. Vitest measures all application TS/TSX, including startup files. The [CI guide](CI.md) describes the ten primary gates, two compatibility jobs and separate local reliability run.
 
 ## 5. Optional local MCP layer
 
@@ -79,4 +79,4 @@ The [MCP guide](MCP.md) prepares a separately installed STDIO Playwright MCP ser
 
 ## 6. Deferred architecture
 
-PostgreSQL: evaluate migration tooling, connection lifecycle and isolated database fixtures when D-010 is revisited. Later: Podman, k6/Grafana (D-009), further browser/device coverage beyond the 3B.16C engine matrix, further manual accessibility review, authentication. No numeric performance targets or coverage thresholds before measurement and approval. The accepted initial API and domain decisions are in the requirements decision register. Resolve only unspecified implementation details when needed; do not duplicate the contract here.
+PostgreSQL: evaluate migration tooling, connection lifecycle and isolated database fixtures when D-010 is revisited. Later: Podman, k6/Grafana (D-009), further browser/device coverage beyond the 3B.16C engine matrix, further manual accessibility review, authentication. Performance targets remain deferred. Coverage gates are defined in the [test strategy](TEST-STRATEGY.md). The accepted initial API and domain decisions are in the requirements decision register. Resolve only unspecified implementation details when needed; do not duplicate the contract here.

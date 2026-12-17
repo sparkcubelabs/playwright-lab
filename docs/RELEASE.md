@@ -1,0 +1,34 @@
+# Release checklist
+
+A candidate becomes a portfolio release only after a human has reviewed evidence for the same commit. Keep the candidate private until source, screenshots, history and licensing have been reviewed for publication.
+
+## 1. Reproduce the candidate
+
+Use a clean checkout, the root lockfile, the documented runtime and a supported browser host. Check the registry, integrity hashes and lifecycle scripts in the lockfile before installation. Review dependency diffs separately from formatting changes.
+
+```bash
+git status --short
+git rev-parse HEAD
+sha256sum package-lock.json
+npm ci --ignore-scripts --engine-strict --strict-peer-deps
+npm ls --depth=0
+npm run browser:install
+npm run evidence
+npm run test:reliability
+```
+
+Stop on failure. The last command requires a clean commit. Expect 171 executions across six groups with zero retries. Review failed traces before changing timeouts or assertions. This sample can expose shared state but cannot establish a zero flake rate.
+
+## 2. Verify the hosted run
+
+- Match the full commit and lockfile digest against all three downloaded manifests. Require clean identities and successful gates. Download before artifact expiry.
+- Compare JUnit counts with 70 Vitest, 27 API, 18 Chromium, 6 advanced, 18 Firefox and 18 WebKit executions. Require zero failures and skips. Inspect HTML reports and axe attachments.
+- Check every source file in the V8 summary. Global minimums are 90% for lines, statements and functions and 85% for branches. Review uncovered code even when thresholds pass.
+- Review audit output as a point-in-time finding. Document unresolved risks. The package pins deliberately retain TypeScript 5.9.3 within the lint tooling peer range.
+- For local compatibility checks on a supported host with matching engines installed, run `npm run test:compatibility -- firefox` and `npm run test:compatibility -- webkit`.
+
+## 3. Decide and publish
+
+Record the SHA, CI run link, reliability result, counts, coverage and known limitations in release notes. Check keyboard navigation, focus restoration, screen reader behavior and mobile usability manually. Use only synthetic examples. Inspect reports and traces for sensitive data before sharing. Keep evidence directories out of Git.
+
+The demo has no authentication or durable storage. Browser engines do not represent every device or branded browser. Performance and production capacity remain unmeasured. Review package versioning, licensing and repository visibility separately before creating a tag. Any code or dependency change needs fresh evidence.

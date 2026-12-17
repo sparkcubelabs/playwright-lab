@@ -11,12 +11,12 @@ body {
   margin: 0;
 }
 main {
-  max-width: 62rem;
+  max-width: 75rem;
   margin: auto;
   padding: 2rem 1rem;
 }
 header {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 h1,
 h2,
@@ -65,7 +65,7 @@ textarea {
   min-height: 5rem;
 }
 button {
-  background: #174e82;
+  background: #12548a;
   color: white;
   cursor: pointer;
 }
@@ -74,7 +74,7 @@ button:disabled {
   cursor: not-allowed;
 }
 :focus-visible {
-  outline: 3px solid #d78300;
+  outline: 3px solid #994300;
   outline-offset: 3px;
 }
 .actions,
@@ -124,4 +124,98 @@ dialog {
 }
 dialog::backdrop {
   background: #17283e99;
+}
+header p,
+h1,
+h2,
+h3 {
+  margin: 0 0 0.6rem;
+}
+h1 {
+  font-size: clamp(1.75rem, 4vw, 2.4rem);
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+header p,
+small,
+.statistics dt {
+  color: #435970;
+}
+.eyebrow {
+  color: #086357;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+main > section {
+  min-width: 0;
+  box-shadow: 0 3px 12px #17283e08;
+}
+fieldset > label:not(:first-child),
+.actions {
+  margin-top: 0.5rem;
+}
+textarea {
+  resize: vertical;
+}
+button {
+  font-weight: 600;
+  padding-inline: 1rem;
+  min-height: 2.75rem;
+}
+button:hover:enabled {
+  background: #103c63;
+}
+.task-list button,
+button[type='button'] {
+  color: #164771;
+  background: white;
+}
+.task-list button:last-child {
+  color: #972230;
+}
+.task-list button:hover:enabled,
+button[type='button']:hover:enabled {
+  background: #edf4fa;
+}
+.statistics {
+  background: #f2f8f8;
+  padding: 1rem;
+}
+.statistics dl {
+  margin-bottom: 0;
+  gap: 0.75rem;
+}
+.statistics dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.statistics dd {
+  color: #086357;
+  font-variant-numeric: tabular-nums;
+}
+.task-list p {
+  margin: 0.4rem 0;
+  white-space: pre-wrap;
+}
+@media (min-width: 56rem) {
+  main {
+    display: grid;
+    grid-template-columns: minmax(19rem, 1fr) minmax(0, 1.85fr);
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+  header,
+  main > [role='alert'] {
+    grid-column: 1 / -1;
+  }
+  .statistics dl {
+    justify-content: space-between;
+  }
 }

@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — test strategy
 
-Status: Vitest passed 35/35 and Playwright API passed 27/27 locally. Chromium smoke and E2E passed 18/18 locally. Phase 3B.10 passed all nine local evidence gates on December 16, 2026; Phase 3B.11 first hosted run passed at commit 430964e (all nine gates, 80/80 tests). See [Requirements](REQUIREMENTS.md) and [Traceability](TRACEABILITY-MATRIX.md).
+The [traceability matrix](TRACEABILITY-MATRIX.md) maps specifications to test objectives. Use the [release checklist](RELEASE.md) for run-specific acceptance.
 
 ## 1. Scope and risk
 
@@ -25,8 +25,8 @@ P0: release blocker; P1: cover for the agreed release scope or document human-ap
 
 | Layer | Framework | Focus |
 | --- | --- | --- |
-| Unit | Vitest | Pure validation, status/filter/search/statistics logic; component behavior when tooling is approved |
-| Integration | Vitest | Service + repository, failure handling and real boundary interactions |
+| Unit | Vitest | Pure validation, status/filter/search/statistics logic |
+| Integration | Vitest | Service + repository, failure handling and React component interactions |
 | API | Playwright APIRequestContext | HTTP status, response shape, persistence effects, error media type and RFC 9457 |
 | E2E | Playwright | Critical browser journeys and visible states; real backend for core flows |
 
@@ -58,7 +58,7 @@ Basic semantic HTML, accessible form labels and keyboard navigation remain manda
 
 Three responsive scenarios use 320×800, 768×1024 and 1280×720 CSS-pixel viewports (not physical devices). Each creates maximum-length unbroken task content, checks document and dialog horizontal overflow (one-pixel rounding tolerance), cancels deletion, edits and deletes through the UI. The narrow-width styles permit filter controls to shrink and long dialog text to wrap. These are scoped compatibility checks under NFR-005, not new functional requirements. The initial 18 Chromium scenarios remain separate. No new browser or dependency other than the pinned axe integration is introduced in 3B.16A/B.
 
-Compatibility jobs reuse the original 18 cases without changing functional expectations or creating new traceability IDs. Each engine runs with one worker, zero retries and isolated fixtures; no advanced axe/viewport specs run in these jobs. Acceptance requires both 18/18 JUnit results and separate evidence manifests and HTML reports for the same clean commit. The 122 hosted executions at 3B.16C/D (145 expected from 3B.16E) include repeated cases, not additional unique test scenarios. Fedora retains the Chromium-only local baseline.
+Compatibility jobs reuse the original 18 cases without changing functional expectations or creating new traceability IDs. Each engine runs with one worker, zero retries and isolated fixtures; no advanced axe/viewport specs run in these jobs. Acceptance requires both 18/18 JUnit results and separate evidence manifests and HTML reports for the same clean commit. The 157 expected hosted executions include repeated cases, not additional unique test scenarios. Fedora retains the Chromium-only local baseline.
 
 References: [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing), [axe-core](https://github.com/dequelabs/axe-core). Expand browser engines only after stable initial tests and verified runner/browser compatibility. API tests do not need to be rerun per browser merely for browser coverage.
 
@@ -74,14 +74,16 @@ The December 17, 2026 local Vitest report at the 3B.16D baseline showed 37.14% g
 
 Add eleven real HTTP integration executions covering health, CRUD, exact HTTP filters, atomic validation errors, malformed/oversized bodies, missing routes/IDs and redacted unexpected errors. Add twelve frontend client executions covering empty and encoded filters, POST/PATCH/DELETE construction, error details and fallback, network rejection and cancellation. Tests exercise observable contracts with deterministic data; fetch is mocked only in client unit tests and restored after each case. Deliberate overlap with API/E2E is scoped to the adapter boundaries. No new dependency or application behavior change; the frontend client uses a NodeNext-compatible type-only import.
 
-Keep the existing V8 include globs and compare measured overall and per-file metrics against the baseline. Require actual nonzero target-file coverage and the full application source inventory in evidence, preserve 0% files in the denominator, and review remaining branches manually. No numeric percentage threshold has been introduced; UI branch coverage, broader component testing and entrypoint instrumentation are not implied by this change. Expected 58 Vitest, 109 local quality executions and 145 hosted executions. Actual results remain pending. See [Vitest coverage](https://vitest.dev/guide/coverage).
+The 3B.16E baseline reached 56.19% Vitest line coverage. Twelve component executions now cover loading, search races, rejected writes, validation, editing and deletion. React Testing Library uses jsdom with a minimal dialog open/close shim. Native focus and modal behavior require real browser tests.
+
+The candidate introduces global V8 floors of 90% for lines, statements and functions and 85% for branches. These leave a small margin below measured component-suite results. Preserve the existing source globs and zero-coverage files. Review threshold changes alongside risk and measured results.
 
 ## 8. Evidence, reporting and gates
 
-Configured: separate Playwright API, browser and advanced HTML/JUnit reports, browser failure traces/screenshots, Vitest JUnit and optional V8 text/HTML/LCOV/JSON-summary coverage. Coverage includes application TS/TSX source including untested files; it measures Vitest execution only, not API/browser test coverage. No numeric coverage threshold is approved. The local evidence runner captures one run of each gate and its exit code, logs, commit/dirty status, lockfile digest, runtime/tool versions and JUnit results in a unique ignored run directory. Missing or invalid expected reports fail evidence acceptance. Inspect/redact raw artifacts before sharing. CI uploads available run-specific evidence on completion (including test failure, excluding cancellation), with 14-day retention and hidden files excluded. See [CI guide](CI.md). Report flaky tests and diagnose rather than suppress them.
+Configured: separate Playwright API, browser and advanced HTML/JUnit reports, browser failure traces/screenshots, Vitest JUnit and optional V8 text/HTML/LCOV/JSON-summary coverage. Coverage includes application TS/TSX source including untested files; it measures Vitest execution only, not API/browser test coverage. The local evidence runner captures one run of each gate and its exit code, logs, commit/dirty status, lockfile digest, runtime/tool versions and JUnit results in a unique ignored run directory. Missing or invalid expected reports fail evidence acceptance. Inspect/redact raw artifacts before sharing. CI uploads available run-specific evidence on completion (including test failure, excluding cancellation), with 14-day retention and hidden files excluded. See [CI guide](CI.md). Report flaky tests and diagnose rather than suppress them.
 
 Documentation gate: `python3 scripts/check_docs.py` checks structure and traceability; semantic review remains mandatory. Use `--baseline` before implementation.
 
 Entry: approved relevant requirements and decisions, implemented test target, verified dependencies, deterministic setup and reachable environment. Exit for initial release: in-scope criteria mapped to actual tests or review evidence; lint/typecheck/build pass; unit/integration/API and supported Chromium E2E pass; 3B.16C additionally requires both Firefox and WebKit regression jobs to pass; no unresolved blocking defects or high/critical dependency findings without documented human exception. Vitest and Playwright API are included in the local validation gate; Run `npm run test:browser` and `npm run test:advanced` separately for the Chromium regression and advanced suites; the CI workflow runs the full evidence suite and verifies clean commit identity; hosted acceptance requires the actual run. Execution results require actual run evidence.
 
-Run `npm audit` from first dependency installation, review all findings and installation scripts, retain lockfile; audit is a point-in-time check. Do not introduce thresholds or claim absence of risk. Performance benchmarking and broader observability are deferred. See [AGENTS.md](../AGENTS.md) for approval and reporting policy.
+Run `npm audit` from first dependency installation, review all findings and installation scripts, retain lockfile; audit is a point-in-time check. Review residual risk before release. Performance benchmarking and broader observability are deferred. See [AGENTS.md](../AGENTS.md) for approval and reporting policy.

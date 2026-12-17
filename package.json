@@ -31,19 +31,23 @@
     "evidence": "python3 scripts/run_evidence.py",
     "test:advanced": "npm run build --workspace @sparkcubelabs/frontend && playwright test --config playwright.advanced.config.ts",
     "test:compatibility": "python3 scripts/run_compatibility.py",
-    "test:reliability": "python3 scripts/run_reliability.py"
+    "test:reliability": "python3 scripts/run_reliability.py",
+    "test:components": "vitest run tests/integration/task-manager.test.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
-    "prettier": "3.10.2",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.75.0",
-    "vite": "8.4.2",
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   }
 }

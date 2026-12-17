@@ -41,9 +41,11 @@ For 3B.16C acceptance, require all three jobs green for the intended commit, the
 
 At 3B.16D the regular hosted three-job workflow and its 122 expected executions were unchanged. The separate `npm run test:reliability` command requires a clean commit, runs on the local reference workstation with pinned Chromium, and collects a manifest, logs, JUnit and HTML reports from three repeated/parallel suites and three independent reverse-order browser spec groups. It adds 171 expected executions only when requested. A failed or missing check blocks 3B.16D acceptance; do not make test retries or increased timeouts a substitute for diagnosis. Its ignored local evidence is not automatically uploaded by the standard CI workflow.
 
-## Coverage expansion (3B.16E)
+## Candidate gates
 
-The ten-gate Chromium job now expects 58 Vitest executions (35 existing + 23 new); its 27 API, 18 browser and six advanced executions remain unchanged. The two compatibility jobs still expect 18 each, for 109 local and 145 hosted executions. The V8 provider, coverage include globs and workflow remain unchanged. In addition to the total summary, the manifest records per-file coverage and rejects missing application source files or zero covered lines in either new test target. Compare actual overall and per-file coverage with the 3B.16D baseline, not a new arbitrary percentage threshold. React UI coverage remains primarily behavioral via Playwright and is not included in Vitest's executed-line numerator. Acceptance requires actual successful reports for the new commit.
+Run #9 at `bb3ad22` passed 145 hosted executions and reported 56.19% Vitest line coverage. The current candidate adds 12 component executions. The main job expects 70 Vitest, 27 Playwright API, 18 Chromium and six advanced results. Firefox and WebKit each repeat the baseline 18. Check the [release checklist](RELEASE.md) before tagging.
+
+The evidence runner checks the source inventory against both application workspaces and requires exercised lines in the HTTP adapter, frontend client and React UI. Vitest enforces the [coverage minimums](TEST-STRATEGY.md). Startup files remain in the denominator.
 
 ## Action versions
 
@@ -62,4 +64,4 @@ References: [Playwright CI](https://playwright.dev/docs/ci), [Node.js version ar
 
 Open the repository Actions tab, select the Quality gates run, inspect the job summary and download the artifact named quality-evidence-<run-id>-<attempt>. The artifact includes the manifest, per-gate logs, Vitest JUnit and V8 coverage, separate Playwright API/browser/advanced JUnit and HTML, and available browser failure traces/screenshots. Hidden files are excluded. Retention is 14 days subject to repository settings. Artifacts are not committed; use synthetic data only and inspect files before distributing them. Local Vitest coverage does not measure Playwright execution.
 
-Accept 3B.11 only after verifying a green run for the intended commit, nine exit codes of zero, 35/27/18 passing tests with zero failures and skips, clean commit identity in the manifest, audit output, and downloadable reports. An upload warning on a failed setup does not imply tests ran. For 3B.16A/B, additionally require the advanced report and gate with six passing executions, its axe JSON attachments and no failures or skips. Configure required checks/branch protection separately after confirming the check name and repository plan; no repository settings are changed by the workflow.
+Require fresh reports on the intended commit. A failed setup may still upload partial results. Treat missing evidence as incomplete. Review branch protection and required checks separately in repository settings.

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { deleteTask, listTasks, saveTask } from './api';
-import { priorities, statistics, statuses } from './types';
-import type { Priority, Status, Task, TaskInput } from './types';
+import { deleteTask, listTasks, saveTask } from './api.js';
+import { priorities, statistics, statuses } from './types.js';
+import type { Priority, Status, Task, TaskInput } from './types.js';
 
 const emptyForm = (): TaskInput => ({ title: '', status: 'TODO', priority: 'MEDIUM' });
 const errorMessage = (error: unknown) =>
@@ -41,6 +41,7 @@ export function App() {
   }, [status, search, revision]);
 
   function resetForm() {
+    setActionError('');
     setForm(emptyForm());
     setEditing(undefined);
   }
@@ -58,6 +59,7 @@ export function App() {
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     if (!form.title.trim() || form.title.trim().length > 100) {
       setActionError('Title must be 1–100 characters after trimming.');
       return;
@@ -92,9 +94,9 @@ export function App() {
   return (
     <main>
       <header>
-        <p className="eyebrow">Sparkcube Labs · Quality engineering</p>
+        <p className="eyebrow">Sparkcube Labs</p>
         <h1>Sparkcube Task Manager</h1>
-        <p>Local testing laboratory · In-memory data resets on server restart.</p>
+        <p>Tasks are stored in memory and cleared when the API restarts.</p>
       </header>
       {actionError && <p role="alert">{actionError}</p>}
       <section aria-labelledby="form-heading">
@@ -103,17 +105,21 @@ export function App() {
           <fieldset disabled={busy}>
             <label htmlFor="title">Title</label>
             <input
+              aria-describedby="title-help"
               id="title"
               value={form.title}
               required
               onChange={(event) => setForm({ ...form, title: event.target.value })}
             />
+            <small id="title-help">1–100 characters after trimming spaces.</small>
             <label htmlFor="description">Description (optional)</label>
             <textarea
               id="description"
+              aria-describedby="description-help"
               value={form.description ?? ''}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
             />
+            <small id="description-help">{form.description?.length ?? 0} / 500 characters</small>
             <label htmlFor="status">Status</label>
             <select
               id="status"
@@ -143,7 +149,9 @@ export function App() {
               ))}
             </select>
             <div className="actions">
-              <button type="submit">{editing ? 'Save changes' : 'Create task'}</button>
+              <button type="submit" aria-busy={busy}>
+                {editing ? 'Save changes' : 'Create task'}
+              </button>
               {editing && (
                 <button type="button" onClick={resetForm}>
                   Cancel edit
