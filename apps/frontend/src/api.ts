@@ -1,4 +1,4 @@
-import type { Status, Task, TaskInput } from './types';
+import type { Status, Task, TaskInput } from './types.js';
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(`/api${path}`, init);

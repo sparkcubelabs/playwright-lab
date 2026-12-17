@@ -1,6 +1,6 @@
 # Sparkcube Task Manager — traceability matrix
 
-Status: all 49 original planned test IDs have implementation sources; four additional advanced test IDs are implemented (six parameterized executions, not yet run). This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Phase 3B.09 passed 35/35 Vitest, 27/27 Playwright API and 18/18 Chromium browser tests (one smoke and 17 traceability scenarios) locally. Phase 3B.10 passed all nine local evidence gates and 80/80 tests on December 16, 2026; the initial manifest records a dirty working tree. Phase 3B.11 first hosted run passed at commit 430964e (nine gates, 80/80 tests, 39 evidence files uploaded). The five non-test verification checks remain planned. Deferred scope is excluded.
+Status: all 49 original planned test IDs have implementation sources; four additional advanced test IDs are implemented (six executions passed), and 15 targeted coverage test IDs are implemented (23 new Vitest executions, execution pending). This matrix references the canonical acceptance criteria in [REQUIREMENTS.md](REQUIREMENTS.md); test objectives are not new requirements. Phase 3B.09 passed 35/35 Vitest, 27/27 Playwright API and 18/18 Chromium browser tests (one smoke and 17 traceability scenarios) locally. Phase 3B.10 passed all nine local evidence gates and 80/80 tests on December 16, 2026; the initial manifest records a dirty working tree. Phase 3B.11 first hosted run passed at commit 430964e (nine gates, 80/80 tests, 39 evidence files uploaded). The five non-test verification checks remain separately tracked; 3B.16D reported 171/171 reliability executions and hosted run #8 reported 122/122 at 5c3a6ac. Deferred scope is excluded.
 
 ## 1. Functional traceability
 
@@ -43,6 +43,17 @@ Status: all 49 original planned test IDs have implementation sources; four addit
 | FR-010 | AC-FR010-01 | TC-UNIT-FR010-01 | UNIT | Compute totals by status and priority from known fixture; statistics reflect filtered task list (D-UI-001). | IMPLEMENTED |
 | FR-010 | AC-FR010-01 | TC-E2E-FR010-01 | E2E | Verify total, status and priority counts against displayed tasks before and after filtering (D-UI-001). | IMPLEMENTED |
 | FR-010 | AC-FR010-02 | TC-E2E-FR010-02 | E2E | Mutate list through UI; verify updated statistics. | IMPLEMENTED |
+| FR-002 | AC-FR002-01 | TC-INT-FR002-04 | INT | Verify HTTP adapter persists valid creation and exposes retrieve, update, list and delete behavior. | IMPLEMENTED |
+| FR-002 | AC-FR002-02 | TC-INT-FR002-05 | INT | Verify Express validation problem details and zero insertion. | IMPLEMENTED |
+| FR-003 | AC-FR003-03 | TC-INT-FR003-04 | INT | Verify invalid HTTP PATCH leaves all stored fields unchanged. | IMPLEMENTED |
+| FR-006 | AC-FR006-01 | TC-INT-FR006-03 | INT | Verify HTTP query parsing and exact combined filter matches. | IMPLEMENTED |
+| FR-006 | AC-FR006-02 | TC-UNIT-FR006-04 | UNIT | Verify frontend request omits empty filters and returns response list. | IMPLEMENTED |
+| FR-007 | AC-FR007-01 | TC-UNIT-FR007-04 | UNIT | Verify frontend client trims and encodes search, supplies status and forwards cancellation signal. | IMPLEMENTED |
+| FR-002 | AC-FR002-01 | TC-UNIT-FR002-06 | UNIT | Verify frontend client constructs JSON POST; transport only. | IMPLEMENTED |
+| FR-003 | AC-FR003-01 | TC-UNIT-FR003-05 | UNIT | Verify frontend client constructs partial JSON PATCH; transport only. | IMPLEMENTED |
+| FR-004 | AC-FR004-01 | TC-UNIT-FR004-04 | UNIT | Verify frontend client sends DELETE and accepts bodyless 204. | IMPLEMENTED |
+| FR-009 | AC-FR009-03 | TC-UNIT-FR009-04 | UNIT | Verify HTTP problem detail and fallback error propagation; UI visibility tested in E2E. | IMPLEMENTED |
+| FR-009 | AC-FR009-03 | TC-UNIT-FR009-05 | UNIT | Verify transport rejection and cancellation propagation without retry; UI visibility tested in E2E. | IMPLEMENTED |
 
 ## 2. Non-functional and API contract verification
 
@@ -71,6 +82,10 @@ These entries include review and CI gates; they are not all executable test case
 | API contract | TC-API-CONTRACT-07 | GET/PATCH/DELETE with malformed UUID return 400; valid missing UUID returns 404; invalid requests leave data unchanged (D-API-004). | IMPLEMENTED |
 | API contract | TC-API-CONTRACT-08 | GET list with trimmed literal search and status verifies AND composition; whitespace-only search has no restriction; invalid status and repeated/unsupported parameters return 400 (D-API-002). | IMPLEMENTED |
 | API contract | TC-API-CONTRACT-09 | Use controlled timestamps and IDs; verify newest-first ordering and ascending ID tie-breaker (D-DM-004). | IMPLEMENTED |
+| API contract | TC-API-CONTRACT-10 | Verify the health response through the Vitest HTTP adapter fixture. | IMPLEMENTED |
+| API contract | TC-API-CONTRACT-11 | Verify malformed and oversized JSON yield safe 400 problem responses with no insertion. | IMPLEMENTED |
+| API contract | TC-API-CONTRACT-12 | Verify unmatched routes, missing valid UUIDs and malformed UUIDs map to the appropriate problem responses. | IMPLEMENTED |
+| NFR-004 | TC-INT-NFR004-03 | Inject an unexpected repository failure; verify exact redacted HTTP 500 problem response. | IMPLEMENTED |
 
 ## 3. Status and maintenance
 

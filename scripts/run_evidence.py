@@ -26,7 +26,7 @@ GATES = (
     ("advanced", ["npm", "run", "test:advanced"]),
     ("audit", ["npm", "audit"]),
 )
-EXPECTED = {"vitest": 35, "api": 27, "browser": 18, "advanced": 6}
+EXPECTED = {"vitest": 58, "api": 27, "browser": 18, "advanced": 6}
 
 
 def now():
@@ -95,6 +95,16 @@ def junit_counts(path):
             "failed": failed, "skipped": skipped}
 
 
+def validate_coverage_metrics(metrics):
+    for metric in ("lines", "statements", "functions", "branches"):
+        entry = metrics[metric]
+        total, covered = entry["total"], entry["covered"]
+        if not isinstance(total, int) or not isinstance(covered, int) or not 0 <= covered <= total:
+            raise ValueError(f"Invalid coverage counts for {metric}")
+        if not isinstance(entry["pct"], (int, float)) or not 0 <= entry["pct"] <= 100:
+            raise ValueError(f"Invalid coverage percentage for {metric}")
+
+
 def verify_reports(run_dir):
     counts, problems = {}, []
     for suite, expected in EXPECTED.items():
@@ -112,22 +122,39 @@ def verify_reports(run_dir):
         if not path.is_file() or path.stat().st_size == 0:
             problems.append(f"Missing or empty artifact: {relative}")
     coverage = None
+    coverage_files = {}
     try:
         path = run_dir / "reports/vitest/coverage/coverage-summary.json"
-        coverage = json.loads(path.read_text(encoding="utf-8"))["total"]
-        for metric in ("lines", "statements", "functions", "branches"):
-            entry = coverage[metric]
-            total, covered = entry["total"], entry["covered"]
-            if not isinstance(total, int) or not isinstance(covered, int) or not 0 <= covered <= total:
-                raise ValueError(f"Invalid coverage counts for {metric}")
-            if not isinstance(entry["pct"], (int, float)) or not 0 <= entry["pct"] <= 100:
-                raise ValueError(f"Invalid coverage percentage for {metric}")
+        summary = json.loads(path.read_text(encoding="utf-8"))
+        coverage = summary["total"]
+        validate_coverage_metrics(coverage)
         if coverage["lines"]["total"] == 0:
             raise ValueError("Coverage contains no application lines")
+        for raw_path, metrics in summary.items():
+            if raw_path == "total":
+                continue
+            relative = (ROOT / raw_path).resolve().relative_to(ROOT).as_posix()
+            if relative in coverage_files:
+                raise ValueError(f"Duplicate coverage source: {relative}")
+            validate_coverage_metrics(metrics)
+            coverage_files[relative] = metrics
+        expected_files = {
+            file.relative_to(ROOT).as_posix()
+            for workspace in ("backend", "frontend")
+            for file in (ROOT / "apps" / workspace / "src").rglob("*")
+            if file.is_file() and file.suffix in {".ts", ".tsx"}
+            and not file.name.endswith(".d.ts")
+        }
+        if set(coverage_files) != expected_files:
+            raise ValueError(f"Coverage source inventory differs: {sorted(set(coverage_files) ^ expected_files)}")
+        for relative in ("apps/backend/src/app.ts", "apps/frontend/src/api.ts"):
+            if coverage_files[relative]["lines"]["covered"] <= 0:
+                raise ValueError(f"Targeted coverage missing for {relative}")
     except (OSError, KeyError, TypeError, ValueError) as exc:
         problems.append(f"Missing or invalid coverage summary ({exc})")
         coverage = None
-    return counts, coverage, problems
+        coverage_files = {}
+    return counts, coverage, coverage_files, problems
 
 
 def main():
@@ -149,9 +176,10 @@ def main():
         for name, command in GATES:
             manifest["gates"].append(run_gate(name, command, run_dir, env))
             save()
-        counts, coverage, problems = verify_reports(run_dir)
+        counts, coverage, coverage_files, problems = verify_reports(run_dir)
         manifest["tests"] = counts
         manifest["coverage"] = coverage
+        manifest["coverage_files"] = coverage_files
         manifest["problems"].extend(problems)
         if (read_command("git", "rev-parse", "HEAD") != manifest["environment"]["commit"]
                 or hashlib.sha256((ROOT / "package-lock.json").read_bytes()).hexdigest()

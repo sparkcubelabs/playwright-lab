@@ -14,6 +14,8 @@ The sixth hosted run (3B.16A/B) passed on December 17, 2026: commit 0c0acb0, all
 
 The seventh hosted run (3B.16C) passed on December 17, 2026: commit 3f20826, [run 50083302219](https://github.com/sparkcubelabs/playwright-lab/actions/runs/50083302219), three jobs, all gate exit codes zero, 122/122 executions (86 + 18 + 18), zero failed/skipped, 37.14% Vitest-only line coverage, three artifacts listed and a total duration of 1m 48s. These observations are from the supplied job summary; manifests, report contents and audit log remain to be inspected independently.
 
+The eighth hosted run (3B.16D) passed on December 17, 2026: commit 5c3a6ac, three jobs, all gate exit codes zero, 122/122 executions, zero failed/skipped, 37.14% Vitest-only line coverage, three artifacts listed, total duration 2m 41s (supplied job summary). The supplied local terminal log reported PASS for all seven reliability commands and 171/171 executions (run 20261217T151244Z-29f04727). Raw manifest and downloaded CI report inspection remain separate.
+
 ## Execution
 
 The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes to main, pull requests targeting main, and manual dispatch. The existing Chromium quality job uses a GitHub-hosted Ubuntu 24.04 runner, Node 26.15.0 from .nvmrc, the bundled npm 11.21.3 and Python 3.12 (latest patch resolved by setup-python). The evidence manifest records the actual versions. The runner is disposable, not the personal NUC.
@@ -37,7 +39,11 @@ For 3B.16C acceptance, require all three jobs green for the intended commit, the
 
 ## Opt-in reliability evidence (3B.16D)
 
-The regular hosted three-job workflow and its 122 expected executions are unchanged. The separate `npm run test:reliability` command requires a clean commit, runs on the local reference workstation with pinned Chromium, and collects a manifest, logs, JUnit and HTML reports from three repeated/parallel suites and three independent reverse-order browser spec groups. It adds 171 expected executions only when requested. A failed or missing check blocks 3B.16D acceptance; do not make test retries or increased timeouts a substitute for diagnosis. Its ignored local evidence is not automatically uploaded by the standard CI workflow.
+At 3B.16D the regular hosted three-job workflow and its 122 expected executions were unchanged. The separate `npm run test:reliability` command requires a clean commit, runs on the local reference workstation with pinned Chromium, and collects a manifest, logs, JUnit and HTML reports from three repeated/parallel suites and three independent reverse-order browser spec groups. It adds 171 expected executions only when requested. A failed or missing check blocks 3B.16D acceptance; do not make test retries or increased timeouts a substitute for diagnosis. Its ignored local evidence is not automatically uploaded by the standard CI workflow.
+
+## Coverage expansion (3B.16E)
+
+The ten-gate Chromium job now expects 58 Vitest executions (35 existing + 23 new); its 27 API, 18 browser and six advanced executions remain unchanged. The two compatibility jobs still expect 18 each, for 109 local and 145 hosted executions. The V8 provider, coverage include globs and workflow remain unchanged. In addition to the total summary, the manifest records per-file coverage and rejects missing application source files or zero covered lines in either new test target. Compare actual overall and per-file coverage with the 3B.16D baseline, not a new arbitrary percentage threshold. React UI coverage remains primarily behavioral via Playwright and is not included in Vitest's executed-line numerator. Acceptance requires actual successful reports for the new commit.
 
 ## Action versions
 

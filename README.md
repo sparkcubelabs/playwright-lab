@@ -4,7 +4,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 
 ## Current status
 
-**Phase 3B.16D — opt-in reliability checks prepared; execution pending.** On December 17, 2026, Phase 3B.16C passed all three hosted jobs at commit 3f20826 (Quality gates run #7): 86 Chromium quality executions, 18 Firefox and 18 WebKit, zero failed/skipped. The supplied local log also confirms the ten local quality gates and 36 compatibility test listings. Downloaded CI artifact inspection remains separate.
+**Phase 3B.16E — targeted Vitest coverage expansion prepared; execution pending.** On December 17, 2026, Phase 3B.16D passed all 171 local reliability executions and the seven reliability command gates; hosted run #8 passed 122/122 across three jobs for commit 5c3a6ac. The local reliability runner reported PASS. Downloaded manifests and CI artifact inspection remain separate.
 
 ## Architecture and quality engineering
 
@@ -98,7 +98,7 @@ npm run test:compatibility -- firefox
 npm run test:compatibility -- webkit
 ```
 
-Each command builds the frontend and writes a separate manifest, logs, JUnit and HTML report under `test-results/compatibility/<browser>/<run-id>/`. The two additional browsers are installed by their respective hosted Ubuntu jobs. Do not run Ubuntu-specific `playwright install --with-deps` on Fedora. The regular local `npm run evidence` remains Chromium-only (86 expected executions). WebKit is not a branded Safari or physical-device certification. See the [CI guide](docs/CI.md).
+Each command builds the frontend and writes a separate manifest, logs, JUnit and HTML report under `test-results/compatibility/<browser>/<run-id>/`. The two additional browsers are installed by their respective hosted Ubuntu jobs. Do not run Ubuntu-specific `playwright install --with-deps` on Fedora. The regular local `npm run evidence` remains Chromium-only (109 expected executions from 3B.16E). WebKit is not a branded Safari or physical-device certification. See the [CI guide](docs/CI.md).
 
 ## Test reliability and isolation
 
@@ -110,6 +110,16 @@ npm run test:reliability
 
 This opt-in NFR-002 check builds the frontend once, repeats all 27 API, 18 baseline Chromium and 6 advanced Chromium cases three times (153 executions) with two workers and full parallelism, then runs the three baseline E2E spec files separately in reverse alphabetical order (18 additional executions). Each test uses its own backend and, where needed, frontend and browser context. Zero retries; no shared development server. Expected total: 171 additional executions across six test commands, plus the build. The runner records per-check command, exit code, JUnit counts and HTML in a unique ignored `test-results/reliability/<run-id>/` directory. Missing reports, wrong counts, dirty checkout or any failure prevent PASS. A green run is bounded repeatability evidence, not proof that tests can never flake. This is separate from standard local/hosted quality evidence and not a performance benchmark.
 
+## Targeted test coverage improvement (3B.16E)
+
+At the 3B.16D baseline, Vitest-only line coverage was 37.14% overall, 64.81% for backend source and 7.84% for frontend source. The V8 report showed zero for the Express adapter (`app.ts`) and frontend request client (`api.ts`). The 23 additional Vitest executions target those gaps: real loopback HTTP integration tests for routing, CRUD, filter and problem response behavior, and isolated frontend client tests for request construction, non-2xx errors, transport failure and cancellation. The existing browser suites still test the real UI separately.
+
+```bash
+npm run test:coverage
+```
+
+The V8 include scope is unchanged: all application TypeScript/TSX source, including the React UI and entrypoints. The evidence runner preserves the original total and records per-file metrics, checking the source inventory and that both targeted modules have covered lines. Compare the actual percentage with the 37.14% baseline and review uncovered branches in the HTML report; there is no new percentage threshold or coverage exclusion. Vitest coverage does not include execution by Playwright, and passing coverage does not prove correctness.
+
 ## Reports and execution evidence
 
 ```bash
@@ -119,13 +129,13 @@ npm run evidence
 
 Individual test commands write the latest reports to `test-results/reports/`: Vitest JUnit and (with `test:coverage`) V8 coverage, plus separate Playwright API/browser/advanced HTML and JUnit reports. Subsequent individual runs can replace these reports; a filtered test run is not full-suite evidence. Coverage measures only execution by Vitest across the application source, not Playwright execution. No coverage percentage threshold is imposed before review.
 
-`npm run evidence` executes the documentation, typecheck, lint, formatting, build, Vitest with coverage, API, browser, advanced and audit gates once in a new `test-results/evidence/<run-id>/` directory. It records Git commit/dirty status, lockfile SHA-256, runtime and runner versions, per-command exit codes and durations, test counts from JUnit, coverage summary and raw logs. It returns nonzero on any failed gate or missing/invalid required report. The expected suite sizes for 3B.16A/B are 35 Vitest, 27 API, 18 baseline browser and 6 advanced browser executions (86 total); actual results require evidence. Run from a clean tree for commit-specific evidence. Evidence is not a substitute for semantic review. A dirty-tree run is explicitly identified and does not attest to the commit alone.
+`npm run evidence` executes the documentation, typecheck, lint, formatting, build, Vitest with coverage, API, browser, advanced and audit gates once in a new `test-results/evidence/<run-id>/` directory. It records Git commit/dirty status, lockfile SHA-256, runtime and runner versions, per-command exit codes and durations, test counts from JUnit, coverage summary and raw logs. It returns nonzero on any failed gate or missing/invalid required report. The expected suite sizes from 3B.16E are 58 Vitest, 27 API, 18 baseline browser and 6 advanced browser executions (109 total); actual results require evidence. Run from a clean tree for commit-specific evidence. Evidence is not a substitute for semantic review. A dirty-tree run is explicitly identified and does not attest to the commit alone.
 
 Open individual Playwright HTML reports with `npm exec --offline -- playwright show-report test-results/reports/api/html` (or `test-results/reports/browser/html`). For a full evidence run, substitute its reported run directory for `test-results`. Coverage HTML is under `reports/vitest/coverage/index.html`. Browser failure traces and screenshots are retained under `browser/` in the corresponding output root. All outputs are ignored by Git; inspect/redact before sharing, since raw logs and traces can contain local paths or sensitive data. The hosted workflow uploads the run-specific evidence with 14-day retention; see the [CI guide](docs/CI.md).
 
 ## Continuous integration
 
-The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first seven hosted runs passed. The Chromium quality job is joined by independent Firefox and WebKit compatibility jobs; run #7 passed 122 test executions (86 + 18 + 18), not 122 distinct cases. The opt-in 3B.16D reliability run remains local and does not change this CI workflow. Later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
+The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first eight hosted runs passed. Run #8 passed 122 executions (86 + 18 + 18); from 3B.16E the expected hosted total is 145 (109 + 18 + 18), including repeated regression scenarios across browser engines. The opt-in 3B.16D reliability run remains local and does not change this CI workflow. Later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
 
 ## Roadmap
 
@@ -148,8 +158,9 @@ The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/work
 | 3B.15 MCP integration | CI passed at e059168; local smoke reported PASS; human confirmation of approvals separate |
 | 3B.16A/B Accessibility and responsive testing | Local advanced 6/6; hosted 86/86 at 0c0acb0 |
 | 3B.16C Firefox and WebKit compatibility | Hosted 122/122 across three jobs at 3f20826 |
-| 3B.16D Reliability and isolation | Runner prepared; execution pending |
-| 3B.16E–F Coverage and final evidence | Planned |
+| 3B.16D Reliability and isolation | Local 171/171; hosted 122/122 at 5c3a6ac |
+| 3B.16E Coverage improvement | 23 Vitest executions added; validation pending |
+| 3B.16F Final evidence | Planned |
 | 3B.17 Portfolio release | Planned |
 
 ## Engineering and privacy
