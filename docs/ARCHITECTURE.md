@@ -69,6 +69,10 @@ Vitest integration tests create fresh repository/service instances per test. API
 
 Local reporting uses separate HTML/JUnit destinations for API and browser runs and JUnit plus coverage for Vitest. The Python standard-library evidence runner creates a unique ignored output root, records actual exit codes, and verifies expected report files/counts. The GitHub Actions workflow runs one isolated job on a hosted Ubuntu 24.04 runner, installs locked dependencies with lifecycle scripts disabled, installs pinned Chromium and runs the same nine gates via the evidence runner. It checks commit identity and clean-tree status, uploads available evidence on failure or success unless cancelled, and uses read-only permissions and full-SHA action pins. See [CI guide](CI.md) for configuration, retention and acceptance. The first hosted run passed; a later commit requires a new run.
 
-## 5. Deferred architecture
+## 5. Optional local MCP layer
+
+The [MCP guide](MCP.md) prepares a separately installed STDIO Playwright MCP server for explicit, human-approved local browser inspection at the lab frontend. It is not a runtime dependency, repository npm dependency or CI service. The browser uses a clean isolated context; the client remains on local Ollama. It does not replace the isolated Playwright Test fixtures or establish an OS or network sandbox.
+
+## 6. Deferred architecture
 
 PostgreSQL: evaluate migration tooling, connection lifecycle and isolated database fixtures when D-010 is revisited. Later: Podman, k6/Grafana (D-009), expanded browser matrix, advanced accessibility, authentication. No numeric performance targets or coverage thresholds before measurement and approval. The accepted initial API and domain decisions are in the requirements decision register. Resolve only unspecified implementation details when needed; do not duplicate the contract here.

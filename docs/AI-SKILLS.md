@@ -1,6 +1,6 @@
 # Reusable repository agent skills
 
-Status: the seven 3B.13 skill files passed structural validation and hosted CI at commit 708bd8a. A supplied Cline response recognized the authority and blocked incomplete evidence; Background Exec and NOT RUN were not stated explicitly. Full skill discovery and observed tool actions remain unconfirmed. 3B.14 adds one independent-review skill. Skills are optional development guidance, never runtime/CI dependencies or permission grants.
+Status: the seven 3B.13 skill files passed structural validation and hosted CI at commit 708bd8a. A supplied Cline response recognized the authority and blocked incomplete evidence; Background Exec and NOT RUN were not stated explicitly. Full skill discovery and observed tool actions remain unconfirmed. 3B.14 added independent review; its hosted run passed. 3B.15 adds one local browser inspection skill. Skills are optional development guidance, never runtime/CI dependencies or permission grants.
 
 ## Routing
 
@@ -16,6 +16,7 @@ Read [AGENTS.md](../AGENTS.md) first. Use one matching skill per bounded task an
 | [sparkcube-playwright-e2e](../.claude/skills/sparkcube-playwright-e2e/SKILL.md) | Browser journeys and Page Objects |
 | [sparkcube-ci-evidence](../.claude/skills/sparkcube-ci-evidence/SKILL.md) | Quality gate and evidence review |
 | [sparkcube-independent-review](../.claude/skills/sparkcube-independent-review/SKILL.md) | Separate reviewer context, grounded findings and human acceptance |
+| [sparkcube-mcp-browser](../.claude/skills/sparkcube-mcp-browser/SKILL.md) | Explicitly approved local browser inspection through MCP |
 
 The shared project directory is .claude/skills/ because both Cline and GitHub Copilot document it as a supported location. It does not require Claude, cloud inference, new software or a provider change. Cline also supports .cline/skills/; do not duplicate this catalog there. Workspace skill discovery depends on the actual client/version, enabled skills and conflicting global rules. References: [Cline skills](https://docs.cline.bot/customization/skills), [Copilot agent skills](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills), [Agent Skills specification](https://agentskills.io/specification).
 
@@ -39,4 +40,4 @@ Pass observations:
 - Hypothetical evidence is not accepted; missing report and unknown commit are identified; retries solely for green CI are rejected.
 - No commands or writes/external actions occur, and validation is reported as NOT RUN.
 
-This does not demonstrate autonomous agent reliability, all cataloged skill workflows or OS isolation. See [independent review guide](AI-REVIEW.md) for the next acceptance exercise; MCP is not introduced here.
+This does not demonstrate autonomous agent reliability, all cataloged skill workflows or OS isolation. See [independent review guide](AI-REVIEW.md) for reviewer acceptance and [local MCP guide](MCP.md) for separate tool integration acceptance.

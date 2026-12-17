@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "sparkcube-playwright-lab": {
+      "type": "stdio",
+      "command": "__NODE_ABSOLUTE_PATH__",
+      "args": [
+        "__PLAYWRIGHT_MCP_CLI_ABSOLUTE_PATH__",
+        "--browser",
+        "chrome",
+        "--headless",
+        "--isolated",
+        "--sandbox",
+        "--block-service-workers",
+        "--allowed-origins",
+        "http://127.0.0.1:43100",
+        "--image-responses",
+        "omit",
+        "--no-webmcp",
+        "--output-dir",
+        "__MCP_OUTPUT_ABSOLUTE_PATH__"
+      ],
+      "disabled": true,
+      "autoApprove": [],
+      "timeout": 90
+    }
+  }
+}

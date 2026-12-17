@@ -3,6 +3,7 @@
 
 import argparse
 from collections import Counter
+import json
 from pathlib import Path
 import re
 import sys
@@ -14,7 +15,8 @@ DOCS = (
 )
 AI_RULE_DOCS = (
     "docs/CI.md", "docs/AI-WORKFLOW.md", "docs/AI-REVIEW.md",
-    "docs/review/3B14-calibration.md",
+    "docs/review/3B14-calibration.md", "docs/MCP.md",
+    "docs/mcp/cline-playwright.example.json",
     ".clinerules/01-local-workflow.md", ".github/copilot-instructions.md",
 )
 
@@ -22,7 +24,7 @@ SKILLS_ROOT = ".claude/skills"
 SKILL_NAMES = (
     "sparkcube-requirements", "sparkcube-patch-review", "sparkcube-fullstack",
     "sparkcube-vitest", "sparkcube-playwright-api", "sparkcube-playwright-e2e",
-    "sparkcube-ci-evidence", "sparkcube-independent-review",
+    "sparkcube-ci-evidence", "sparkcube-independent-review", "sparkcube-mcp-browser",
 )
 SKILL_DOCS = ("docs/AI-SKILLS.md",) + tuple(
     f"{SKILLS_ROOT}/{name}/SKILL.md" for name in SKILL_NAMES
@@ -70,6 +72,24 @@ def main():
         for adapter in AI_RULE_DOCS[-2:]:
             check("[AGENTS.md](../AGENTS.md)" in texts[adapter],
                   f"{adapter}: missing canonical AGENTS.md reference")
+
+        try:
+            template = json.loads(texts["docs/mcp/cline-playwright.example.json"])
+            expected_template = {"mcpServers": {"sparkcube-playwright-lab": {
+                "type": "stdio", "command": "__NODE_ABSOLUTE_PATH__",
+                "args": ["__PLAYWRIGHT_MCP_CLI_ABSOLUTE_PATH__", "--browser", "chrome",
+                         "--headless", "--isolated", "--sandbox", "--block-service-workers",
+                         "--allowed-origins", "http://127.0.0.1:43100",
+                         "--image-responses", "omit", "--no-webmcp", "--output-dir",
+                         "__MCP_OUTPUT_ABSOLUTE_PATH__"],
+                "disabled": True, "autoApprove": [], "timeout": 90,
+            }}}
+            # Strict comparison checks the inert example, not any live client configuration.
+            check(type(template) is dict and template == expected_template
+                  and template["mcpServers"]["sparkcube-playwright-lab"]["disabled"] is True,
+                  "MCP template differs from approved disabled, manual-approval local example")
+        except (ValueError, KeyError, TypeError):
+            errors.append("Invalid MCP example JSON")
 
         inventory = ROOT / SKILLS_ROOT
         actual = {entry.name for entry in inventory.iterdir()}
@@ -190,6 +210,7 @@ def main():
     if not args.baseline:
         print("PASS: AI rule files, canonical references and documentation links (not agent behavior).")
         print(f"PASS: {len(SKILL_NAMES)} skill files, metadata and catalog links (not client discovery or behavior).")
+        print("PASS: inert MCP example configuration (not installation, client connection or tool execution).")
     print("PASS: documentation structure and traceability (not semantic or application validation).")
     return 0
 

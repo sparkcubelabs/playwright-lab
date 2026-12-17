@@ -4,7 +4,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 
 ## Current status
 
-**Phase 3B.14 — independent review workflow prepared; reviewer acceptance pending.** Phase 3B.13 passed all nine hosted quality gates and 80/80 tests (35 Vitest, 27 API, 18 Chromium) on December 16, 2026, at commit 708bd8a. The [third CI run](https://github.com/sparkcubelabs/playwright-lab/actions/runs/49912476810) verified clean commit identity and uploaded 39 evidence files. The combined 3B.12/3B.13 Cline response was partially compliant; exact execution-mode/status observations and skill discovery require human confirmation.
+**Phase 3B.15 — local Playwright MCP workflow prepared; live connection and smoke pending.** Phase 3B.14 passed all nine hosted quality gates and 80/80 tests (35 Vitest, 27 API, 18 Chromium) on December 16, 2026, at commit d49873e (Quality gates run #4, supplied job summary). The independent reviewer identified all three synthetic issues and flagged an unverified fixture property in the real review. Human confirmation of client/model, observed actions, discovery and any behavioral deviations remains separate.
 
 ## Architecture and quality engineering
 
@@ -31,8 +31,9 @@ See the specifications for details. PostgreSQL, Podman, k6, Grafana, additional 
 | [CI guide](docs/CI.md) | Hosted workflow, artifact retention and acceptance |
 | [Agent instructions](AGENTS.md) | Shared engineering rules, approvals and reporting |
 | [AI workflow](docs/AI-WORKFLOW.md) | Client adapters, bounded prompts and read-only rule acceptance |
-| [AI skills](docs/AI-SKILLS.md) | Eight focused, reusable agent workflows and combined acceptance smoke |
+| [AI skills](docs/AI-SKILLS.md) | Nine focused, reusable agent workflows and combined acceptance smoke |
 | [Independent review](docs/AI-REVIEW.md) | Separate reviewer context, calibration, findings and human decision |
+| [Local MCP](docs/MCP.md) | Optional isolated browser inspection and explicit tool approvals |
 
 ## Getting started
 
@@ -93,7 +94,7 @@ Open individual Playwright HTML reports with `npm exec --offline -- playwright s
 
 ## Continuous integration
 
-The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first three hosted runs passed; later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
+The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first four hosted runs passed; later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
 
 ## Roadmap
 
@@ -112,8 +113,8 @@ The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/work
 | 3B.11 CI | Complete: first hosted run passed, evidence uploaded |
 | 3B.12 AI engineering rules | CI passed at f787477; exact smoke observations pending |
 | 3B.13 Reusable agent skills | CI passed at 708bd8a; discovery and behavioral confirmation pending |
-| 3B.14 Independent review | Prepared; reviewer acceptance and hosted checks pending |
-| 3B.15 MCP integration | Planned |
+| 3B.14 Independent review | CI passed at d49873e; substantive reviewer response received, human confirmation pending |
+| 3B.15 MCP integration | Prepared; local package, client smoke and hosted acceptance pending |
 | 3B.16–3B.17 Advanced testing and portfolio release | Planned |
 
 ## Engineering and privacy
