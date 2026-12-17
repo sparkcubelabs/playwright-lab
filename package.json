@@ -30,7 +30,8 @@
     "test:coverage": "vitest run --coverage",
     "evidence": "python3 scripts/run_evidence.py",
     "test:advanced": "npm run build --workspace @sparkcubelabs/frontend && playwright test --config playwright.advanced.config.ts",
-    "test:compatibility": "python3 scripts/run_compatibility.py"
+    "test:compatibility": "python3 scripts/run_compatibility.py",
+    "test:reliability": "python3 scripts/run_reliability.py"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

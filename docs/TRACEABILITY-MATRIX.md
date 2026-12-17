@@ -51,7 +51,7 @@ These entries include review and CI gates; they are not all executable test case
 | Reference | Verification ID | Verification | Status |
 | --- | --- | --- | --- |
 | NFR-001 | CHECK-NFR001-01 | Measure baseline before agreeing numerical targets; deferred performance milestone. | PLANNED (deferred) |
-| NFR-002 | CHECK-NFR002-01 | Execute independently and in changed order; inspect state isolation and report flakes. | PLANNED |
+| NFR-002 | CHECK-NFR002-01 | Run opt-in three-repeat, two-worker API/Chromium/advanced suites and independent reverse-order browser spec groups; inspect isolation, reports and any failure (3B.16D). | PLANNED |
 | NFR-003 | CHECK-NFR003-01 | Review application/test boundaries and dependency direction. | PLANNED |
 | NFR-004 | TC-API-NFR004-01 | Verify problem content type, status and no sensitive internals in errors. | IMPLEMENTED |
 | NFR-004 | TC-E2E-NFR004-02 | Verify user-supplied text is rendered safely, not executed. | IMPLEMENTED |

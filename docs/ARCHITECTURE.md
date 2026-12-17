@@ -35,7 +35,7 @@ Implementation details for this local lab: JavaScript string length (UTF-16 code
 | `tests/e2e/` | Playwright browser journeys, Page Objects and fixtures; advanced specs under `advanced/` |
 | `docs/` | Requirements, architecture, strategy and traceability |
 | `scripts/check_docs.py` | Existing standard-library documentation checker; no application dependency |
-| `scripts/run_evidence.py`, `scripts/run_compatibility.py` | Local Chromium evidence and separate per-engine compatibility evidence |
+| `scripts/run_evidence.py`, `scripts/run_compatibility.py`, `scripts/run_reliability.py` | Local quality, per-engine compatibility and opt-in reliability evidence |
 | `.github/workflows/` | GitHub Actions CI |
 | `package.json`, `package-lock.json` | Root npm workspaces, tooling and lockfile |
 | `tsconfig.json`, `vitest.config.ts`, `playwright.config.ts`, `playwright.browser.config.ts`, `playwright.advanced.config.ts`, `playwright.compatibility.config.ts`, `eslint.config.*` | Tool and test-runner configuration |
@@ -59,6 +59,7 @@ Root scripts (require successful dependency installation):
 | `test:browser` | Build frontend and run separate Chromium smoke and E2E suite |
 | `test:advanced` | Build frontend and run Chromium axe/viewport checks separately |
 | `test:compatibility -- firefox`, `test:compatibility -- webkit` | Build frontend and run 18 baseline scenarios on one installed additional engine |
+| `test:reliability` | On a clean checkout, repeat Playwright suites and reverse baseline spec file groups (separate local evidence) |
 | `docs:check` | Validate documentation structure and traceability |
 | `validate` | Run documentation, typecheck, lint, format checks, Vitest and API tests |
 | `test:coverage` | Vitest with V8 coverage of application sources |
@@ -68,9 +69,9 @@ Use a committed root lockfile and `npm ci` after foundation setup. The foundatio
 
 ## 4. Isolation and CI
 
-Vitest integration tests create fresh repository/service instances per test. API tests use a fresh Express application, repository, ephemeral loopback HTTP server and APIRequestContext per test, disposed during fixture teardown. The browser fixture uses a fresh Express application and Vite production-build preview with a test-specific API proxy and ephemeral loopback ports; both servers close during teardown. The E2E suite reuses this controlled lifecycle and a test-scoped TaskPage Page Object; see [Test strategy](TEST-STRATEGY.md#3-test-isolation-and-data). Shared in-memory backend tests run with one worker and no concurrent suites sharing that instance. Later, each worker can use a separate backend/port or equivalent isolation. No production-accessible reset route.
+Vitest integration tests create fresh repository/service instances per test. API tests use a fresh Express application, repository, ephemeral loopback HTTP server and APIRequestContext per test, disposed during fixture teardown. The browser fixture uses a fresh Express application and Vite production-build preview with a test-specific API proxy and ephemeral loopback ports; both servers close during teardown. The E2E suite reuses this controlled lifecycle and a test-scoped TaskPage Page Object; see [Test strategy](TEST-STRATEGY.md#3-test-isolation-and-data). Standard Playwright suites run with one worker; the opt-in reliability check uses two workers with fully independent per-test backends, frontends and ephemeral ports. No concurrent suites share a mutable backend. No production-accessible reset route.
 
-Local reporting uses separate HTML/JUnit destinations for API, baseline browser and advanced browser runs and JUnit plus coverage for Vitest. The Python standard-library evidence runner creates a unique ignored output root, records actual exit codes, and verifies expected report files/counts. The GitHub Actions workflow retains the existing isolated Chromium quality job on Ubuntu 24.04, with locked dependencies, disabled lifecycle scripts and the ten local evidence gates (86 executions). Phase 3B.16C adds separate Firefox and WebKit jobs on the same supported OS, each installing its pinned browser and reusing the 18 baseline browser scenarios, fixtures and build with independent evidence roots. Hosted compatibility execution is pending. It checks commit identity and clean-tree status, uploads available evidence on failure or success unless cancelled, and uses read-only permissions and full-SHA action pins. See [CI guide](CI.md) for configuration, retention and acceptance. The first hosted run passed; a later commit requires a new run.
+Local reporting uses separate HTML/JUnit destinations for API, baseline browser and advanced browser runs and JUnit plus coverage for Vitest. The Python standard-library evidence runner creates a unique ignored output root, records actual exit codes, and verifies expected report files/counts. The GitHub Actions workflow retains the existing isolated Chromium quality job on Ubuntu 24.04, with locked dependencies, disabled lifecycle scripts and the ten local evidence gates (86 executions). Phase 3B.16C adds separate Firefox and WebKit jobs on the same supported OS, each installing its pinned browser and reusing the 18 baseline browser scenarios, fixtures and build with independent evidence roots. Hosted compatibility passed at 3f20826 (run #7). The separate local reliability runner does not modify the hosted gate. It checks commit identity and clean-tree status, uploads available evidence on failure or success unless cancelled, and uses read-only permissions and full-SHA action pins. See [CI guide](CI.md) for configuration, retention and acceptance. The first hosted run passed; a later commit requires a new run.
 
 ## 5. Optional local MCP layer
 

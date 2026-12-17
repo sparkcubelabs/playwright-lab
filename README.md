@@ -4,7 +4,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 
 ## Current status
 
-**Phase 3B.16C — Firefox and WebKit compatibility gates prepared; execution pending.** On December 17, 2026, Phase 3B.16A/B passed all ten hosted gates and 86/86 test executions at commit 0c0acb0 (Quality gates run #6, supplied job summary). The local advanced HTML report shows 6/6 passed. Full downloaded artifact inspection remains separate.
+**Phase 3B.16D — opt-in reliability checks prepared; execution pending.** On December 17, 2026, Phase 3B.16C passed all three hosted jobs at commit 3f20826 (Quality gates run #7): 86 Chromium quality executions, 18 Firefox and 18 WebKit, zero failed/skipped. The supplied local log also confirms the ten local quality gates and 36 compatibility test listings. Downloaded CI artifact inspection remains separate.
 
 ## Architecture and quality engineering
 
@@ -100,6 +100,16 @@ npm run test:compatibility -- webkit
 
 Each command builds the frontend and writes a separate manifest, logs, JUnit and HTML report under `test-results/compatibility/<browser>/<run-id>/`. The two additional browsers are installed by their respective hosted Ubuntu jobs. Do not run Ubuntu-specific `playwright install --with-deps` on Fedora. The regular local `npm run evidence` remains Chromium-only (86 expected executions). WebKit is not a branded Safari or physical-device certification. See the [CI guide](docs/CI.md).
 
+## Test reliability and isolation
+
+After committing the reviewed changes, run from a clean checkout with the existing Chromium installation:
+
+```bash
+npm run test:reliability
+```
+
+This opt-in NFR-002 check builds the frontend once, repeats all 27 API, 18 baseline Chromium and 6 advanced Chromium cases three times (153 executions) with two workers and full parallelism, then runs the three baseline E2E spec files separately in reverse alphabetical order (18 additional executions). Each test uses its own backend and, where needed, frontend and browser context. Zero retries; no shared development server. Expected total: 171 additional executions across six test commands, plus the build. The runner records per-check command, exit code, JUnit counts and HTML in a unique ignored `test-results/reliability/<run-id>/` directory. Missing reports, wrong counts, dirty checkout or any failure prevent PASS. A green run is bounded repeatability evidence, not proof that tests can never flake. This is separate from standard local/hosted quality evidence and not a performance benchmark.
+
 ## Reports and execution evidence
 
 ```bash
@@ -115,7 +125,7 @@ Open individual Playwright HTML reports with `npm exec --offline -- playwright s
 
 ## Continuous integration
 
-The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first six hosted runs passed. With 3B.16C, the unchanged Chromium quality job is joined by independent Firefox and WebKit compatibility jobs; the expected hosted total is 122 test executions (86 + 18 + 18), not 122 distinct cases. Later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
+The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first seven hosted runs passed. The Chromium quality job is joined by independent Firefox and WebKit compatibility jobs; run #7 passed 122 test executions (86 + 18 + 18), not 122 distinct cases. The opt-in 3B.16D reliability run remains local and does not change this CI workflow. Later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
 
 ## Roadmap
 
@@ -137,8 +147,9 @@ The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/work
 | 3B.14 Independent review | CI passed at d49873e; substantive reviewer response received, human confirmation pending |
 | 3B.15 MCP integration | CI passed at e059168; local smoke reported PASS; human confirmation of approvals separate |
 | 3B.16A/B Accessibility and responsive testing | Local advanced 6/6; hosted 86/86 at 0c0acb0 |
-| 3B.16C Firefox and WebKit compatibility | Configuration prepared; hosted execution pending |
-| 3B.16D–F Reliability, coverage and final evidence | Planned |
+| 3B.16C Firefox and WebKit compatibility | Hosted 122/122 across three jobs at 3f20826 |
+| 3B.16D Reliability and isolation | Runner prepared; execution pending |
+| 3B.16E–F Coverage and final evidence | Planned |
 | 3B.17 Portfolio release | Planned |
 
 ## Engineering and privacy

@@ -38,7 +38,7 @@ Cover equivalence partitions, boundary lengths (title 0/1/100/101 after trim; de
 - API: a test-scoped fixture creates a fresh repository/service/Express app and binds an HTTP server to port 0 on loopback. A fresh APIRequestContext sends real HTTP requests; teardown disposes context and closes the server. In-process repository seeding is limited to deterministic ordering and fault injection tests. Browser: a fresh Express app and Vite preview of the built frontend start on loopback ephemeral ports per test; teardown closes both. The full browser suite reuses this lifecycle and a test-scoped TaskPage Page Object. Never expose a production-accessible reset endpoint.
 - One worker initially for shared-state Playwright tests. Do not run separate suites concurrently against the same mutable backend. Unique IDs alone do not isolate list/filter/statistics assertions. Fresh browser context does not reset backend state.
 - Arrange only the fixtures needed, run the operation, assert behavior, dispose contexts/processes in teardown even on failure. No production data. Tests must work alone and in any order.
-- Later enable isolated per-worker backend instances or equivalent data isolation, then demonstrate parallel execution. Transaction rollback applies only to future database-backed tests where appropriate.
+- The current test-scoped fixtures already provide independent repository/server instances and ephemeral ports. Retain one worker for the ordinary quality gates; 3B.16D introduces a dedicated two-worker full-parallel repeatability check. Transaction rollback applies only to future database-backed tests where appropriate.
 
 ## 4. Playwright standards
 
@@ -51,7 +51,7 @@ Official reference: [Playwright best practices](https://playwright.dev/docs/best
 | Target | Status |
 | --- | --- |
 | Chromium | Initial local/CI target; native Chromium smoke and all 17 E2E scenarios passed |
-| Firefox / WebKit | 3B.16C: separate hosted jobs, 18 baseline cases per engine; execution pending |
+| Firefox / WebKit | 3B.16C: 18/18 per engine passed on hosted run #7 at 3f20826 |
 | Branded Safari / mobile | Not initial coverage; WebKit is not proof of Safari compatibility |
 
 Basic semantic HTML, accessible form labels and keyboard navigation remain mandatory. Phase 3B.16A/B adds a separate Chromium advanced suite, using the existing per-test fixture and no retries. Three axe scans cover the settled empty state, populated list/form and open deletion confirmation dialog. Axe selects WCAG 2.0/2.1 A/AA and 2.2 AA rule tags; detected violations fail the scan, and results (including incomplete checks) are retained as JSON attachments. Automated scans cannot establish WCAG conformance; manual screen-reader, keyboard and visual review remains necessary.
@@ -62,7 +62,13 @@ Compatibility jobs reuse the original 18 cases without changing functional expec
 
 References: [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing), [axe-core](https://github.com/dequelabs/axe-core). Expand browser engines only after stable initial tests and verified runner/browser compatibility. API tests do not need to be rerun per browser merely for browser coverage.
 
-## 6. Evidence, reporting and gates
+## 6. Reliability check (NFR-002)
+
+Use `npm run test:reliability` on a clean committed checkout. Run API, baseline Chromium and advanced Chromium suites with three repetitions each, two workers, full parallelism, zero retries and a five-minute timeout per Playwright invocation. Then run the baseline E2E spec files independently in reverse alphabetical order: tasks (9), states-and-quality (8), browser-smoke (1), with one worker and zero retries. This changes file-group execution order, not the internal order of every test. Each process writes separate reports. Total expected: 171 executions, not 171 distinct tests. No retry-based pass, arbitrary sleep, shared backend or relaxed assertion is permitted. The regular one-worker Chromium and compatibility jobs remain unchanged.
+
+Accept the check only if the clean commit and lockfile stay unchanged, the build and all six test commands exit zero, and actual JUnit and HTML reports exist with the expected passing counts and no failures/skips. Diagnose failures from logs and available browser traces/screenshots before another run. This samples stability and isolation for the stated scope only; it is not a deterministic guarantee, statistical flake-rate estimate, Firefox/WebKit stress test or application load test. See [Playwright CLI](https://playwright.dev/docs/test-cli).
+
+## 7. Evidence, reporting and gates
 
 Configured: separate Playwright API, browser and advanced HTML/JUnit reports, browser failure traces/screenshots, Vitest JUnit and optional V8 text/HTML/LCOV/JSON-summary coverage. Coverage includes application TS/TSX source including untested files; it measures Vitest execution only, not API/browser test coverage. No numeric coverage threshold is approved. The local evidence runner captures one run of each gate and its exit code, logs, commit/dirty status, lockfile digest, runtime/tool versions and JUnit results in a unique ignored run directory. Missing or invalid expected reports fail evidence acceptance. Inspect/redact raw artifacts before sharing. CI uploads available run-specific evidence on completion (including test failure, excluding cancellation), with 14-day retention and hidden files excluded. See [CI guide](CI.md). Report flaky tests and diagnose rather than suppress them.
 

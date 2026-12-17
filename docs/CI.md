@@ -12,6 +12,8 @@ The fifth hosted run (3B.15) passed on December 17, 2026: commit e059168, nine g
 
 The sixth hosted run (3B.16A/B) passed on December 17, 2026: commit 0c0acb0, all ten gate exit codes zero, 86/86 test executions (35/27/18/6), zero failures/skips, 37.14% Vitest-only line coverage, one artifact listed and duration 1m 33s (supplied job summary). The local advanced HTML report showed six passed, zero flaky/failed/skipped. Raw artifact contents and log-level audit details remain unreviewed.
 
+The seventh hosted run (3B.16C) passed on December 17, 2026: commit 3f20826, [run 50083302219](https://github.com/sparkcubelabs/playwright-lab/actions/runs/50083302219), three jobs, all gate exit codes zero, 122/122 executions (86 + 18 + 18), zero failed/skipped, 37.14% Vitest-only line coverage, three artifacts listed and a total duration of 1m 48s. These observations are from the supplied job summary; manifests, report contents and audit log remain to be inspected independently.
+
 ## Execution
 
 The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes to main, pull requests targeting main, and manual dispatch. The existing Chromium quality job uses a GitHub-hosted Ubuntu 24.04 runner, Node 26.15.0 from .nvmrc, the bundled npm 11.21.3 and Python 3.12 (latest patch resolved by setup-python). The evidence manifest records the actual versions. The runner is disposable, not the personal NUC.
@@ -31,7 +33,11 @@ The matrix adds two independent Ubuntu 24.04 jobs, Firefox and WebKit, without m
 
 Each job checks clean commit identity, records the lockfile digest and target browser metadata, checks both command exit codes, requires 18 passed with zero failed/skipped from JUnit and a nonempty HTML report, and publishes separate evidence as `compatibility-<browser>-<run-id>-<attempt>`. A failed or missing required report fails that job. Reports are retained for 14 days; available evidence uploads even on failure unless cancelled. Setup failures before a manifest is created are recorded in Actions logs, not presented as a completed test run.
 
-For 3B.16C acceptance, require all three jobs green for the intended commit, the original 86 passing executions and 18/18 on each additional engine (122 total executions across jobs), the three corresponding artifacts and matching clean commit/lockfile identity. Inspect the downloaded manifests and reports; a job summary alone is not full artifact inspection. These counts are expectations until the new workflow runs. No extra browser installations are required on the Fedora reference workstation. Existing branch protection is not modified; required checks must be configured separately if desired.
+For 3B.16C acceptance, require all three jobs green for the intended commit, the original 86 passing executions and 18/18 on each additional engine (122 total executions across jobs), the three corresponding artifacts and matching clean commit/lockfile identity. Inspect the downloaded manifests and reports; a job summary alone is not full artifact inspection. Run #7 met the visible job-summary counts; complete artifact acceptance still requires downloaded evidence review. No extra browser installations are required on the Fedora reference workstation. Existing branch protection is not modified; required checks must be configured separately if desired.
+
+## Opt-in reliability evidence (3B.16D)
+
+The regular hosted three-job workflow and its 122 expected executions are unchanged. The separate `npm run test:reliability` command requires a clean commit, runs on the local reference workstation with pinned Chromium, and collects a manifest, logs, JUnit and HTML reports from three repeated/parallel suites and three independent reverse-order browser spec groups. It adds 171 expected executions only when requested. A failed or missing check blocks 3B.16D acceptance; do not make test retries or increased timeouts a substitute for diagnosis. Its ignored local evidence is not automatically uploaded by the standard CI workflow.
 
 ## Action versions
 
