@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [1.0.1]
 
 - Check npm sources, integrity metadata, install flags and sensitive paths before CI installs.
 - Add weekly dependency checks, contributor guidance and private reporting instructions.
