@@ -1,6 +1,8 @@
 # Release checklist
 
-A candidate becomes a portfolio release only after a human has reviewed evidence for the same commit. Keep the candidate private until source, screenshots, history and licensing have been reviewed for publication.
+Run the [maintainer security review](SECURITY-REVIEW.md) and check [third-party obligations](../THIRD_PARTY_NOTICES.md) before distribution.
+
+A candidate becomes a portfolio release only after a human has reviewed evidence for the same commit. Review source, screenshots, history and licensing before pushing to a public remote.
 
 ## 1. Reproduce the candidate
 

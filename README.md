@@ -12,7 +12,15 @@ This SDET portfolio from [Sparkcube Labs](https://github.com/sparkcubelabs) pair
 
 ## Verified engineering baseline
 
-[CI run #10](https://github.com/sparkcubelabs/playwright-lab/actions/runs/50093716925) on December 17, 2026 passed 157/157 hosted executions at commit `81db360`, with 92.45% Vitest line coverage and zero reported audit vulnerabilities. A separate local reliability run passed 171/171 executions on the same baseline. These are historical results for that commit; subsequent changes require fresh evidence.
+[v1.0.0](https://github.com/sparkcubelabs/playwright-lab/releases/tag/v1.0.0) · December 17, 2026 · [CI run #11](https://github.com/sparkcubelabs/playwright-lab/actions/runs/50095578504) · commit `5cb8b6a`
+
+All 157 hosted executions passed with zero failures or skips. Vitest measured 92.45% line coverage. The separate reliability run passed 171/171 executions. Both totals include repeated scenarios. Results apply to the release commit.
+
+## Safe local use
+
+Use synthetic tasks only. Keep both services on loopback. The API has no authentication and clears its in-memory data on restart. Review screenshots and traces before sharing them.
+
+[Report a vulnerability](SECURITY.md) · [Contribute](CONTRIBUTING.md) · [Security review](docs/SECURITY-REVIEW.md) · [Changelog](CHANGELOG.md)
 
 ## Run the project
 
@@ -72,4 +80,4 @@ Use `npm run test:components` for focused UI feedback or `npm run test:coverage`
 
 ## License
 
-Original project code and documentation are available under the [MIT license](LICENSE). Third-party dependencies retain their respective licenses. The three npm packages remain private to prevent accidental registry publication.
+Original project code and documentation are available under the [MIT license](LICENSE). See the [third-party license review](THIRD_PARTY_NOTICES.md) before redistribution. The three npm packages remain private to prevent accidental registry publication.

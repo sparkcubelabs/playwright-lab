@@ -53,3 +53,13 @@ Thumbs.db
 *~
 
 # Keep package-lock.json and repository instructions tracked.
+
+# Local credentials, HTTP captures and browser sessions
+.npmrc
+id_rsa
+id_ed25519
+*.har
+.auth/
+storageState.json
+storage-state.json
+*.sarif
