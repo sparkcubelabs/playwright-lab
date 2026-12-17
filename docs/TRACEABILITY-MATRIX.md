@@ -55,7 +55,7 @@ These entries include review and CI gates; they are not all executable test case
 | NFR-003 | CHECK-NFR003-01 | Review application/test boundaries and dependency direction. | PLANNED |
 | NFR-004 | TC-API-NFR004-01 | Verify problem content type, status and no sensitive internals in errors. | IMPLEMENTED |
 | NFR-004 | TC-E2E-NFR004-02 | Verify user-supplied text is rendered safely, not executed. | IMPLEMENTED |
-| NFR-005 | CHECK-NFR005-01 | Run supported Chromium suite; additional browser engines later. | PLANNED |
+| NFR-005 | CHECK-NFR005-01 | Run Chromium baseline and advanced suites; reuse baseline scenarios on Firefox and WebKit in separate hosted jobs (3B.16C). | PLANNED |
 | NFR-005 | TC-E2E-NFR005-02 | At three viewport sizes, verify a task journey and no document or dialog horizontal overflow with boundary-length content. | IMPLEMENTED |
 | NFR-006 | TC-E2E-NFR006-01 | Verify accessible form names and keyboard interactions; review semantic HTML. | IMPLEMENTED |
 | NFR-006 | TC-E2E-NFR006-02 | Axe scan settled empty state against selected A/AA tags; retain incomplete checks. | IMPLEMENTED |

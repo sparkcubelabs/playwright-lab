@@ -51,12 +51,14 @@ Official reference: [Playwright best practices](https://playwright.dev/docs/best
 | Target | Status |
 | --- | --- |
 | Chromium | Initial local/CI target; native Chromium smoke and all 17 E2E scenarios passed |
-| Firefox / WebKit | Later compatibility expansion (3B.16C) |
+| Firefox / WebKit | 3B.16C: separate hosted jobs, 18 baseline cases per engine; execution pending |
 | Branded Safari / mobile | Not initial coverage; WebKit is not proof of Safari compatibility |
 
 Basic semantic HTML, accessible form labels and keyboard navigation remain mandatory. Phase 3B.16A/B adds a separate Chromium advanced suite, using the existing per-test fixture and no retries. Three axe scans cover the settled empty state, populated list/form and open deletion confirmation dialog. Axe selects WCAG 2.0/2.1 A/AA and 2.2 AA rule tags; detected violations fail the scan, and results (including incomplete checks) are retained as JSON attachments. Automated scans cannot establish WCAG conformance; manual screen-reader, keyboard and visual review remains necessary.
 
 Three responsive scenarios use 320×800, 768×1024 and 1280×720 CSS-pixel viewports (not physical devices). Each creates maximum-length unbroken task content, checks document and dialog horizontal overflow (one-pixel rounding tolerance), cancels deletion, edits and deletes through the UI. The narrow-width styles permit filter controls to shrink and long dialog text to wrap. These are scoped compatibility checks under NFR-005, not new functional requirements. The initial 18 Chromium scenarios remain separate. No new browser or dependency other than the pinned axe integration is introduced in 3B.16A/B.
+
+Compatibility jobs reuse the original 18 cases without changing functional expectations or creating new traceability IDs. Each engine runs with one worker, zero retries and isolated fixtures; no advanced axe/viewport specs run in these jobs. Acceptance requires both 18/18 JUnit results and separate evidence manifests and HTML reports for the same clean commit. The resulting 122 hosted executions include repeated cases, not additional unique test scenarios. Fedora retains the Chromium-only local baseline.
 
 References: [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing), [axe-core](https://github.com/dequelabs/axe-core). Expand browser engines only after stable initial tests and verified runner/browser compatibility. API tests do not need to be rerun per browser merely for browser coverage.
 
@@ -66,6 +68,6 @@ Configured: separate Playwright API, browser and advanced HTML/JUnit reports, br
 
 Documentation gate: `python3 scripts/check_docs.py` checks structure and traceability; semantic review remains mandatory. Use `--baseline` before implementation.
 
-Entry: approved relevant requirements and decisions, implemented test target, verified dependencies, deterministic setup and reachable environment. Exit for initial release: in-scope criteria mapped to actual tests or review evidence; lint/typecheck/build pass; unit/integration/API and supported Chromium E2E pass; no unresolved blocking defects or high/critical dependency findings without documented human exception. Vitest and Playwright API are included in the local validation gate; Run `npm run test:browser` and `npm run test:advanced` separately for the Chromium regression and advanced suites; the CI workflow runs the full evidence suite and verifies clean commit identity; hosted acceptance requires the actual run. Execution results require actual run evidence.
+Entry: approved relevant requirements and decisions, implemented test target, verified dependencies, deterministic setup and reachable environment. Exit for initial release: in-scope criteria mapped to actual tests or review evidence; lint/typecheck/build pass; unit/integration/API and supported Chromium E2E pass; 3B.16C additionally requires both Firefox and WebKit regression jobs to pass; no unresolved blocking defects or high/critical dependency findings without documented human exception. Vitest and Playwright API are included in the local validation gate; Run `npm run test:browser` and `npm run test:advanced` separately for the Chromium regression and advanced suites; the CI workflow runs the full evidence suite and verifies clean commit identity; hosted acceptance requires the actual run. Execution results require actual run evidence.
 
 Run `npm audit` from first dependency installation, review all findings and installation scripts, retain lockfile; audit is a point-in-time check. Do not introduce thresholds or claim absence of risk. Performance benchmarking and broader observability are deferred. See [AGENTS.md](../AGENTS.md) for approval and reporting policy.

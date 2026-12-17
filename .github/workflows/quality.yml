@@ -107,3 +107,69 @@ jobs:
           retention-days: 14
           if-no-files-found: ${{ steps.evidence.outcome == 'success' && 'error' || 'warn' }}
           include-hidden-files: false
+
+  compatibility:
+    name: Browser compatibility (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      CI: 'true'
+      BROWSER: ${{ matrix.browser }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Verify runtime versions
+        run: |
+          test "$(node --version)" = "v26.15.0"
+          test "$(npm --version)" = "11.21.3"
+
+      - name: Install locked dependencies (no lifecycle scripts)
+        run: |
+          npm ci --ignore-scripts --engine-strict --strict-peer-deps
+          npm install-scripts ls
+
+      - name: Install pinned browser and Ubuntu browser dependencies
+        run: npm exec --offline -- playwright install --with-deps "$BROWSER"
+
+      - name: Verify clean checkout
+        run: |
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Run compatibility evidence
+        id: compatibility-evidence
+        run: npm run test:compatibility -- "$BROWSER"
+
+      - name: Confirm checkout unchanged
+        run: |
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Upload compatibility evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compatibility-${{ matrix.browser }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/compatibility/${{ matrix.browser }}/
+          retention-days: 14
+          if-no-files-found: ${{ steps.compatibility-evidence.outcome == 'success' && 'error' || 'warn' }}
+          include-hidden-files: false

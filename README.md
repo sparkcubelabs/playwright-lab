@@ -4,7 +4,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 
 ## Current status
 
-**Phase 3B.16A/B — accessibility and responsive test sources added; execution pending.** Phase 3B.15 passed all nine hosted quality gates and 80/80 tests (35 Vitest, 27 API, 18 Chromium) on December 17, 2026, at commit e059168 (Quality gates run #5, supplied job summary). A local MCP navigation, snapshot and closure were reported as successful; exact human approval observations and downloaded CI artifact inspection remain separate.
+**Phase 3B.16C — Firefox and WebKit compatibility gates prepared; execution pending.** On December 17, 2026, Phase 3B.16A/B passed all ten hosted gates and 86/86 test executions at commit 0c0acb0 (Quality gates run #6, supplied job summary). The local advanced HTML report shows 6/6 passed. Full downloaded artifact inspection remains separate.
 
 ## Architecture and quality engineering
 
@@ -18,7 +18,7 @@ A professional SDET portfolio by [Sparkcube Labs](https://github.com/sparkcubela
 | CI / evidence | GitHub Actions, quality gates, HTML/JUnit reports, failure artifacts |
 | AI-assisted SDLC | Optional local Cline/Ollama, bounded tasks, evidence-based review |
 
-See the specifications for details. PostgreSQL, Podman, k6, Grafana, additional browsers and authentication are later milestones. Automated accessibility and responsive tests are introduced in 3B.16A/B. No production service or third-party test target is needed.
+See the specifications for details. PostgreSQL, Podman, k6, Grafana and authentication are later milestones. Automated accessibility and responsive tests are introduced in 3B.16A/B. No production service or third-party test target is needed.
 
 ## Documentation
 
@@ -87,6 +87,19 @@ npm run test:advanced
 
 This separate suite adds three full-page axe scans (settled empty state, populated state, deletion confirmation) and three task journeys at 320×800, 768×1024 and 1280×720 CSS-pixel viewports. It uses the same isolated real API and frontend fixtures, one worker and zero retries. The original 18-case browser suite excludes the advanced directory. Axe checks selected WCAG A/AA rule tags and attaches JSON results, including incomplete checks requiring manual review; passing scans are not proof of WCAG conformance. Viewport simulation is not physical device testing. See [Test strategy](docs/TEST-STRATEGY.md#5-browser-and-accessibility-coverage).
 
+## Browser compatibility (Firefox and WebKit)
+
+Phase 3B.16C schedules the same 18 baseline browser scenarios once on each of Playwright's pinned Firefox and WebKit engines, in independent Ubuntu CI jobs. Each uses one worker, zero retries and fresh test-scoped fixtures. The existing Chromium and advanced gates remain unchanged; advanced axe and viewport checks remain Chromium-only. No new npm dependencies or traceability IDs are needed.
+
+On a supported test runner with the matching browsers installed, use:
+
+```bash
+npm run test:compatibility -- firefox
+npm run test:compatibility -- webkit
+```
+
+Each command builds the frontend and writes a separate manifest, logs, JUnit and HTML report under `test-results/compatibility/<browser>/<run-id>/`. The two additional browsers are installed by their respective hosted Ubuntu jobs. Do not run Ubuntu-specific `playwright install --with-deps` on Fedora. The regular local `npm run evidence` remains Chromium-only (86 expected executions). WebKit is not a branded Safari or physical-device certification. See the [CI guide](docs/CI.md).
+
 ## Reports and execution evidence
 
 ```bash
@@ -102,7 +115,7 @@ Open individual Playwright HTML reports with `npm exec --offline -- playwright s
 
 ## Continuous integration
 
-The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first five hosted runs passed; later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
+The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) workflow runs on main pushes, pull requests targeting main, and manual dispatch. It uses a GitHub-hosted Ubuntu 24.04 runner, the locked npm dependencies and the same evidence command as local development. No Ollama, Cline, credentials beyond the read-only workflow token, or prestarted application is needed. See [CI guide](docs/CI.md) for the acceptance procedure and limitations. The first six hosted runs passed. With 3B.16C, the unchanged Chromium quality job is joined by independent Firefox and WebKit compatibility jobs; the expected hosted total is 122 test executions (86 + 18 + 18), not 122 distinct cases. Later commits require their own evidence. The workflow uploaded the evidence archive; independent inspection of its downloaded contents remains separate from the CI result.
 
 ## Roadmap
 
@@ -123,8 +136,9 @@ The [Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/work
 | 3B.13 Reusable agent skills | CI passed at 708bd8a; discovery and behavioral confirmation pending |
 | 3B.14 Independent review | CI passed at d49873e; substantive reviewer response received, human confirmation pending |
 | 3B.15 MCP integration | CI passed at e059168; local smoke reported PASS; human confirmation of approvals separate |
-| 3B.16A/B Accessibility and responsive testing | Test sources prepared; local/hosted execution pending |
-| 3B.16C–F Compatibility, reliability, coverage and final evidence | Planned |
+| 3B.16A/B Accessibility and responsive testing | Local advanced 6/6; hosted 86/86 at 0c0acb0 |
+| 3B.16C Firefox and WebKit compatibility | Configuration prepared; hosted execution pending |
+| 3B.16D–F Reliability, coverage and final evidence | Planned |
 | 3B.17 Portfolio release | Planned |
 
 ## Engineering and privacy

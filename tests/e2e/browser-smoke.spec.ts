@@ -1,9 +1,6 @@
 import { expect, test } from './fixtures.js';
 
-test('BROWSER-SMOKE launches Chromium and persists a task across page reload', async ({
-  page,
-  lab,
-}) => {
+test('BROWSER-SMOKE persists a task across page reload', async ({ page, lab }) => {
   const response = await page.goto(lab.webURL);
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { name: 'Sparkcube Task Manager' })).toBeVisible();

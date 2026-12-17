@@ -10,11 +10,11 @@ The fourth hosted run (3B.14) passed on December 16, 2026: commit d49873e, all n
 
 The fifth hosted run (3B.15) passed on December 17, 2026: commit e059168, nine gate exit codes zero, 80/80 tests passed, zero failures/skips, 37.14% Vitest-only line coverage, one artifact listed and total workflow duration 1m 3s (supplied job summary). The local MCP smoke was reported separately. Full artifact contents and log-level audit details for this run were not independently inspected.
 
-Phase 3B.16A/B extends the evidence runner with an advanced browser gate. Expected results are 35/27/18/6 (86 executions), ten gates, separate advanced HTML/JUnit and axe result attachments. The new suite runs on the same pinned Chromium; no additional browser installation is needed. These are expected counts, not measured results; acceptance awaits the intended commit's actual hosted run.
+The sixth hosted run (3B.16A/B) passed on December 17, 2026: commit 0c0acb0, all ten gate exit codes zero, 86/86 test executions (35/27/18/6), zero failures/skips, 37.14% Vitest-only line coverage, one artifact listed and duration 1m 33s (supplied job summary). The local advanced HTML report showed six passed, zero flaky/failed/skipped. Raw artifact contents and log-level audit details remain unreviewed.
 
 ## Execution
 
-The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes to main, pull requests targeting main, and manual dispatch. The single job uses a GitHub-hosted Ubuntu 24.04 runner, Node 26.15.0 from .nvmrc, the bundled npm 11.21.3 and Python 3.12 (latest patch resolved by setup-python). The evidence manifest records the actual versions. The runner is disposable, not the personal NUC.
+The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes to main, pull requests targeting main, and manual dispatch. The existing Chromium quality job uses a GitHub-hosted Ubuntu 24.04 runner, Node 26.15.0 from .nvmrc, the bundled npm 11.21.3 and Python 3.12 (latest patch resolved by setup-python). The evidence manifest records the actual versions. The runner is disposable, not the personal NUC.
 
 1. Check out the exact workflow revision with read-only repository access and no persisted Git credentials.
 2. Check runtime versions; install the committed lockfile with engine/peer checks and dependency lifecycle scripts disabled. Record installation-script review output.
@@ -24,6 +24,14 @@ The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes t
 6. Upload the evidence tree on success or failure unless the run is cancelled. If installation fails before evidence exists, read the failed setup step's Actions log; no complete evidence is claimed.
 
 The job has a 20-minute limit, cancels superseded runs on the same ref, retains one worker per existing Playwright suite, and adds no test retries. No npm/browser cache, secrets, deployments, self-hosted runner or AI service is configured. Runtime downloads, npm audit, GitHub Actions and artifact storage require network access. GitHub-hosted usage may consume repository/account Actions and storage allowances. Dependency audit findings are point-in-time results.
+
+## Additional browser compatibility jobs (3B.16C)
+
+The matrix adds two independent Ubuntu 24.04 jobs, Firefox and WebKit, without modifying the existing Chromium evidence job. Each checks out the same workflow revision, installs the locked dependencies with lifecycle scripts disabled, installs only its pinned browser and Ubuntu system dependencies, and runs `npm run test:compatibility -- <browser>`. The runner builds the frontend and executes the original 18 regression/smoke cases using the separate compatibility config; advanced Chromium-only specs are excluded. Both jobs use one worker, zero retries, independent fixtures and a 20-minute job limit. Matrix fail-fast is disabled so a failure in one engine does not cancel evidence for the other.
+
+Each job checks clean commit identity, records the lockfile digest and target browser metadata, checks both command exit codes, requires 18 passed with zero failed/skipped from JUnit and a nonempty HTML report, and publishes separate evidence as `compatibility-<browser>-<run-id>-<attempt>`. A failed or missing required report fails that job. Reports are retained for 14 days; available evidence uploads even on failure unless cancelled. Setup failures before a manifest is created are recorded in Actions logs, not presented as a completed test run.
+
+For 3B.16C acceptance, require all three jobs green for the intended commit, the original 86 passing executions and 18/18 on each additional engine (122 total executions across jobs), the three corresponding artifacts and matching clean commit/lockfile identity. Inspect the downloaded manifests and reports; a job summary alone is not full artifact inspection. These counts are expectations until the new workflow runs. No extra browser installations are required on the Fedora reference workstation. Existing branch protection is not modified; required checks must be configured separately if desired.
 
 ## Action versions
 

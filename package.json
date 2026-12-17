@@ -14,13 +14,13 @@
   "scripts": {
     "docs:check": "python3 scripts/check_docs.py",
     "typecheck": "npm run typecheck --workspaces && tsc --project tsconfig.tests.json",
-    "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" apps/frontend/vite.config.ts \"tests/{unit,integration,api,e2e}/**/*.ts\" vitest.config.ts playwright.config.ts playwright.browser.config.ts playwright.advanced.config.ts eslint.config.mjs --max-warnings 0",
-    "format:check": "prettier --check package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts playwright.config.ts playwright.browser.config.ts playwright.advanced.config.ts \"tests/{unit,integration,api,e2e}/**/*.ts\"",
+    "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" apps/frontend/vite.config.ts \"tests/{unit,integration,api,e2e}/**/*.ts\" vitest.config.ts playwright.config.ts playwright.browser.config.ts playwright.advanced.config.ts playwright.compatibility.config.ts eslint.config.mjs --max-warnings 0",
+    "format:check": "prettier --check package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts playwright.config.ts playwright.browser.config.ts playwright.advanced.config.ts playwright.compatibility.config.ts \"tests/{unit,integration,api,e2e}/**/*.ts\"",
     "validate": "npm run docs:check && npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:api",
     "dev:api": "npm run dev --workspace @sparkcubelabs/backend",
     "dev:web": "npm run dev --workspace @sparkcubelabs/frontend",
     "build": "npm run build --workspaces",
-    "format": "prettier --write package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts playwright.config.ts playwright.browser.config.ts playwright.advanced.config.ts \"tests/{unit,integration,api,e2e}/**/*.ts\"",
+    "format": "prettier --write package.json tsconfig.json eslint.config.mjs .prettierrc.json \"apps/*/package.json\" \"apps/*/tsconfig.json\" \"apps/*/src/**/*.{ts,tsx,css}\" apps/frontend/index.html apps/frontend/vite.config.ts tsconfig.tests.json vitest.config.ts playwright.config.ts playwright.browser.config.ts playwright.advanced.config.ts playwright.compatibility.config.ts \"tests/{unit,integration,api,e2e}/**/*.ts\"",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit/",
     "test:integration": "vitest run tests/integration/",
@@ -29,7 +29,8 @@
     "test:browser": "npm run build --workspace @sparkcubelabs/frontend && playwright test --config playwright.browser.config.ts",
     "test:coverage": "vitest run --coverage",
     "evidence": "python3 scripts/run_evidence.py",
-    "test:advanced": "npm run build --workspace @sparkcubelabs/frontend && playwright test --config playwright.advanced.config.ts"
+    "test:advanced": "npm run build --workspace @sparkcubelabs/frontend && playwright test --config playwright.advanced.config.ts",
+    "test:compatibility": "python3 scripts/run_compatibility.py"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
