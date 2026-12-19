@@ -53,3 +53,38 @@ test('TC-E2E-NFR006-04 scans the open deletion confirmation dialog', async ({
   await expect(taskPage.deleteDialog).toBeHidden();
   await expect(taskPage.task('Confirm accessibility')).toBeVisible();
 });
+
+test('Theme responds to system changes, keyboard selection and reload at 320px', async ({
+  taskPage,
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await taskPage.open();
+  await expect(taskPage.empty).toBeVisible();
+  const group = page.getByRole('group', { name: 'Color theme' });
+  const system = group.getByRole('radio', { name: 'System' });
+  const dark = group.getByRole('radio', { name: 'Dark' });
+  const light = group.getByRole('radio', { name: 'Light' });
+  const canvas = page.locator('html');
+  await expect(system).toBeChecked();
+  await expect(canvas).toHaveCSS('background-color', 'rgb(245, 245, 252)');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(canvas).toHaveCSS('background-color', 'rgb(13, 13, 36)');
+  await system.press('ArrowRight');
+  await expect(light).toBeChecked();
+  await expect(light).toBeFocused();
+  await expect(canvas).toHaveCSS('background-color', 'rgb(245, 245, 252)');
+  await light.press('ArrowRight');
+  await expect(dark).toBeChecked();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.reload();
+  await expect(taskPage.empty).toBeVisible();
+  await expect(dark).toBeChecked();
+  await expect(canvas).toHaveCSS('background-color', 'rgb(13, 13, 36)');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await scan(page, testInfo);
+  await dark.press('ArrowRight');
+  await expect(system).toBeChecked();
+  await expect(canvas).toHaveCSS('background-color', 'rgb(245, 245, 252)');
+});
