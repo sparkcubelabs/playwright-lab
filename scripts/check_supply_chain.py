@@ -33,6 +33,15 @@ def check(inventory=False):
         for field in ("name", "version", "dependencies", "devDependencies", "license"):
             require(packages[folder].get(field) == manifest.get(field), f"{folder or 'root'}: stale {field}")
     require(links.keys() <= packages.keys(), "missing workspace links")
+    # The six children ship inside the pinned parent tarball. Fail closed on
+    # any path or metadata drift, including a new URL, link or lifecycle flag.
+    parent = "node_modules/@tailwindcss/oxide-wasm32-wasi"
+    subtree = {k: v for k, v in packages.items() if k == parent or k.startswith(parent + "/")}
+    if subtree:
+        expected = json.loads(Path(__file__).with_name("oxide_bundle.json").read_text())
+        require(len(expected) == 7 and parent in expected and
+                json.dumps(subtree, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                "review oxide bundle metadata")
     licenses = collections.Counter()
     for path, entry in sorted(packages.items()):
         if path in WORKSPACES or not path:
@@ -42,6 +51,15 @@ def check(inventory=False):
             continue
         name = path.split("node_modules/")[-1]
         version = entry["version"]
+        if path in subtree and path != parent:
+            require(entry.get("inBundle") is True and not any(
+                key in entry for key in ("link", "resolved", "integrity", "hasInstallScript")
+            ), f"{path}: invalid bundled source")
+            licenses[entry["license"]] += 1
+            if inventory:
+                print(path, version, entry["license"], sep="\t")
+            continue
+        require("inBundle" not in entry, f"{path}: unexpected bundle marker")
         require(not entry.get("link") and REGISTRY.fullmatch(entry.get("resolved", "")),
                 f"{path}: review dependency source")
         digest = entry.get("integrity", "")
