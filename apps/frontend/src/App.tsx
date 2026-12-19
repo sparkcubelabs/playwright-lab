@@ -94,7 +94,7 @@ export function App() {
   return (
     <main>
       <header>
-        <p className="eyebrow">Sparkcube Labs</p>
+        <p className="eyebrow font-semibold uppercase">Sparkcube Labs</p>
         <h1>Sparkcube Task Manager</h1>
         <p>Tasks are stored in memory and cleared when the API restarts.</p>
       </header>
