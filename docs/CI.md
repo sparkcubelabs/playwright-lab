@@ -43,7 +43,7 @@ At 3B.16D the regular hosted three-job workflow and its 122 expected executions 
 
 ## Candidate gates
 
-Run #9 at `bb3ad22` passed 145 hosted executions and reported 56.19% Vitest line coverage. Phase 4.02B adds five theme component tests and one advanced Chromium journey. The main job expects 75 Vitest, 27 Playwright API, 18 Chromium and seven advanced results. The separate reliability run now expects 174 executions including 21 advanced repetitions. Firefox and WebKit each repeat the baseline 18. Check the [release checklist](RELEASE.md) before tagging.
+Run #9 at `bb3ad22` passed 145 hosted executions and reported 56.19% Vitest line coverage. Phase 4.02B adds five theme component tests and one advanced Chromium journey. Phase 4.02C adds five UI component tests. The main job expects 80 Vitest, 27 Playwright API, 18 Chromium and seven advanced results. The separate reliability run now expects 174 executions including 21 advanced repetitions. Firefox and WebKit each repeat the baseline 18. Check the [release checklist](RELEASE.md) before tagging.
 
 The evidence runner checks the source inventory against both application workspaces and requires exercised lines in the HTTP adapter, frontend client and React UI. Vitest enforces the [coverage minimums](TEST-STRATEGY.md). Startup files remain in the denominator.
 

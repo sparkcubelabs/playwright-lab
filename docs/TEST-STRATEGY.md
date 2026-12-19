@@ -60,9 +60,11 @@ Basic semantic HTML, accessible form labels and keyboard navigation remain manda
 
 Phase 4.02B adds a fourth axe scan at 320 pixels in dark mode. The same journey checks system changes, keyboard selection, explicit preference persistence and return to System. Five component tests exercise storage reads, writes, invalid values, tab synchronization and cleanup. This provides partial evidence for NFR-105. Full board coverage remains planned.
 
+Phase 4.02C adds five component tests for loading actions, field descriptions, native controls, summary content and feedback. TC-E2E-NFR006-01 also checks focus wrapping in both directions and focus return after Escape in the Radix confirmation dialog.
+
 Three responsive scenarios use 320×800, 768×1024 and 1280×720 CSS-pixel viewports (not physical devices). Each creates maximum-length unbroken task content, checks document and dialog horizontal overflow (one-pixel rounding tolerance), cancels deletion, edits and deletes through the UI. The narrow-width styles permit filter controls to shrink and long dialog text to wrap. These are scoped compatibility checks under NFR-005, not new functional requirements. The initial 18 Chromium scenarios remain separate. No new browser or dependency other than the pinned axe integration is introduced in 3B.16A/B.
 
-Compatibility jobs reuse the original 18 cases without changing functional expectations or creating new traceability IDs. Each engine runs with one worker, zero retries and isolated fixtures; no advanced axe/viewport specs run in these jobs. Acceptance requires both 18/18 JUnit results and separate evidence manifests and HTML reports for the same clean commit. The 163 expected hosted executions include repeated cases, not additional unique test scenarios. Fedora retains the Chromium-only local baseline.
+Compatibility jobs reuse the original 18 cases without changing functional expectations or creating new traceability IDs. Each engine runs with one worker, zero retries and isolated fixtures; no advanced axe/viewport specs run in these jobs. Acceptance requires both 18/18 JUnit results and separate evidence manifests and HTML reports for the same clean commit. The 168 expected hosted executions include repeated cases, not additional unique test scenarios. Fedora retains the Chromium-only local baseline.
 
 References: [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing), [axe-core](https://github.com/dequelabs/axe-core). Expand browser engines only after stable initial tests and verified runner/browser compatibility. API tests do not need to be rerun per browser merely for browser coverage.
 
@@ -78,7 +80,7 @@ The December 17, 2026 local Vitest report at the 3B.16D baseline showed 37.14% g
 
 Add eleven real HTTP integration executions covering health, CRUD, exact HTTP filters, atomic validation errors, malformed/oversized bodies, missing routes/IDs and redacted unexpected errors. Add twelve frontend client executions covering empty and encoded filters, POST/PATCH/DELETE construction, error details and fallback, network rejection and cancellation. Tests exercise observable contracts with deterministic data; fetch is mocked only in client unit tests and restored after each case. Deliberate overlap with API/E2E is scoped to the adapter boundaries. No new dependency or application behavior change; the frontend client uses a NodeNext-compatible type-only import.
 
-The 3B.16E baseline reached 56.19% Vitest line coverage. Twelve component executions now cover loading, search races, rejected writes, validation, editing and deletion. React Testing Library uses jsdom with a minimal dialog open/close shim. Native focus and modal behavior require real browser tests.
+The 3B.16E baseline reached 56.19% Vitest line coverage. Twelve component executions now cover loading, search races, rejected writes, validation, editing and deletion. React Testing Library exercises Radix Dialog in jsdom. Playwright checks keyboard focus and modal behavior in real browsers.
 
 The candidate introduces global V8 floors of 90% for lines, statements and functions and 85% for branches. These leave a small margin below measured component-suite results. Preserve the existing source globs and zero-coverage files. Review threshold changes alongside risk and measured results.
 

@@ -1,4 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  Select,
+  Spinner,
+  StatCard,
+  TextArea,
+  TextField,
+} from './ui.js';
 import { Box } from 'lucide-react';
 import { ThemePicker } from './ThemePicker.js';
 import type { FormEvent } from 'react';
@@ -21,8 +34,6 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<TaskInput>(emptyForm);
   const [editing, setEditing] = useState<string>();
-  const [deleting, setDeleting] = useState<Task>();
-  const dialog = useRef<HTMLDialogElement>(null);
   const stats = statistics(tasks);
 
   useEffect(() => {
@@ -85,14 +96,6 @@ export function App() {
     });
     setActionError('');
   }
-  function confirmDelete(task: Task) {
-    setDeleting(task);
-    dialog.current?.showModal();
-  }
-  function closeDelete() {
-    dialog.current?.close();
-    setDeleting(undefined);
-  }
   return (
     <main>
       <header>
@@ -106,30 +109,27 @@ export function App() {
         <h1>Sparkcube Task Manager</h1>
         <p>Tasks are stored in memory and cleared when the API restarts.</p>
       </header>
-      {actionError && <p role="alert">{actionError}</p>}
-      <section aria-labelledby="form-heading">
-        <h2 id="form-heading">{editing ? 'Edit task' : 'Create task'}</h2>
+      {actionError && <Alert>{actionError}</Alert>}
+      <Card headingId="form-heading" title={editing ? 'Edit task' : 'Create task'}>
         <form onSubmit={submit}>
           <fieldset disabled={busy}>
-            <label htmlFor="title">Title</label>
-            <input
-              aria-describedby="title-help"
+            <TextField
+              label="Title"
+              hint="1–100 characters after trimming spaces."
               id="title"
               value={form.title}
               required
               onChange={(event) => setForm({ ...form, title: event.target.value })}
             />
-            <small id="title-help">1–100 characters after trimming spaces.</small>
-            <label htmlFor="description">Description (optional)</label>
-            <textarea
+            <TextArea
               id="description"
-              aria-describedby="description-help"
+              label="Description (optional)"
+              hint={`${form.description?.length ?? 0} / 500 characters`}
               value={form.description ?? ''}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
             />
-            <small id="description-help">{form.description?.length ?? 0} / 500 characters</small>
-            <label htmlFor="status">Status</label>
-            <select
+            <Select
+              label="Status"
               id="status"
               value={form.status}
               onChange={(event) => {
@@ -140,9 +140,9 @@ export function App() {
               {statuses.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
-            <label htmlFor="priority">Priority</label>
-            <select
+            </Select>
+            <Select
+              label="Priority"
               id="priority"
               value={form.priority}
               onChange={(event) => {
@@ -155,22 +155,21 @@ export function App() {
               {priorities.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
+            </Select>
             <div className="actions">
-              <button type="submit" aria-busy={busy}>
+              <Button type="submit" variant="primary" loading={busy}>
                 {editing ? 'Save changes' : 'Create task'}
-              </button>
+              </Button>
               {editing && (
-                <button type="button" onClick={resetForm}>
+                <Button type="button" onClick={resetForm}>
                   Cancel edit
-                </button>
+                </Button>
               )}
             </div>
           </fieldset>
         </form>
-      </section>
-      <section aria-labelledby="tasks-heading">
-        <h2 id="tasks-heading">Tasks</h2>
+      </Card>
+      <Card headingId="tasks-heading" title="Tasks">
         <div className="filters">
           <label>
             Search tasks
@@ -193,57 +192,60 @@ export function App() {
           </label>
         </div>
         {loading ? (
-          <p role="status">Loading tasks…</p>
+          <Spinner label="Loading tasks…" />
         ) : loadError ? (
           <div>
-            <p role="alert">{loadError}</p>
-            <button onClick={() => setRevision((value) => value + 1)}>Retry</button>
+            <Alert>{loadError}</Alert>
+            <Button onClick={() => setRevision((value) => value + 1)}>Retry</Button>
           </div>
         ) : (
           <>
             <section aria-label="Task statistics" className="statistics">
               <h3>Filtered task statistics</h3>
               <dl>
-                <div>
-                  <dt>Total</dt>
-                  <dd>{stats.total}</dd>
-                </div>
+                <StatCard label="Total" value={stats.total} />
                 {statuses.map((value) => (
-                  <div key={value} data-status={value}>
-                    <dt>{value}</dt>
-                    <dd>{stats.byStatus[value]}</dd>
-                  </div>
+                  <StatCard
+                    key={value}
+                    label={value}
+                    status={value}
+                    value={stats.byStatus[value]}
+                  />
                 ))}
                 {priorities.map((value) => (
-                  <div key={value}>
-                    <dt>{value}</dt>
-                    <dd>{stats.byPriority[value]}</dd>
-                  </div>
+                  <StatCard key={value} label={value} value={stats.byPriority[value]} />
                 ))}
               </dl>
             </section>
             {tasks.length === 0 ? (
-              <p>No tasks found.</p>
+              <EmptyState>No tasks found.</EmptyState>
             ) : (
               <ul className="task-list">
                 {tasks.map((task) => (
                   <li key={task.id}>
                     <h3>{task.title}</h3>
                     {task.description !== undefined && <p>{task.description}</p>}
-                    <p className="task-meta" data-status={task.status}>
+                    <Badge status={task.status}>
                       {task.status} · {task.priority}
-                    </p>
+                    </Badge>
                     <div className="actions">
-                      <button disabled={busy} onClick={() => edit(task)}>
+                      <Button disabled={busy} onClick={() => edit(task)}>
                         Edit
-                      </button>
-                      <button
-                        className="danger"
+                      </Button>
+                      <ConfirmDialog
+                        trigger="Delete"
+                        title="Delete task?"
+                        subject={task.title}
+                        description="This action permanently removes the task."
+                        confirmLabel="Confirm delete"
                         disabled={busy}
-                        onClick={() => confirmDelete(task)}
-                      >
-                        Delete
-                      </button>
+                        onConfirm={() => {
+                          void mutate(async () => {
+                            await deleteTask(task.id);
+                            if (editing === task.id) resetForm();
+                          });
+                        }}
+                      />
                     </div>
                   </li>
                 ))}
@@ -251,32 +253,7 @@ export function App() {
             )}
           </>
         )}
-      </section>
-      <dialog ref={dialog} aria-labelledby="delete-heading" onClose={() => setDeleting(undefined)}>
-        <h2 id="delete-heading">Delete task?</h2>
-        <p>{deleting?.title}</p>
-        <p>This action permanently removes the task.</p>
-        <div className="actions">
-          <button type="button" autoFocus onClick={closeDelete}>
-            Cancel
-          </button>
-          <button
-            className="confirm-delete"
-            disabled={busy}
-            onClick={() => {
-              if (!deleting) return;
-              const id = deleting.id;
-              closeDelete();
-              void mutate(async () => {
-                await deleteTask(id);
-                if (editing === id) resetForm();
-              });
-            }}
-          >
-            Confirm delete
-          </button>
-        </div>
-      </dialog>
+      </Card>
     </main>
   );
 }
