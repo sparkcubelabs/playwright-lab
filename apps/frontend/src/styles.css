@@ -1,3 +1,9 @@
+/* Keep the Task Manager's existing base styles during the v2 migration. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './**/*.tsx';
+
 :root {
   font-family: system-ui, sans-serif;
   color: #17283e;
@@ -25,7 +31,6 @@ h3 {
 }
 .eyebrow {
   color: #36597a;
-  font-weight: 600;
 }
 section {
   background: white;
@@ -151,7 +156,6 @@ small,
   color: #086357;
   font-size: 0.8rem;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 main > section {
   min-width: 0;

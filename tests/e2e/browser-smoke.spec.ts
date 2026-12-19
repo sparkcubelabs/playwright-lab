@@ -3,6 +3,9 @@ import { expect, test } from './fixtures.js';
 test('BROWSER-SMOKE persists a task across page reload', async ({ page, lab }) => {
   const response = await page.goto(lab.webURL);
   expect(response?.status()).toBe(200);
+  const brand = page.getByText('Sparkcube Labs', { exact: true });
+  await expect(brand).toHaveCSS('font-weight', '600');
+  await expect(brand).toHaveCSS('text-transform', 'uppercase');
   await expect(page.getByRole('heading', { name: 'Sparkcube Task Manager' })).toBeVisible();
   await expect(page.getByText('No tasks found.', { exact: true })).toBeVisible();
 
