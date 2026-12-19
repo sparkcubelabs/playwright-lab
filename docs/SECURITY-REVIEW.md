@@ -25,10 +25,41 @@ traces manually. Keep raw output private. If a credential is found, follow
 The Python check examines working-tree manifests and lock metadata plus filenames
 in the Git index. Stage only reviewed files before the final check. It requires
 the public npm registry, SHA-512 metadata and declared licenses. It permits only
-the two workspace links and the existing fsevents 2.3.3 installation flag.
+the two workspace links. Reviewed installation flags cover fsevents 2.3.3 and
+the exact esbuild record described below.
 Keep lifecycle scripts disabled. Inspect new install hooks and package contents
 before changing policy. npm ci verifies downloaded packages against the lock.
 A matching hash alone cannot establish publisher trust.
+
+## Phase 4.03A3 — esbuild metadata review
+
+The Storybook 11.0.7 trials resolved esbuild 0.28.2 directly through Storybook.
+Vite also declares a matching peer range. Both trials reproduced their original
+lockfile SHA-256 values with zero audit findings at review time. The extended
+docs and accessibility trial lock digest was
+`56da415074e37962743ac509c173f1508cef58b1297f850de820be385e4bde46`.
+
+The checker compares the entire parent and 26 platform records against the
+[reviewed lock records](../scripts/esbuild_lock.json). The original checkout
+without Storybook or esbuild remains valid. Keep the fixture and its checksum
+under review. Never regenerate them automatically from a proposed change.
+
+The Phase 4.03A2 report verified the wrapper and Linux x64 archives against
+their lockfile SHA-512 entries. Other platform records received metadata review
+only. The supplied install.js SHA-256 was
+`612294e278914443bdcf81cb17f54afec34dbdd2ebd999a6ee187912320cc315`.
+The Linux x64 executable SHA-256 matched the wrapper manifest at
+`e1698a3d5c6c0798fee4fd3b5cc816651f460c63d390a7a26ea4beb0b1884100`.
+These checks establish consistency with the reported artifacts. Independent
+binary provenance and runtime behavior remain unverified.
+
+Accept only the presence of the postinstall flag. Keep lifecycle scripts
+disabled and retain optional platform dependencies. The reviewed installer can
+rewrite wrappers, invoke npm or download a missing binary and run a version
+check. Keep ESBUILD_BINARY_PATH unset. Before a later Linux x64 build, verify
+the installed executable against the reviewed digest. Stop if missing or
+changed. The checker itself reads metadata only. Running a build executes
+dependency code and requires a separate controlled trial.
 
 ## GitHub controls to verify
 

@@ -2,6 +2,7 @@
 import argparse
 import base64
 import collections
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -15,6 +16,31 @@ REGISTRY = re.compile(r"https://registry\.npmjs\.org/(?:@[\w.-]+/)?[\w.-]+/-/[\w
 def require(ok, message):
     if not ok:
         raise SystemExit("FAIL: " + message)
+
+
+ESBUILD = "node_modules/esbuild"
+ESBUILD_RECORD_SHA256 = "3d94d14f5af1c69d56afaf03ecd87e91e26c936df39a8e7f183d91182d861fc8"
+
+
+def check_esbuild(packages):
+    # The pre-Storybook tree has no esbuild entries. Once present, require the
+    # whole reviewed family, including optional packages for other platforms.
+    actual = {}
+    storybook = False
+    for path, entry in packages.items():
+        names = {path.split("node_modules/")[-1], str(entry.get("name", ""))}
+        if "storybook" in names:
+            storybook = True
+        if any(name == "esbuild" or name.startswith("@esbuild/") for name in names):
+            actual[path] = entry
+    if not actual and not storybook:
+        return
+    raw = Path(__file__).with_name("esbuild_lock.json").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == ESBUILD_RECORD_SHA256, "review esbuild fixture")
+    expected = json.loads(raw)
+    require(len(expected) == 27 and ESBUILD in expected and
+            json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            "review esbuild lock records")
 
 
 def check(inventory=False):
@@ -42,6 +68,7 @@ def check(inventory=False):
         require(len(expected) == 7 and parent in expected and
                 json.dumps(subtree, sort_keys=True) == json.dumps(expected, sort_keys=True),
                 "review oxide bundle metadata")
+    check_esbuild(packages)
     licenses = collections.Counter()
     for path, entry in sorted(packages.items()):
         if path in WORKSPACES or not path:
@@ -66,7 +93,8 @@ def check(inventory=False):
         require(re.fullmatch(r"sha512-[A-Za-z0-9+/]{86}==", digest)
                 and len(base64.b64decode(digest[7:], validate=True)) == 64,
                 f"{path}: expected SHA-512 integrity metadata")
-        require(not entry.get("hasInstallScript") or (name, version) in REVIEWED_SCRIPTS,
+        require(not entry.get("hasInstallScript") or (name, version) in REVIEWED_SCRIPTS or
+                path == ESBUILD,
                 f"{path}: review lifecycle scripts before updating policy")
         license_id = entry.get("license")
         require(isinstance(license_id, str) and license_id.strip(), f"{path}: review missing license")
