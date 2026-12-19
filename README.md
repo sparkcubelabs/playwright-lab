@@ -48,13 +48,13 @@ For a manual demo, run `npm run dev:api` and `npm run dev:web` in separate termi
 
 | Layer | Expected executions | Example risk |
 | --- | ---: | --- |
-| Vitest unit, integration and React | 75 | Invalid writes, stale responses, duplicate submissions |
+| Vitest unit, integration and React | 80 | Invalid writes, stale responses, duplicate submissions |
 | Playwright API | 27 | Incorrect status codes, partial updates, leaked error details |
 | Chromium baseline | 18 | A successful UI action loses data on reload |
 | Chromium advanced | 7 | Accessibility violations and overflow at 320, 768 and 1280 pixels |
 | Firefox and WebKit | 18 each | Browser-specific failures in the same 18 baseline scenarios |
 
-The main job expects **127 executions**. The two compatibility jobs bring the total to **163**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
+The main job expects **132 executions**. The two compatibility jobs bring the total to **168**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
 
 ## Appearance
 

@@ -113,7 +113,7 @@ h3 {
   font-size: 1.05rem;
 }
 section,
-dialog {
+.confirm-dialog {
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -184,8 +184,7 @@ button:disabled {
 button:hover:enabled {
   background: var(--hover);
 }
-button[type='button'],
-.task-list button {
+button[data-variant='secondary'] {
   color: var(--accent);
   background: var(--surface);
   border-color: var(--edge);
@@ -193,15 +192,14 @@ button[type='button'],
 .task-list button.danger {
   color: var(--blocked);
 }
-.task-list button:hover:enabled,
-button[type='button']:hover:enabled {
+button[data-variant='secondary']:hover:enabled {
   background: var(--soft);
 }
-button.confirm-delete {
+button[data-variant='danger'] {
   background: #a71840;
   color: #fff;
 }
-button.confirm-delete:hover:enabled {
+button[data-variant='danger']:hover:enabled {
   background: #821032;
 }
 :focus-visible,
@@ -321,11 +319,40 @@ button.confirm-delete:hover:enabled {
   padding: 0.75rem;
   border-inline-start: 4px solid currentColor;
 }
-dialog {
-  max-width: min(90vw, 30rem);
+.empty-state {
+  color: var(--muted);
+  padding-block: 1rem;
+}
+.spinner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spinner svg {
+    animation: loading 1s linear infinite;
+  }
+}
+@keyframes loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.confirm-dialog {
+  position: fixed;
+  z-index: 11;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(90vw, 30rem);
+  max-height: 90dvh;
+  overflow: auto;
   overflow-wrap: anywhere;
 }
-dialog::backdrop {
+.dialog-overlay {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
   background: #01002399;
 }
 @media (min-width: 56rem) {

@@ -229,7 +229,12 @@ test('TC-E2E-NFR006-01 supports accessible names and keyboard form and dialog in
   await expect(
     taskPage.deleteDialog.getByRole('button', { name: 'Cancel', exact: true }),
   ).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(taskPage.deleteDialog.getByRole('button', { name: 'Confirm delete' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(taskPage.deleteDialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(taskPage.deleteDialog).toBeHidden();
+  await expect(deleteButton).toBeFocused();
   await expect(taskPage.task('Keyboard task')).toBeVisible();
 });

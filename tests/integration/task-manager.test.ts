@@ -37,16 +37,6 @@ async function mount(tasks: Task[] = []) {
   await screen.findByRole('region', { name: 'Task statistics' });
 }
 
-// jsdom lacks native modal handling. Playwright exercises the real browser dialog.
-if (!HTMLDialogElement.prototype.showModal) {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false;
-  };
-}
-
 beforeEach(() => {
   vi.resetAllMocks();
   list.mockResolvedValue([]);
