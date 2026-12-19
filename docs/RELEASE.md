@@ -19,12 +19,12 @@ npm run evidence
 npm run test:reliability
 ```
 
-Stop on failure. The last command requires a clean commit. Expect 171 executions across six groups with zero retries. Review failed traces before changing timeouts or assertions. This sample can expose shared state but cannot establish a zero flake rate.
+Stop on failure. The last command requires a clean commit. Expect 174 executions across six groups with zero retries. Review failed traces before changing timeouts or assertions. This sample can expose shared state but cannot establish a zero flake rate.
 
 ## 2. Verify the hosted run
 
 - Match the full commit and lockfile digest against all three downloaded manifests. Require clean identities and successful gates. Download before artifact expiry.
-- Compare JUnit counts with 70 Vitest, 27 API, 18 Chromium, 6 advanced, 18 Firefox and 18 WebKit executions. Require zero failures and skips. Inspect HTML reports and axe attachments.
+- Compare JUnit counts with 75 Vitest, 27 API, 18 Chromium, 7 advanced, 18 Firefox and 18 WebKit executions. Require zero failures and skips. Inspect HTML reports and axe attachments.
 - Check every source file in the V8 summary. Global minimums are 90% for lines, statements and functions and 85% for branches. Review uncovered code even when thresholds pass.
 - Review audit output as a point-in-time finding. Document unresolved risks. The package pins deliberately retain TypeScript 5.9.3 within the lint tooling peer range.
 - For local compatibility checks on a supported host with matching engines installed, run `npm run test:compatibility -- firefox` and `npm run test:compatibility -- webkit`.

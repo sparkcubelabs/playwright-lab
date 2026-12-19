@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Box } from 'lucide-react';
+import { ThemePicker } from './ThemePicker.js';
 import type { FormEvent } from 'react';
 import { deleteTask, listTasks, saveTask } from './api.js';
 import { priorities, statistics, statuses } from './types.js';
@@ -94,7 +96,13 @@ export function App() {
   return (
     <main>
       <header>
-        <p className="eyebrow font-semibold uppercase">Sparkcube Labs</p>
+        <div className="masthead">
+          <p className="eyebrow font-semibold uppercase">
+            <Box aria-hidden="true" size={24} />
+            Sparkcube Labs
+          </p>
+          <ThemePicker />
+        </div>
         <h1>Sparkcube Task Manager</h1>
         <p>Tasks are stored in memory and cleared when the API restarts.</p>
       </header>
@@ -201,7 +209,7 @@ export function App() {
                   <dd>{stats.total}</dd>
                 </div>
                 {statuses.map((value) => (
-                  <div key={value}>
+                  <div key={value} data-status={value}>
                     <dt>{value}</dt>
                     <dd>{stats.byStatus[value]}</dd>
                   </div>
@@ -222,14 +230,18 @@ export function App() {
                   <li key={task.id}>
                     <h3>{task.title}</h3>
                     {task.description !== undefined && <p>{task.description}</p>}
-                    <p>
+                    <p className="task-meta" data-status={task.status}>
                       {task.status} · {task.priority}
                     </p>
                     <div className="actions">
                       <button disabled={busy} onClick={() => edit(task)}>
                         Edit
                       </button>
-                      <button disabled={busy} onClick={() => confirmDelete(task)}>
+                      <button
+                        className="danger"
+                        disabled={busy}
+                        onClick={() => confirmDelete(task)}
+                      >
                         Delete
                       </button>
                     </div>
@@ -245,10 +257,11 @@ export function App() {
         <p>{deleting?.title}</p>
         <p>This action permanently removes the task.</p>
         <div className="actions">
-          <button autoFocus onClick={closeDelete}>
+          <button type="button" autoFocus onClick={closeDelete}>
             Cancel
           </button>
           <button
+            className="confirm-delete"
             disabled={busy}
             onClick={() => {
               if (!deleting) return;
