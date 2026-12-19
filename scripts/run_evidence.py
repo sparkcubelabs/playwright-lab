@@ -26,7 +26,7 @@ GATES = (
     ("advanced", ["npm", "run", "test:advanced"]),
     ("audit", ["npm", "audit"]),
 )
-EXPECTED = {"vitest": 80, "api": 27, "browser": 18, "advanced": 7}
+EXPECTED = {"vitest": 84, "api": 27, "browser": 18, "advanced": 10}
 
 
 def now():
