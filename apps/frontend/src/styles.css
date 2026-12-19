@@ -434,6 +434,12 @@ main > section > h2 {
 .workspace-links svg {
   color: var(--accent);
 }
+.workspace-links a[aria-current='location'] {
+  color: var(--accent);
+  background: var(--soft);
+  font-weight: 700;
+  box-shadow: inset 0.2rem 0 currentColor;
+}
 .workspace-links a:hover,
 .workspace-links a:focus-visible {
   color: var(--accent);
@@ -502,6 +508,14 @@ main > section > h2 {
   }
 }
 @media (forced-colors: active) {
+  .workspace-links a[aria-current='location'] {
+    border-inline-start: 0.2rem solid Highlight;
+    text-decoration: underline;
+  }
+  :focus-visible,
+  .theme-picker input:focus-visible + span {
+    outline-color: Highlight;
+  }
   .theme-picker input:checked + span {
     border: 2px solid Highlight;
   }

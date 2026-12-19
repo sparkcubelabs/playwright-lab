@@ -15,6 +15,8 @@ async function expectStored(api: APIRequestContext, tasks: Record<string, unknow
   });
 }
 
+const expectedStatus = { TODO: 'To do', IN_PROGRESS: 'In progress', DONE: 'Done' } as const;
+
 test('TC-E2E-FR001-01 displays every seeded title, status and priority', async ({
   taskPage,
   lab,
@@ -29,7 +31,9 @@ test('TC-E2E-FR001-01 displays every seeded title, status and priority', async (
   await expect(taskPage.list.getByRole('listitem')).toHaveCount(fixtures.length);
   for (const task of fixtures) {
     await expect(taskPage.task(task.title)).toBeVisible();
-    await expect(taskPage.task(task.title)).toContainText(`${task.status} · ${task.priority}`);
+    await expect(taskPage.task(task.title)).toContainText(
+      `${expectedStatus[task.status]} · ${task.priority}`,
+    );
   }
 });
 
@@ -54,7 +58,7 @@ test('TC-E2E-FR002-03 creates a task through the UI and persists its fields', as
   } as const;
   await taskPage.create(input);
   await expect(taskPage.task(input.title)).toContainText(input.description);
-  await expect(taskPage.task(input.title)).toContainText('IN_PROGRESS · HIGH');
+  await expect(taskPage.task(input.title)).toContainText('In progress · HIGH');
   await expectStored(lab.api, [input]);
 });
 
@@ -70,7 +74,7 @@ test('TC-E2E-FR003-01 edits title, description and priority through the UI', asy
   await taskPage.fill({ title: 'New title', description: 'Updated notes', priority: 'HIGH' });
   await taskPage.save();
   await expect(taskPage.task('New title')).toContainText('Updated notes');
-  await expect(taskPage.task('New title')).toContainText('TODO · HIGH');
+  await expect(taskPage.task('New title')).toContainText('To do · HIGH');
   await expect(taskPage.task('Old title')).toHaveCount(0);
   await expectStored(lab.api, [
     { title: 'New title', description: 'Updated notes', priority: 'HIGH', status: 'TODO' },
@@ -115,7 +119,7 @@ test('TC-E2E-FR005-01 changes task status through the edit form', async ({ taskP
     await taskPage.edit('Status task');
     await taskPage.status.selectOption(status);
     await taskPage.save();
-    await expect(taskPage.task('Status task')).toContainText(`${status} · MEDIUM`);
+    await expect(taskPage.task('Status task')).toContainText(`${expectedStatus[status]} · MEDIUM`);
     await expectStored(lab.api, [{ title: 'Status task', status }]);
   }
 });

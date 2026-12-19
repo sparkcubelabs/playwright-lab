@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { Box, LayoutDashboard, ListChecks, Menu, Pencil, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { ThemePicker } from './ThemePicker.js';
 import { Button } from './ui.js';
@@ -11,12 +11,24 @@ const destinations = [
   { id: 'tasks-heading', label: 'Task list', Icon: ListChecks },
 ] as const;
 
+function watchLocation(notify: () => void) {
+  window.addEventListener('hashchange', notify);
+  return () => window.removeEventListener('hashchange', notify);
+}
+
+function activeSection() {
+  const hash = window.location.hash.slice(1);
+  return destinations.find(({ id }) => id === hash)?.id ?? 'workspace';
+}
+
 function Navigation({ onSelect }: { onSelect?: (id: string) => void }) {
+  const current = useSyncExternalStore(watchLocation, activeSection);
   return (
     <nav aria-label="Workspace" className="workspace-links">
       {destinations.map(({ id, label, Icon }) => (
         <a
           key={id}
+          aria-current={current === id ? 'location' : undefined}
           href={'#' + id}
           onClick={(event) => {
             if (onSelect && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -60,7 +72,7 @@ function MobileNavigation() {
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="dialog-overlay" />
+        <Dialog.Overlay className="dialog-overlay" data-testid="navigation-backdrop" />
         <Dialog.Content
           className="navigation-drawer"
           aria-describedby={undefined}

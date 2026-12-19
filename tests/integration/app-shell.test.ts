@@ -74,3 +74,41 @@ it('releases modal focus and the media listener when the sidebar appears', async
   expect(remove).toHaveBeenCalledWith('change', expect.any(Function));
   expect(screen.queryByRole('dialog')).toBeNull();
 });
+
+it('marks a direct fragment link and falls back to Overview for an unknown fragment', () => {
+  const original = window.location.href;
+  try {
+    window.history.replaceState(null, '', '#form-heading');
+    mount();
+    const current = () => screen.getByRole('link', { current: 'location' });
+    expect(current().textContent).toBe('Task form');
+    act(() => {
+      window.history.replaceState(null, '', '#unknown');
+      window.dispatchEvent(new Event('hashchange'));
+    });
+    expect(current().textContent).toBe('Overview');
+  } finally {
+    window.history.replaceState(null, '', original);
+  }
+});
+
+it('retains the open drawer when the viewport remains below the desktop breakpoint', () => {
+  const media = mount();
+  const drawer = openDrawer();
+  act(() => {
+    media.matches = false;
+    media.dispatchEvent(new Event('change'));
+  });
+  expect(screen.getByRole('dialog', { name: 'Navigation' })).toBe(drawer);
+});
+
+it('returns focus to the trigger if the selected destination disappeared', async () => {
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', () => media);
+  render(h(AppShell, { children: null }));
+  const trigger = screen.getByRole('button', { name: 'Open navigation' });
+  const drawer = openDrawer();
+  fireEvent.click(within(drawer).getByRole('link', { name: 'Task form' }));
+  await waitFor(() => expect(document.activeElement).toBe(trigger));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

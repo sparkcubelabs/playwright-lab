@@ -186,3 +186,66 @@ describe('Express HTTP adapter with a real isolated task service', () => {
     );
   });
 });
+
+describe('HTTP failure isolation and recovery', () => {
+  it('rejects repeated status filters even when the two values are identical', async () => {
+    const task = service.create({ title: 'Unfiltered' });
+    await expectProblem(
+      await request('/tasks?status=TODO&status=TODO'),
+      400,
+      'Bad Request',
+      'Invalid, repeated or unsupported query parameter.',
+    );
+    await expectJson(await request('/tasks'), 200, { tasks: [task] });
+  });
+
+  it('rejects a mixed valid and immutable update without applying the valid prefix', async () => {
+    const task = service.create({ title: 'Original' });
+    const path = '/tasks/' + task.id;
+    await expectProblem(
+      await request(path, jsonRequest('PATCH', { title: 'Changed', createdAt: timestamp })),
+      400,
+      'Bad Request',
+      'Task validation failed.',
+      [{ field: 'createdAt', message: 'Unknown or immutable field.' }],
+    );
+    await expectJson(await request(path), 200, { task });
+  });
+
+  it('redacts a failed write and allows a later clean creation', async () => {
+    vi.spyOn(repository, 'save').mockImplementationOnce(() => {
+      throw new Error('synthetic write detail');
+    });
+    const input = { title: 'Retry' };
+    await expectProblem(
+      await request('/tasks', jsonRequest('POST', input)),
+      500,
+      'Internal Server Error',
+      'Unexpected server error.',
+    );
+    await expectJson(await request('/tasks'), 200, { tasks: [] });
+    const retry = await request('/tasks', jsonRequest('POST', input));
+    expect(retry.status).toBe(201);
+    expect(await retry.json()).toMatchObject({ task: input });
+    expect(repository.list()).toEqual([expect.objectContaining(input)]);
+  });
+
+  it('keeps the task accessible after a failed delete and permits a retry', async () => {
+    const task = service.create({ title: 'Keep until deleted' });
+    const path = '/tasks/' + task.id;
+    vi.spyOn(repository, 'delete').mockImplementationOnce(() => {
+      throw new Error('synthetic delete detail');
+    });
+    await expectProblem(
+      await request(path, { method: 'DELETE' }),
+      500,
+      'Internal Server Error',
+      'Unexpected server error.',
+    );
+    await expectJson(await request(path), 200, { task });
+    const retry = await request(path, { method: 'DELETE' });
+    expect(retry.status).toBe(204);
+    expect(await retry.text()).toBe('');
+    await expectProblem(await request(path), 404, 'Not Found', 'Task not found.');
+  });
+});
