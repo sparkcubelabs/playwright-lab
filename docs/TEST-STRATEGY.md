@@ -60,19 +60,21 @@ Basic semantic HTML, accessible form labels and keyboard navigation remain manda
 
 Phase 4.02B adds a fourth axe scan at 320 pixels in dark mode. The same journey checks system changes, keyboard selection, explicit preference persistence and return to System. Five component tests exercise storage reads, writes, invalid values, tab synchronization and cleanup. This provides partial evidence for NFR-105. Full board coverage remains planned.
 
+Phase 4.02E checks fragment history, drawer bounds and scrolling, responsive thresholds, forced colors, reduced motion and empty guidance. A sixth axe scan covers the filtered dark state. The API assertions retain the machine-readable status values while browser assertions verify the displayed labels. [Design qualification](DESIGN-QUALIFICATION.md) describes the four separate visual cases.
+
 Phase 4.02D adds four shell integration cases and three advanced Chromium journeys. Check first-Tab skip access, focus after fragment navigation, draft and filter retention, mobile focus wrapping and Escape, and the transition from an open tablet drawer to the desktop sidebar. A fifth axe scan covers the open drawer at 320 pixels in dark mode. These checks cover the Task Manager shell only.
 
 Phase 4.02C adds five component tests for loading actions, field descriptions, native controls, summary content and feedback. TC-E2E-NFR006-01 also checks focus wrapping in both directions and focus return after Escape in the Radix confirmation dialog.
 
 Three responsive scenarios use 320×800, 768×1024 and 1280×720 CSS-pixel viewports (not physical devices). Each creates maximum-length unbroken task content, checks document and dialog horizontal overflow (one-pixel rounding tolerance), cancels deletion, edits and deletes through the UI. The narrow-width styles permit filter controls to shrink and long dialog text to wrap. These are scoped compatibility checks under NFR-005, not new functional requirements. The initial 18 Chromium scenarios remain separate. No new browser or dependency other than the pinned axe integration is introduced in 3B.16A/B.
 
-Compatibility jobs reuse the original 18 cases without changing functional expectations or creating new traceability IDs. Each engine runs with one worker, zero retries and isolated fixtures; no advanced axe/viewport specs run in these jobs. Acceptance requires both 18/18 JUnit results and separate evidence manifests and HTML reports for the same clean commit. The 175 expected hosted executions include repeated cases, not additional unique test scenarios. Fedora retains the Chromium-only local baseline.
+Compatibility jobs reuse the original 18 cases without changing functional expectations or creating new traceability IDs. Each engine runs with one worker, zero retries and isolated fixtures; no advanced axe/viewport specs run in these jobs. Acceptance requires both 18/18 JUnit results and separate evidence manifests and HTML reports for the same clean commit. The 211 expected hosted executions include repeated cases, not additional unique test scenarios. Fedora retains the Chromium-only local baseline.
 
 References: [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing), [axe-core](https://github.com/dequelabs/axe-core). Expand browser engines only after stable initial tests and verified runner/browser compatibility. API tests do not need to be rerun per browser merely for browser coverage.
 
 ## 6. Reliability check (NFR-002)
 
-Use `npm run test:reliability` on a clean committed checkout. Run API, baseline Chromium and advanced Chromium suites with three repetitions each, two workers, full parallelism, zero retries and a five-minute timeout per Playwright invocation. Then run the baseline E2E spec files independently in reverse alphabetical order: tasks (9), states-and-quality (8), browser-smoke (1), with one worker and zero retries. This changes file-group execution order, not the internal order of every test. Each process writes separate reports. The 183 expected executions include repeated cases. No retry-based pass, arbitrary sleep, shared backend or relaxed assertion is permitted. The regular one-worker Chromium and compatibility jobs remain unchanged.
+Use `npm run test:reliability` on a clean committed checkout. Run API, baseline Chromium and advanced Chromium suites with three repetitions each, two workers, full parallelism, zero retries and a five-minute timeout per Playwright invocation. Then run the baseline E2E spec files independently in reverse alphabetical order: tasks (9), states-and-quality (8), browser-smoke (1), with one worker and zero retries. This changes file-group execution order, not the internal order of every test. Each process writes separate reports. The 198 expected executions include repeated cases. No retry-based pass, arbitrary sleep, shared backend or relaxed assertion is permitted. The regular one-worker Chromium and compatibility jobs remain unchanged.
 
 Accept the check only if the clean commit and lockfile stay unchanged, the build and all six test commands exit zero, and actual JUnit and HTML reports exist with the expected passing counts and no failures/skips. Diagnose failures from logs and available browser traces/screenshots before another run. This samples stability and isolation for the stated scope only; it is not a deterministic guarantee, statistical flake-rate estimate, Firefox/WebKit stress test or application load test. See [Playwright CLI](https://playwright.dev/docs/test-cli).
 
@@ -84,7 +86,13 @@ Add eleven real HTTP integration executions covering health, CRUD, exact HTTP fi
 
 The 3B.16E baseline reached 56.19% Vitest line coverage. Twelve component executions now cover loading, search races, rejected writes, validation, editing and deletion. React Testing Library exercises Radix Dialog in jsdom. Playwright checks keyboard focus and modal behavior in real browsers.
 
-The candidate introduces global V8 floors of 90% for lines, statements and functions and 85% for branches. These leave a small margin below measured component-suite results. Preserve the existing source globs and zero-coverage files. Review threshold changes alongside risk and measured results.
+Phase 4.02E sets a global V8 minimum of 95% independently for lines, statements, functions and branches. The qualifying local run 20261219T233040Z-b6f74a88 measured 99.23% lines, 99.00% statements, 100% functions and 99.01% branches before this increase. Preserve the existing source globs and zero-coverage files. Review threshold changes alongside risk and measured results.
+
+### Phase 4.02E coverage extension
+
+The extension adds 30 Vitest cases. Nine backend entry tests replace the HTTP listener to verify loopback binding, port boundaries, invalid configuration and error handling without opening a fixed port. Two jsdom tests check React root selection and missing-root failure with the renderer mocked. The HTTP adapter tests still use real ephemeral loopback servers.
+
+Six service cases cover explicit priorities, clock rollback, generated identifiers and ordering. Four HTTP cases check duplicate parameters, immutable updates and failed write/delete recovery. Seven task UI cases cover obsolete failures, partial edits, selection loss, draft retention, valid length limits and filtered guidance. Two drawer cases exercise narrow-mode changes and missing focus targets. Inspect the V8 summary for both startup files and remaining branches. Keep all source files included.
 
 ## 8. Evidence, reporting and gates
 
@@ -112,11 +120,11 @@ All v2 verification is planned. The [matrix](TRACEABILITY-MATRIX.md#release-read
 
 ### Coverage and release acceptance
 
-Existing v1 floors stay active until new gates land. Measure Vitest V8 lines, statements, functions and branches independently for each application and any executable shared package. Keep entry points and locally maintained UI components in scope. Publish per-package and aggregate reports. Do not mix Playwright, Postman or Python counts into V8 coverage.
+Keep the aggregate 95% gate when adding package-level checks. Measure Vitest V8 lines, statements, functions and branches independently for each application and any executable shared package. Keep entry points and locally maintained UI components in scope. Publish per-package and aggregate reports. Do not mix Playwright, Postman or Python counts into V8 coverage.
 
 | Milestone | Lines | Statements | Functions | Branches |
 | --- | --- | --- | --- | --- |
-| Current global minimum | 90% | 90% | 90% | 85% |
+| Current global minimum | 95% | 95% | 95% | 95% |
 | 4.09 proposed per package | 92% | 92% | 94% | 90% |
 | 4.13 proposed per package | 94% | 94% | 95% | 93% |
 | 4.16 required per package | 95% | 95% | 95% | 95% |

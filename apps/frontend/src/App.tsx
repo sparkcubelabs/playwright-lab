@@ -18,6 +18,12 @@ import { deleteTask, listTasks, saveTask } from './api.js';
 import { priorities, statistics, statuses } from './types.js';
 import type { Priority, Status, Task, TaskInput } from './types.js';
 
+const statusLabels: Record<Status, string> = {
+  TODO: 'To do',
+  IN_PROGRESS: 'In progress',
+  DONE: 'Done',
+};
+
 const emptyForm = (): TaskInput => ({ title: '', status: 'TODO', priority: 'MEDIUM' });
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : 'Unexpected request failure.';
@@ -126,7 +132,9 @@ export function App() {
               }}
             >
               {statuses.map((value) => (
-                <option key={value}>{value}</option>
+                <option key={value} value={value}>
+                  {statusLabels[value]}
+                </option>
               ))}
             </Select>
             <Select
@@ -174,7 +182,9 @@ export function App() {
             >
               <option value="">All statuses</option>
               {statuses.map((value) => (
-                <option key={value}>{value}</option>
+                <option key={value} value={value}>
+                  {statusLabels[value]}
+                </option>
               ))}
             </select>
           </label>
@@ -195,7 +205,7 @@ export function App() {
                 {statuses.map((value) => (
                   <StatCard
                     key={value}
-                    label={value}
+                    label={statusLabels[value]}
                     status={value}
                     value={stats.byStatus[value]}
                   />
@@ -206,7 +216,12 @@ export function App() {
               </dl>
             </section>
             {tasks.length === 0 ? (
-              <EmptyState>No tasks found.</EmptyState>
+              <EmptyState>
+                <span>No tasks found.</span>{' '}
+                {status || search.trim()
+                  ? 'Clear the search or change the status filter.'
+                  : 'Use the task form to create your first task.'}
+              </EmptyState>
             ) : (
               <ul className="task-list">
                 {tasks.map((task) => (
@@ -214,7 +229,7 @@ export function App() {
                     <h3>{task.title}</h3>
                     {task.description !== undefined && <p>{task.description}</p>}
                     <Badge status={task.status}>
-                      {task.status} · {task.priority}
+                      {statusLabels[task.status]} · {task.priority}
                     </Badge>
                     <div className="actions">
                       <Button disabled={busy} onClick={() => edit(task)}>

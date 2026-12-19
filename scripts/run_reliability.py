@@ -16,7 +16,7 @@ from run_compatibility import identity
 CHECKS = (
     ("api-repeat", "api", "playwright.config.ts", 81, 3, 2, None),
     ("browser-repeat", "browser", "playwright.browser.config.ts", 54, 3, 2, None),
-    ("advanced-repeat", "advanced", "playwright.advanced.config.ts", 30, 3, 2, None),
+    ("advanced-repeat", "advanced", "playwright.advanced.config.ts", 45, 3, 2, None),
     ("reverse-tasks", "browser", "playwright.browser.config.ts", 9, 1, 1, "tasks.spec.ts"),
     ("reverse-states", "browser", "playwright.browser.config.ts", 8, 1, 1, "states-and-quality.spec.ts"),
     ("reverse-smoke", "browser", "playwright.browser.config.ts", 1, 1, 1, "browser-smoke.spec.ts"),

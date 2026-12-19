@@ -14,7 +14,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      thresholds: { lines: 90, statements: 90, functions: 90, branches: 85 },
+      thresholds: { lines: 95, statements: 95, functions: 95, branches: 95 },
       include: ['apps/backend/src/**/*.ts', 'apps/frontend/src/**/*.{ts,tsx}'],
       reportsDirectory: resolve(evidenceRoot, 'reports/vitest/coverage'),
       reporter: ['text', 'html', 'lcovonly', 'json-summary'],

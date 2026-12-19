@@ -87,3 +87,50 @@ describe('TaskService with in-memory persistence', () => {
     expect(setup().service.list()).toEqual([]);
   });
 });
+
+describe('Task lifecycle boundaries', () => {
+  it.each(['LOW', 'MEDIUM', 'HIGH'])(
+    'persists explicit %s priority across a title-only edit',
+    (priority) => {
+      const { service } = setup();
+      const task = service.create({ title: 'Release', priority });
+      expect(task.priority).toBe(priority);
+      service.update(task.id, { title: 'Updated' });
+      expect(service.get(task.id)).toMatchObject({ title: 'Updated', priority });
+    },
+  );
+
+  it('keeps successive timestamps monotonic when the clock moves backwards', () => {
+    const { service, advance } = setup();
+    const task = service.create({ title: 'Clock' });
+    advance(-3000);
+    const first = service.update(task.id, { priority: 'HIGH' });
+    const second = service.update(task.id, { status: 'DONE' });
+    expect(first.updatedAt).toBe('2026-01-01T00:00:00.001Z');
+    expect(second.updatedAt).toBe('2026-01-01T00:00:00.002Z');
+    expect(second.createdAt).toBe(task.createdAt);
+  });
+
+  it('generates distinct v4 identifiers and accepts mixed-case lookup and deletion', () => {
+    const service = new TaskService(new InMemoryTaskRepository());
+    const first = service.create({ title: 'Repeated' });
+    const second = service.create({ title: 'Repeated' });
+    expect(first.id).toMatch(
+      /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/,
+    );
+    expect(second.id).not.toBe(first.id);
+    expect(service.get(first.id.toUpperCase())).toEqual(first);
+    service.delete(first.id.toUpperCase());
+    expect(service.list()).toEqual([second]);
+  });
+
+  it('preserves creation order when an older task is edited most recently', () => {
+    const { service, advance } = setup();
+    const older = service.create({ title: 'First' });
+    advance(1000);
+    const newer = service.create({ title: 'Second' });
+    advance(1000);
+    const edited = service.update(older.id, { title: 'Edited' });
+    expect(service.list()).toEqual([newer, edited]);
+  });
+});

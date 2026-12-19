@@ -48,13 +48,13 @@ For a manual demo, run `npm run dev:api` and `npm run dev:web` in separate termi
 
 | Layer | Expected executions | Example risk |
 | --- | ---: | --- |
-| Vitest unit, integration and React | 84 | Invalid writes, stale responses, duplicate submissions |
+| Vitest unit, integration and React | 115 | Invalid writes, stale responses, duplicate submissions |
 | Playwright API | 27 | Incorrect status codes, partial updates, leaked error details |
 | Chromium baseline | 18 | A successful UI action loses data on reload |
-| Chromium advanced | 10 | Accessibility violations and overflow at 320, 768 and 1280 pixels |
+| Chromium advanced | 15 | Accessibility violations and overflow at 320, 768 and 1280 pixels |
 | Firefox and WebKit | 18 each | Browser-specific failures in the same 18 baseline scenarios |
 
-The main job expects **139 executions**. The two compatibility jobs bring the total to **175**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
+The main job expects **175 executions**. The two compatibility jobs bring the total to **211**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
 
 ## Navigation and appearance
 
@@ -62,11 +62,15 @@ Use the first Tab stop to skip to the workspace. The sidebar links to the overvi
 
 Choose System, Light or Dark in the header. Tab into the group and use the arrow keys to change the selection. System follows the OS, including changes while the page is open. Explicit choices persist in local browser storage when available. Clearing the preference restores System. Task data still lives in the API process.
 
+The current section follows the URL fragment. Selecting a link and using browser history update the indicator. Task status labels read To do, In progress and Done. Requests and stored data retain the original enum values.
+
+See [design system qualification](docs/DESIGN-QUALIFICATION.md) for the drawer captures and the separate four-image Chromium comparison.
+
 ## Explore the implementation
 
 - [Domain rules](apps/backend/src/domain.ts) validate changes before persistence. [HTTP integration tests](tests/integration/http-app.test.ts) exercise the application boundary.
 - [Browser fixtures](tests/e2e/fixtures.ts) start isolated servers on ephemeral loopback ports. [Page objects](tests/e2e/task-page.ts) centralize interactions.
-- [Accessibility tests](tests/e2e/advanced/accessibility.spec.ts) scan five UI states. [Responsive tests](tests/e2e/advanced/responsive.spec.ts) exercise a task lifecycle at three viewport widths. Manual accessibility and real-device review remain separate.
+- [Accessibility tests](tests/e2e/advanced/accessibility.spec.ts) scan six UI states. [Responsive tests](tests/e2e/advanced/responsive.spec.ts) exercise a task lifecycle at three viewport widths. Manual accessibility and real-device review remain separate.
 - [Coverage configuration](vitest.config.ts) includes application TS and TSX files, including unexecuted entry points. Playwright runs contribute no V8 coverage here.
 
 Use `npm run test:components` for focused UI feedback or `npm run test:coverage` for the whole Vitest suite. Run `npm run test:api`, `npm run test:browser` and `npm run test:advanced` for individual Playwright layers.

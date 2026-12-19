@@ -139,9 +139,9 @@ test('TC-E2E-FR010-01 calculates total, status and priority for the filtered lis
   await taskPage.open();
   await expectCounts(taskPage, {
     Total: 3,
-    TODO: 1,
-    IN_PROGRESS: 1,
-    DONE: 1,
+    'To do': 1,
+    'In progress': 1,
+    Done: 1,
     LOW: 1,
     MEDIUM: 0,
     HIGH: 2,
@@ -149,9 +149,9 @@ test('TC-E2E-FR010-01 calculates total, status and priority for the filtered lis
   await taskPage.statusFilter.selectOption('DONE');
   await expectCounts(taskPage, {
     Total: 1,
-    TODO: 0,
-    IN_PROGRESS: 0,
-    DONE: 1,
+    'To do': 0,
+    'In progress': 0,
+    Done: 1,
     LOW: 0,
     MEDIUM: 0,
     HIGH: 1,
@@ -162,16 +162,16 @@ test('TC-E2E-FR010-01 calculates total, status and priority for the filtered lis
 
 test('TC-E2E-FR010-02 updates statistics after create, edit and delete', async ({ taskPage }) => {
   await taskPage.open();
-  await expectCounts(taskPage, { Total: 0, TODO: 0, DONE: 0, MEDIUM: 0 });
+  await expectCounts(taskPage, { Total: 0, 'To do': 0, Done: 0, MEDIUM: 0 });
   await taskPage.create({ title: 'Count me' });
-  await expectCounts(taskPage, { Total: 1, TODO: 1, DONE: 0, MEDIUM: 1 });
+  await expectCounts(taskPage, { Total: 1, 'To do': 1, Done: 0, MEDIUM: 1 });
   await taskPage.edit('Count me');
   await taskPage.status.selectOption('DONE');
   await taskPage.save();
-  await expectCounts(taskPage, { Total: 1, TODO: 0, DONE: 1, MEDIUM: 1 });
+  await expectCounts(taskPage, { Total: 1, 'To do': 0, Done: 1, MEDIUM: 1 });
   await taskPage.requestDelete('Count me');
   await taskPage.deleteDialog.getByRole('button', { name: 'Confirm delete' }).click();
-  await expectCounts(taskPage, { Total: 0, TODO: 0, DONE: 0, MEDIUM: 0 });
+  await expectCounts(taskPage, { Total: 0, 'To do': 0, Done: 0, MEDIUM: 0 });
 });
 
 test('TC-E2E-NFR004-02 renders markup-like user input as literal text', async ({

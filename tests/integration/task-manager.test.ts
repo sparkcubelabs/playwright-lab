@@ -208,3 +208,111 @@ describe('Task Manager user interactions', () => {
     await waitFor(() => expect(button.matches(':disabled')).toBe(false));
   });
 });
+
+describe('Task editor and list recovery', () => {
+  it('shows a safe fallback for a non-Error failure and recovers on retry', async () => {
+    list.mockRejectedValueOnce('internal transport detail').mockResolvedValueOnce([task]);
+    render(createElement(App));
+    expect((await screen.findByRole('alert')).textContent).toBe('Unexpected request failure.');
+    click('Retry');
+    await screen.findByRole('heading', { name: task.title });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a rejected obsolete request after a newer search succeeds', async () => {
+    await mount();
+    let fail: (error: Error) => void = () => {
+      throw new Error('Old request never started');
+    };
+    list.mockImplementationOnce(
+      () =>
+        new Promise<Task[]>((_resolve, reject) => {
+          fail = reject;
+        }),
+    );
+    change('Search tasks', 'old');
+    const signal = list.mock.calls.at(-1)?.[2];
+    list.mockResolvedValueOnce([task]);
+    change('Search tasks', 'Review');
+    await screen.findByRole('heading', { name: task.title });
+    expect(signal?.aborted).toBe(true);
+    await act(async () => {
+      fail(new Error('Outdated failure'));
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('heading', { name: task.title })).toBeTruthy();
+  });
+
+  it('keeps a missing description absent during a title-only edit', async () => {
+    const original = { ...task };
+    delete original.description;
+    await mount([original]);
+    click('Edit');
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Description (optional)').value).toBe('');
+    change('Title', 'Renamed');
+    list.mockResolvedValueOnce([{ ...original, title: 'Renamed' }]);
+    click('Save changes');
+    await screen.findByRole('heading', { name: 'Renamed' });
+    expect(save.mock.calls[0]?.[0]).toStrictEqual({
+      title: 'Renamed',
+      status: 'TODO',
+      priority: 'MEDIUM',
+    });
+    expect(save.mock.calls[0]?.[1]).toBe(original.id);
+  });
+
+  it('keeps an unsaved draft while deleting an unrelated task', async () => {
+    await mount([task]);
+    change('Title', 'Pending draft');
+    click('Delete');
+    click('Confirm delete');
+    await screen.findByText('No tasks found.');
+    expect(remove).toHaveBeenCalledExactlyOnceWith(task.id);
+    expect(screen.getByDisplayValue('Pending draft')).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('accepts both maximum lengths and preserves the description', async () => {
+    await mount();
+    const title = 'T'.repeat(100);
+    const description = 'D'.repeat(500);
+    change('Title', title);
+    change('Description (optional)', description);
+    list.mockResolvedValueOnce([{ ...task, title, description }]);
+    click('Create task');
+    await screen.findByRole('heading', { name: title });
+    expect(save).toHaveBeenCalledExactlyOnceWith(
+      { title, description, status: 'TODO', priority: 'MEDIUM' },
+      undefined,
+    );
+  });
+
+  it('preserves the last valid choices if a select loses its selection', async () => {
+    await mount();
+    change('Title', 'Valid choices');
+    change('Status', 'IN_PROGRESS');
+    change('Priority', 'HIGH');
+    change('Status', '');
+    change('Priority', '');
+    click('Create task');
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+    await screen.findByText('No tasks found.');
+    expect(save).toHaveBeenCalledExactlyOnceWith(
+      { title: 'Valid choices', status: 'IN_PROGRESS', priority: 'HIGH' },
+      undefined,
+    );
+  });
+
+  it('distinguishes an empty project from an empty filtered list', async () => {
+    await mount();
+    expect(screen.getByText(/create your first task/i)).toBeTruthy();
+    change('Filter by status', 'DONE');
+    await screen.findByText(/change the status filter/i);
+    change('Filter by status', '');
+    await screen.findByText(/create your first task/i);
+    change('Search tasks', 'absent');
+    await screen.findByText(/clear the search/i);
+    expect(list.mock.calls.at(-1)?.slice(0, 2)).toEqual(['', 'absent']);
+  });
+});
