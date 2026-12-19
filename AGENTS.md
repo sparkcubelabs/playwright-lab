@@ -1,5 +1,7 @@
 # Sparkcube Labs — repository instructions
 
+For v2 planning, follow the [phase roadmap](docs/ROADMAP-v2.md). Phase 4.00 records requirements and decisions only. Keep the v1 guardrails and execution rules until the relevant implementation phase receives approval. Keep the two release tags unchanged.
+
 Build a small, independently executable Task Manager as an SDET portfolio. Quality engineering is the primary product; use synthetic data and original code only.
 
 ## Authority and scope

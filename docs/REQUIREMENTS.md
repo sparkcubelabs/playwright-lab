@@ -1,5 +1,7 @@
 # Sparkcube Task Manager — requirements specification
 
+The opening sections describe v1. The [Release Readiness Board](#release-readiness-board) section records the v2 proposal. See the [roadmap](ROADMAP-v2.md) for milestones.
+
 Status: accepted requirements and design baseline. Application, Vitest, Playwright API and initial Chromium E2E test sources exist; automated execution evidence is recorded separately. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
 
 ## 1. Scope
@@ -191,4 +193,147 @@ Errors use [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457.htm
 | D-API-004 | ACCEPTED | POST accepts title, description, status and priority only. Title is required. Status and priority have the approved defaults. Description is optional. Reject unknown fields, explicit null values, malformed JSON, non-object bodies and invalid types. Malformed UUIDs return 400; valid UUIDs for missing tasks return 404. Use RFC 9457 error responses. |
 | D-UI-001 | ACCEPTED | Require accessible confirmation before deletion. Cancel leaves data unchanged. Statistics reflect the currently displayed filtered task list, including counts by status and priority. Display a visible error state for failed HTTP responses and network failures. |
 
-Register: 17 ACCEPTED, 2 DEFERRED, 0 pending approval. Changes to accepted decisions or criteria require human approval and synchronized traceability updates. Deferred decisions are outside the initial release. Implementation details not specified here (for example exact ports, package versions, test harness lifecycle, Unicode length counting, and error precedence for simultaneous invalid ID/body) must be settled when relevant; do not silently add business requirements.
+v1 register: 17 ACCEPTED, 2 DEFERRED, 0 pending approval. Changes to accepted decisions or criteria require human approval and synchronized traceability updates. Deferred decisions are outside the initial release. Implementation details not specified here (for example exact ports, package versions, test harness lifecycle, Unicode length counting, and error precedence for simultaneous invalid ID/body) must be settled when relevant; do not silently add business requirements.
+
+## Release Readiness Board
+
+Phase 4.00 planning baseline. The earlier acceptance register applies to v1 only. New IDs start at 101. All v2 tests are planned and execution is NOT RUN. The board records a review decision and never deploys software.
+
+### Scope and migration
+
+Retain list, filter and search behavior from FR-001, FR-006 and FR-007 in FR-102. Adapt FR-002, FR-003 and FR-005 to FR-103 and FR-104. Retire destructive task deletion (FR-004) in favor of recorded transitions and history (FR-108). Retain FR-008 validation and FR-009 UI states in FR-109. Replace filtered task statistics (FR-010) with FR-105 and FR-110. Keep v1 tests until each change has a reviewed replacement or retirement record. No durable v1 task data exists to import.
+
+The existing NFRs remain a quality baseline. Revisit D-010 for migrations in 4.05 and D-009 for monitoring and load testing in 4.14–15. D-API-003 remains binding on v1. Only v2 lists can gain pagination. No changes to v1 routes in this phase.
+
+### Project permissions
+
+Use seeded users and projects, one membership role per user per project. All members can read their project's records. Deny any unlisted write. A user may have a different role in a second project.
+
+| Role | Permitted writes |
+| --- | --- |
+| Viewer | None |
+| Developer | Claim an open defect and submit a fix for their own claim |
+| QA engineer | Create a candidate, report or reopen a defect, verify or reject a submitted fix, record check results |
+| Release reviewer | Approve the current eligible decision or revoke its approval with a reason |
+
+QA creates candidates from a project checklist template. A new build gets a distinct candidate and fresh pending checks. No registration, user administration, external issue trackers, arbitrary evidence uploads or native mobile app in v2.0.
+
+### FR-101: Session and project access
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR101-01 | A successful login rotates the session ID. Logout and expiry invalidate access. |
+| AC-FR101-02 | Enforce project membership and permissions on every protected read and write. |
+| AC-FR101-03 | Reject authenticated unsafe requests with missing or invalid CSRF proof. |
+
+### FR-102: Find a release
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR102-01 | Show only accessible candidates and support literal case-insensitive title search combined with status. |
+| AC-FR102-02 | Keep filters in the URL and ignore late responses from a previous project or search. |
+
+### FR-103: Create a release candidate
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR103-01 | A project and build identifier uniquely identify a candidate. Duplicate creation returns 409. |
+| AC-FR103-02 | Copy required checks from the template as Pending without carrying earlier evidence forward. |
+
+### FR-104: Resolve defects
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR104-01 | QA reports an Open defect. A developer claims it, moving it to In progress, then supplies a fix reference to reach Ready for QA. |
+| AC-FR104-02 | QA verifies a submitted fix or rejects it back to Open. Reopening a Verified defect returns it to Open. Clear the claim on return to Open. |
+
+### FR-105: Calculate readiness
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR105-01 | An empty mandatory checklist, any pending or failed mandatory check, or any unverified blocking defect prevents approval. |
+| AC-FR105-02 | QA records Pending, Passed or Failed. All mandatory checks passing with no open blocker gives Ready for review until approval. |
+| AC-FR105-03 | Filtering never hides the overall blocked status or global blocker count. |
+
+### FR-106: Record a release decision
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR106-01 | Only a reviewer may approve a ready release. Revocation of an active approval requires a reason. |
+| AC-FR106-02 | A change to check results or defect evidence invalidates approval even if the release stays eligible. Preserve the old decision in history. |
+
+### FR-107: Prevent stale approvals
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR107-01 | A missing decision precondition returns 428. A stale validator returns 412. A current but blocked request returns 409. |
+| AC-FR107-02 | A reviewer with stale evidence sees the conflict and refreshed reasons without automatic resubmission. |
+| AC-FR107-03 | Concurrent approval and reopening can never leave a blocked candidate approved. |
+
+### FR-108: Preserve history
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR108-01 | Persist each change and its audit event atomically with actor, project, candidate, revision and time. |
+| AC-FR108-02 | Members can inspect chronological history with a stable tie breaker. |
+
+### FR-109: Recover from errors
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR109-01 | Show distinct loading, empty, validation, forbidden and service failure states. Keep unsaved input on recoverable errors. |
+| AC-FR109-02 | After uncertain write completion, reload authoritative state before offering a retry. |
+
+### FR-110: Explain progress
+
+| Criterion | Required behavior |
+| --- | --- |
+| AC-FR110-01 | Display mandatory check outcomes and blocking defects with text equivalents for charts. |
+
+### Additional quality requirements
+
+| Requirement | Area | Target |
+| --- | --- | --- |
+| NFR-101 | Coverage | At least 95% each for lines, branches, statements and functions per application and executable shared package. |
+| NFR-102 | Policy correctness | 100% branch coverage of pure authorization and readiness policies. |
+| NFR-103 | API documentation | Versioned OpenAPI 3.1, local Swagger UI and a sanitized executable Postman collection agree. |
+| NFR-104 | Mobile web | Support touch navigation and narrow layouts in Android Chromium and iPhone WebKit profiles. |
+| NFR-105 | Accessibility | Keyboard operation and accessible names in light and dark themes. |
+| NFR-106 | Isolation | Parallel tests cannot read or change another test’s data. |
+| NFR-107 | Observability | Logs and restricted metrics omit credentials and avoid identifiers in metric labels. |
+| NFR-108 | Performance | Record repeatable k6 workloads on a declared host. |
+| NFR-109 | Recovery | Fresh migration and upgrade from the previous schema preserve valid records. |
+| NFR-110 | Release evidence | All required results name the same clean commit and lockfile digest. |
+
+### API contract outline
+
+Use project-scoped routes. The common prefix P means `/api/v2/projects/{projectId}` and R means `P/releases/{releaseId}`. These are notation shortcuts only. Phase 4.06 will define exact payloads, size limits and OpenAPI examples before endpoint implementation.
+
+| Operation | Success |
+| --- | --- |
+| POST /api/v2/auth/login, GET /api/v2/auth/me, POST /api/v2/auth/logout | 200, 200, 204 respectively |
+| GET /api/v2/projects | 200, member projects only |
+| GET or POST P/releases | 200 list or 201 with Location |
+| GET R | 200, candidate summary including reasons |
+| GET or POST R/defects | 200 list or 201 with Location |
+| PATCH R/defects/{defectId} | 200 updated defect |
+| PUT R/checks/{checkId} | 200 current check result |
+| GET or PUT R/decision | 200 current decision with strong ETag |
+| GET R/audit | 200 ordered event history |
+
+QA sets an explicit blocking flag independently of severity. Verified blocking defects cease blocking until reopened. A decision includes approval status, readiness reasons, evidence revision and decision version. Every relevant committed evidence change increments the evidence revision. Approval and revocation increment decision version. Both affect the ETag. Return the validator from the decision resource itself and require it on PUT. An unchanged value does not create an evidence change.
+
+For protected writes, authenticate first (401), enforce CSRF (403), hide foreign or missing resources (404), then enforce role (403). After valid parsing and request validation (400 for invalid input), check missing and stale preconditions before workflow eligibility. Reject duplicate approval and illegal transitions with 409. Return RFC 9457 errors with no internal exception details. No failed request changes business state.
+
+### Phase 4.00 decisions
+
+The maintainer approved these rules on 19 December 2026. Acceptance here records design intent only.
+
+| Decision | State | Rule and requirement |
+| --- | --- | --- |
+| D-RB-001 | ACCEPTED | Only project QA engineers create candidates from a project template (FR-101, FR-103). |
+| D-RB-002 | ACCEPTED | QA sets the blocking flag independently of severity. Readiness uses that flag and verification state (FR-104, FR-105). |
+| D-RB-003 | ACCEPTED | Any reviewer in the same project can revoke an active approval with a reason, including a different reviewer from the approver (FR-106). |
+| D-RB-004 | ACCEPTED | Scope candidate resources under the project and require the current strong decision ETag on decision writes (FR-101, FR-107). |
+
+Additional list pagination, replay keys and the exact authentication middleware remain design tasks.

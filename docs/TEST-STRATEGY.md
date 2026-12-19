@@ -1,5 +1,7 @@
 # Sparkcube Task Manager — test strategy
 
+The opening sections describe v1. The [Release Readiness Board](#release-readiness-board) section records the v2 proposal. See the [roadmap](ROADMAP-v2.md) for milestones.
+
 The [traceability matrix](TRACEABILITY-MATRIX.md) maps specifications to test objectives. Use the [release checklist](RELEASE.md) for run-specific acceptance.
 
 ## 1. Scope and risk
@@ -87,3 +89,32 @@ Documentation gate: `python3 scripts/check_docs.py` checks structure and traceab
 Entry: approved relevant requirements and decisions, implemented test target, verified dependencies, deterministic setup and reachable environment. Exit for initial release: in-scope criteria mapped to actual tests or review evidence; lint/typecheck/build pass; unit/integration/API and supported Chromium E2E pass; 3B.16C additionally requires both Firefox and WebKit regression jobs to pass; no unresolved blocking defects or high/critical dependency findings without documented human exception. Vitest and Playwright API are included in the local validation gate; Run `npm run test:browser` and `npm run test:advanced` separately for the Chromium regression and advanced suites; the CI workflow runs the full evidence suite and verifies clean commit identity; hosted acceptance requires the actual run. Execution results require actual run evidence.
 
 Run `npm audit` from first dependency installation, review all findings and installation scripts, retain lockfile; audit is a point-in-time check. Review residual risk before release. Performance benchmarking and broader observability are deferred. See [AGENTS.md](../AGENTS.md) for approval and reporting policy.
+
+## Release Readiness Board
+
+All v2 verification is planned. The [matrix](TRACEABILITY-MATRIX.md#release-readiness-board) tracks objectives. Keep the existing v1 gates active throughout planning.
+
+### What must fail
+
+- Unit tests cover every policy outcome, including an empty checklist and a filtered-out blocker. A controlled rule inversion must break the appropriate test.
+- Component tests use Vitest, Testing Library, user-event and controlled responses to exercise stale queries, logout, accessible errors and failed saves. Use MSW only where an HTTP boundary adds value.
+- Use disposable PostgreSQL on rootless Podman locally and an equivalent CI database. Trial Testcontainers before adoption. Assign each worker its own database and each test its own fixtures. Never truncate shared state while other workers run.
+- Use two database clients with explicit synchronization for both commit orders. Inject an audit write failure and check the record, version and history after rollback.
+- Playwright API covers exact sets, schema, session expiry, CSRF, role denial and conditional writes. Keep the Postman CLI suite focused on executable documentation. Check documented operation paths and methods against OpenAPI, test sanitized examples and run a workflow against a fresh seed. Never upload real cookies or session data.
+- Browser tests keep independent reviewer and QA contexts. Wait for a confirmed reopen, then submit the stale decision. Check 412, refreshed blocker and absence of an approval event. No arbitrary sleeps or automatic retries.
+- Keep Chromium, Firefox, WebKit and widths 320, 768 and 1280. Add touch and rotation in mobile projects. Record physical Android and iOS checks separately. Review keyboard navigation and screen reader behavior manually. Pin visual baselines to deterministic fonts, data and browser environments.
+
+### Coverage and release acceptance
+
+Existing v1 floors stay active until new gates land. Measure Vitest V8 lines, statements, functions and branches independently for each application and any executable shared package. Keep entry points and locally maintained UI components in scope. Publish per-package and aggregate reports. Do not mix Playwright, Postman or Python counts into V8 coverage.
+
+| Milestone | Lines | Statements | Functions | Branches |
+| --- | --- | --- | --- | --- |
+| Current global minimum | 90% | 90% | 90% | 85% |
+| 4.09 proposed per package | 92% | 92% | 94% | 90% |
+| 4.13 proposed per package | 94% | 94% | 95% | 93% |
+| 4.16 required per package | 95% | 95% | 95% | 95% |
+
+Raise thresholds only after measured evidence. Never lower a stronger gate. Require 100% branches for pure authorization and readiness modules. Reject missing reports, absent packages and unexpected skips. Rehearse a below-floor failure. Review uncovered risks even on a passing run.
+
+Run core verification on PRs. Schedule heavier repetitions and performance tests on a controlled host. Review k6 measurements before choosing budgets. Require release evidence tied to the same clean commit and lockfile, including independent reports for each engine, mobile, accessibility, contract, Postman, security, reliability and manual gaps. Redact artifacts before publication.
