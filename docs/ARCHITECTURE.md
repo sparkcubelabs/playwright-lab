@@ -1,5 +1,7 @@
 # Sparkcube Task Manager — architecture
 
+The opening sections describe v1. The [Release Readiness Board](#release-readiness-board) section records the v2 proposal. See the [roadmap](ROADMAP-v2.md) for milestones.
+
 The application, browser fixtures and evidence runners share a repository. Each test instance owns its data and lifecycle.
 
 ## 1. System boundaries
@@ -80,3 +82,35 @@ The [MCP guide](MCP.md) prepares a separately installed STDIO Playwright MCP ser
 ## 6. Deferred architecture
 
 PostgreSQL: evaluate migration tooling, connection lifecycle and isolated database fixtures when D-010 is revisited. Later: Podman, k6/Grafana (D-009), further browser/device coverage beyond the 3B.16C engine matrix, further manual accessibility review, authentication. Performance targets remain deferred. Coverage gates are defined in the [test strategy](TEST-STRATEGY.md). The accepted initial API and domain decisions are in the requirements decision register. Resolve only unspecified implementation details when needed; do not duplicate the contract here.
+
+## Release Readiness Board
+
+Proposed v2 design. [Requirements](REQUIREMENTS.md#release-readiness-board) own role and API semantics. The application stays a modular monolith with the existing npm workspaces. No deployment service or production identity provider is required.
+
+### UI and component ownership
+
+React, Vite and strict TypeScript remain. Use React Router for URL filters, TanStack Query for scoped server data and TanStack Table for sortable tables. Include identity and project in query keys. Cancel obsolete reads and clear private cache on logout. The server decides readiness. A stale write refreshes the current state and requires an explicit new decision.
+
+Use Tailwind and CSS tokens for layout and light/dark themes. Use shadcn/ui with reviewed Radix primitives and Lucide icons. Track copied components as maintained source. Document critical states in Storybook. Use React Hook Form and Zod for forms. Pair Recharts with accessible summaries. Avoid a second component system or global state store without a demonstrated need. Review font redistribution rights before shipping brand assets.
+
+### Backend and data model
+
+Express routes validate input with Zod, call an application service and translate typed errors. Pure TypeScript policies decide permissions and readiness. Supply dependencies explicitly. Keep SQL inside PostgreSQL adapters using pg and versioned migrations. Use a single checked-out client for the whole transaction.
+
+| Relation | Invariant |
+| --- | --- |
+| users, projects, memberships | One role per user and project |
+| candidates | Unique project and build, evidence revision and decision version |
+| required checks | Unique check key per candidate, independent template snapshot |
+| defects | Candidate-scoped state, claim, severity, blocking flag and fix reference |
+| decisions | At most one active approval per candidate, bound to evidence revision |
+| audit events | Append-only business history ordered by timestamp and event ID |
+| sessions | Expiring server-side state, separate from audit records |
+
+Use foreign keys and enforce project ownership on child references. For every evidence or decision write, lock the parent candidate first. Recheck access, validator and state inside the transaction. Apply the operation, update versions, invalidate outdated approval where necessary and append history before commit. Roll back on any error. If reopening commits first, the earlier reviewer gets 412. If approval commits first, reopening removes it from the active state. Read status and reasons from a consistent database snapshot.
+
+### Operational boundaries
+
+Prefer a same-origin UI and API. Evaluate Helmet, express-session with a persistent session store, Argon2id and rate limiting. Rotate sessions on login. Require HttpOnly, SameSite and Secure cookies on HTTPS. Restrict HTTP development to loopback. Keep liveness independent of the database and readiness dependent on database availability and migrations. Use Pino with allowlisted fields, request IDs and restricted prom-client metrics. Prometheus scrapes metrics and Grafana reads Prometheus. Avoid user IDs, secrets and raw URL paths in metric labels.
+
+OpenAPI 3.1 in Git will define the published contract. Check Zod behavior against it. Serve a pinned local Swagger UI without a CDN. Derive a Postman reference collection and keep hand-written workflows separate so regeneration cannot erase tests. No public backend, remote publishing or external credentials are required for normal development.

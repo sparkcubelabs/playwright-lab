@@ -1,5 +1,7 @@
 # Sparkcube Task Manager — traceability matrix
 
+The opening sections describe v1. The [Release Readiness Board](#release-readiness-board) section records the v2 proposal. See the [roadmap](ROADMAP-v2.md) for milestones.
+
 Each row links a test objective to its primary requirement. IMPLEMENTED identifies a source test. For run-specific results and the distinction between IDs and executions, see the [release checklist](RELEASE.md). The [requirements](REQUIREMENTS.md) remain authoritative.
 
 ## 1. Functional traceability
@@ -102,3 +104,45 @@ These entries include review and CI gates; they are not all executable test case
 - Run `python3 scripts/check_docs.py` for current FR, AC, NFR, decision, test ID and non-test check counts. Use `--baseline` for the pre-implementation acceptance gate. All functional ACs are mapped; this is specification coverage, not execution coverage. One planned test ID may represent multiple data-driven examples; it is not an executed test count.
 - PLANNED: identified but not implemented. IMPLEMENTED: test exists, regardless of execution outcome. Execution outcomes (PASS/FAIL/SKIPPED/NOT RUN) are recorded separately with evidence when execution exists.
 - Update this matrix when approved criteria or tests change. Multiple IDs can reference the same executable scenario if coverage is explicit; do not inflate execution counts. Never renumber or redefine existing canonical ACs for convenience.
+
+## Release Readiness Board
+
+Proposed v2 objectives. All execution results are NOT RUN. The document checker counts v1 and v2 together. A mapped row does not establish passing behavior.
+
+| FR ID | AC ID | Test case ID | Layer | Verification objective | Status |
+| --- | --- | --- | --- | --- | --- |
+| FR-101 | AC-FR101-01 | TC-API-FR101-01 | API | Replay the old cookie after login, logout and simulated expiry. Expect 401. | PLANNED |
+| FR-101 | AC-FR101-02 | TC-API-FR101-02 | API | Exercise every role/action pair and substitute a foreign project or child ID. Verify denial and unchanged data. | PLANNED |
+| FR-101 | AC-FR101-03 | TC-API-FR101-03 | API | Compare invalid and valid submissions, including logout. | PLANNED |
+| FR-102 | AC-FR102-01 | TC-API-FR102-01 | API | Seed matching, unrelated and foreign records. Compare exact ordered IDs. | PLANNED |
+| FR-102 | AC-FR102-02 | TC-INT-FR102-02 | INT | Resolve responses out of order, reload and switch projects. Check list and totals. | PLANNED |
+| FR-103 | AC-FR103-01 | TC-INT-FR103-01 | INT | Confirm only QA can create. Race two authorized creates. Check one committed candidate and one creation event. | PLANNED |
+| FR-103 | AC-FR103-02 | TC-API-FR103-02 | API | Create a second build after approval and compare both checklists. | PLANNED |
+| FR-104 | AC-FR104-01 | TC-E2E-FR104-01 | E2E | Use independent QA and developer sessions. Confirm ownership and the submitted fix. | PLANNED |
+| FR-104 | AC-FR104-02 | TC-UNIT-FR104-02 | UNIT | Enumerate legal edges, forbidden transitions and non-owner submissions. | PLANNED |
+| FR-105 | AC-FR105-01 | TC-UNIT-FR105-01 | UNIT | Test each cause alone and in combination. Include optional failures, high-severity nonblockers and low-severity blockers. | PLANNED |
+| FR-105 | AC-FR105-02 | TC-API-FR105-02 | API | Change the last failing result and verify the complete reason list and status. | PLANNED |
+| FR-105 | AC-FR105-03 | TC-E2E-FR105-03 | E2E | Filter out a blocker. Assert the list is empty and approval remains unavailable. | PLANNED |
+| FR-106 | AC-FR106-01 | TC-API-FR106-01 | API | Check approval, duplicate approval, empty reason and revocation by another reviewer in the same project. Check persisted state. | PLANNED |
+| FR-106 | AC-FR106-02 | TC-INT-FR106-02 | INT | Edit nonblocking evidence after approval. Expect Ready for review and no active approval. | PLANNED |
+| FR-107 | AC-FR107-01 | TC-API-FR107-01 | API | Use the project-scoped decision ETag. Check all three outcomes and verify no decision event was added. | PLANNED |
+| FR-107 | AC-FR107-02 | TC-E2E-FR107-02 | E2E | Open on desktop, reopen a blocker on mobile, submit the old revision and check both views. | PLANNED |
+| FR-107 | AC-FR107-03 | TC-INT-FR107-03 | INT | Use separate PostgreSQL clients and explicit barriers to exercise both commit orders. | PLANNED |
+| FR-108 | AC-FR108-01 | TC-INT-FR108-01 | INT | Fail the event insert, verify rollback and check a successful write after restart. | PLANNED |
+| FR-108 | AC-FR108-02 | TC-API-FR108-02 | API | Seed equal timestamps. Verify order, project boundaries and absence of secrets. | PLANNED |
+| FR-109 | AC-FR109-01 | TC-INT-FR109-01 | INT | Simulate delayed requests and invalid edits. Check field feedback and retained values. | PLANNED |
+| FR-109 | AC-FR109-02 | TC-E2E-FR109-02 | E2E | Drop the response after commit. Verify one change and one event. | PLANNED |
+| FR-110 | AC-FR110-01 | TC-E2E-FR110-01 | E2E | Compare chart totals with the accessible summary for empty and populated data. | PLANNED |
+
+| Reference | Verification ID | Objective | Status |
+| --- | --- | --- | --- |
+| NFR-101 | CHECK-NFR101-01 | Read individual V8 summaries and fail missing or below-floor results. | PLANNED |
+| NFR-102 | TC-UNIT-NFR102-01 | Exercise denial paths and invert one key rule to prove the suite detects it. | PLANNED |
+| NFR-103 | CHECK-NFR103-01 | Validate operations, run collection from a clean seed and inspect documentation examples. | PLANNED |
+| NFR-104 | TC-E2E-NFR104-01 | Exercise rotation, long values, focus recovery and the blocker workflow. | PLANNED |
+| NFR-105 | TC-E2E-NFR105-01 | Scan key states with axe and verify keyboard behavior and focus order. | PLANNED |
+| NFR-106 | TC-INT-NFR106-01 | Run repeated suites with isolated databases, project fixtures and reversed file order. | PLANNED |
+| NFR-107 | TC-INT-NFR107-01 | Send synthetic sentinel values and inspect logs and metrics for leaks. | PLANNED |
+| NFR-108 | CHECK-NFR108-01 | Record dataset size, request mix, duration, error rate and p95. Review budgets before enforcing them. | PLANNED |
+| NFR-109 | TC-INT-NFR109-01 | Rehearse empty migration, upgrade, backup restore and startup readiness after database loss. | PLANNED |
+| NFR-110 | CHECK-NFR110-01 | Reject missing evidence, unexpected skips, mismatched identities and failed required suites. | PLANNED |
