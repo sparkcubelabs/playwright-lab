@@ -48,6 +48,57 @@ class SupplyChainTests(unittest.TestCase):
                 path.write_text(json.dumps(lock))
                 self.verify(message)
 
+    def bundle_fixture(self):
+        path = self.root / "package-lock.json"
+        data = json.loads(path.read_text())
+        data["packages"].update(json.loads((ROOT / "scripts/oxide_bundle.json").read_text()))
+        return path, data
+
+    def test_pinned_bundle(self):
+        path, data = self.bundle_fixture()
+        path.write_text(json.dumps(data))
+        self.verify()
+
+    def test_changed_bundle(self):
+        parent = "node_modules/@tailwindcss/oxide-wasm32-wasi"
+        child = parent + "/node_modules/tslib"
+        for key, field, value in [
+            (parent, "integrity", "sha512-bad"),
+            (parent, "resolved", "https://example.invalid/a.tgz"),
+            (parent, "bundleDependencies", []),
+            (child, "inBundle", 1),
+            (child, "version", "0.0.0"),
+            (child, "hasInstallScript", True),
+            (child, "link", True),
+            (child, "resolved", "https://example.invalid/a.tgz"),
+            (child, "license", ""),
+        ]:
+            with self.subTest(key=key, field=field):
+                path, data = self.bundle_fixture()
+                data["packages"][key][field] = value
+                path.write_text(json.dumps(data))
+                self.verify("review oxide bundle")
+
+    def test_incomplete_or_expanded_bundle(self):
+        parent = "node_modules/@tailwindcss/oxide-wasm32-wasi"
+        child = parent + "/node_modules/tslib"
+        for key in (parent, child, "extra"):
+            with self.subTest(key=key):
+                path, data = self.bundle_fixture()
+                packages = data["packages"]
+                if key == "extra":
+                    packages[parent + "/node_modules/extra"] = packages[child]
+                else:
+                    del packages[key]
+                path.write_text(json.dumps(data))
+                self.verify("review oxide bundle")
+
+    def test_unrelated_bundle_marker(self):
+        path, data = self.bundle_fixture()
+        data["packages"]["node_modules/typescript"]["inBundle"] = True
+        path.write_text(json.dumps(data))
+        self.verify("unexpected bundle marker")
+
     def test_tracked_credentials(self):
         (self.root / ".env").touch()
         subprocess.run(["git", "add", "-f", ".env"], cwd=self.root, check=True)

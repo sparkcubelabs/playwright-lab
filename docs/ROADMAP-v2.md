@@ -52,3 +52,33 @@ Allow roughly 20–24 weeks at 8–10 hours per week. Re-estimate after the firs
 - [x] Record the four [approved design decisions](REQUIREMENTS.md#phase-400-decisions).
 - [ ] Verify the final documentation links, v1 migration mappings and planned test status.
 - [ ] Review the scoped pull request before beginning dependency evaluation.
+
+## Phase 4.01 frontend dependency review
+
+The December 19, 2026 trial used commit `80b9916`, Node.js 26.15.0 and npm 11.21.3. The four candidates below are eligible for a controlled Phase 4.02 build. This review leaves the application, compiler, manifests and root lockfile unchanged.
+
+| Frontend candidate | Exact version | Declared license | Reason for trial |
+| --- | --- | --- | --- |
+| tailwindcss | 4.3.5 | MIT | Theme tokens and responsive utilities |
+| @tailwindcss/vite | 4.3.5 | MIT | The peer range includes Vite 8.4.4 |
+| lucide-react | 1.94.0 | ISC | The peer range includes React 19.3.1 |
+| @radix-ui/react-dialog | 1.3.6 | MIT | React and React DOM 19.3.1 fit the peer ranges |
+
+Keep Tailwind and its Vite plugin in frontend devDependencies. Declare the other two as frontend dependencies when used. Dialog already pulls in Slot. Defer a direct Slot dependency and class helpers until there is a concrete use. Recheck upstream support and advisories at adoption. A successful resolution alone cannot establish runtime compatibility or future maintenance.
+
+### Evidence and boundaries
+
+The isolated lock-only resolution used strict engines and peers with lifecycle scripts disabled. It added 53 entries and changed metadata on three existing entries. The trial policy passed eight tests. npm audit reported zero known vulnerabilities across 351 dependencies at the time of the trial.
+
+- Baseline lock SHA-256 `f9753af3b6ec0c906446baace06527ef7974aa42b32e64d2608e67afe70914c0`
+- Trial lock SHA-256 `7468bfefa65cfc86f21dda8d7d034e4a3c955155da036de5f61b905d8a877c23`
+
+The optional development archive `@tailwindcss/oxide-wasm32-wasi@4.3.5` contains six bundled dependencies. The trial verified its SHA-512 digest against the recorded integrity value and matched all seven manifest names, versions and licenses. The [reviewed lock records](../scripts/oxide_bundle.json) pin the complete subtree. The offline checker validates the parent registry source and integrity metadata, accepts only the recorded children, counts their licenses and rejects other bundle markers. The checker does not download the archive or inspect its code.
+
+The bundled `@tybys/wasm-util@0.10.3` declares `prepare` with command `npm run build`. This review accepts its presence only under the existing [script-disabled installation policy](https://docs.npmjs.com/cli/v11/commands/npm-ci/#ignore-scripts). The command was not run and its underlying build was not assessed. No script execution exception is granted.
+
+### Adoption and renewal
+
+1. Reproduce the resolution before installing. Investigate lock drift, dependency source changes or new hooks. Review any change to the pinned records alongside the parent archive and all child manifests. Never refresh the fixture automatically from a proposed lock.
+2. Run both supply-chain scripts and audit the new lock. Keep `npm ci --ignore-scripts --engine-strict --strict-peer-deps` and review install-script inventory.
+3. Validate a real build, accessibility, keyboard focus, responsive behavior and browser compatibility before merging the frontend. Build tools and imported code can execute during these checks even with install scripts disabled.
