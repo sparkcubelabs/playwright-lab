@@ -12,8 +12,7 @@ import {
   TextArea,
   TextField,
 } from './ui.js';
-import { Box } from 'lucide-react';
-import { ThemePicker } from './ThemePicker.js';
+import { AppShell } from './AppShell.js';
 import type { FormEvent } from 'react';
 import { deleteTask, listTasks, saveTask } from './api.js';
 import { priorities, statistics, statuses } from './types.js';
@@ -97,18 +96,7 @@ export function App() {
     setActionError('');
   }
   return (
-    <main>
-      <header>
-        <div className="masthead">
-          <p className="eyebrow font-semibold uppercase">
-            <Box aria-hidden="true" size={24} />
-            Sparkcube Labs
-          </p>
-          <ThemePicker />
-        </div>
-        <h1>Sparkcube Task Manager</h1>
-        <p>Tasks are stored in memory and cleared when the API restarts.</p>
-      </header>
+    <AppShell>
       {actionError && <Alert>{actionError}</Alert>}
       <Card headingId="form-heading" title={editing ? 'Edit task' : 'Create task'}>
         <form onSubmit={submit}>
@@ -254,6 +242,6 @@ export function App() {
           </>
         )}
       </Card>
-    </main>
+    </AppShell>
   );
 }

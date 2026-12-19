@@ -88,3 +88,74 @@ test('Theme responds to system changes, keyboard selection and reload at 320px',
   await expect(system).toBeChecked();
   await expect(canvas).toHaveCSS('background-color', 'rgb(245, 245, 252)');
 });
+
+test('desktop skip link and sidebar navigate without losing a draft', async ({
+  taskPage,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await taskPage.open();
+  await expect(taskPage.empty).toBeVisible();
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  await skip.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  const nav = page.getByRole('navigation', { name: 'Workspace' });
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeHidden();
+  await nav.getByRole('link', { name: 'Task form' }).click();
+  await expect(page.getByRole('heading', { name: 'Create task' })).toBeFocused();
+  await taskPage.title.fill('Draft survives navigation');
+  await nav.getByRole('link', { name: 'Task list' }).click();
+  await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeFocused();
+  await expect(taskPage.title).toHaveValue('Draft survives navigation');
+});
+
+test('320px navigation traps focus, supports Escape and moves focus on selection', async ({
+  taskPage,
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await taskPage.open();
+  await expect(taskPage.empty).toBeVisible();
+  const trigger = page.getByRole('button', { name: 'Open navigation' });
+  const drawer = page.getByRole('dialog', { name: 'Navigation' });
+  await trigger.press('Enter');
+  const close = drawer.getByRole('button', { name: 'Close navigation' });
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  const last = drawer.getByRole('link', { name: 'Task list' });
+  await expect(last).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await expect.poll(() => drawer.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  await scan(page, testInfo);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await last.click();
+  await expect(drawer).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeFocused();
+});
+
+test('resizing an open tablet drawer restores the desktop workspace', async ({
+  page,
+  taskPage,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await taskPage.open();
+  await expect(taskPage.empty).toBeVisible();
+  await taskPage.search.fill('preserved');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Navigation' });
+  await expect(drawer).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(drawer).toBeHidden();
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeVisible();
+  await expect(taskPage.search).toHaveValue('preserved');
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
+  await expect(drawer).toBeHidden();
+});
