@@ -56,14 +56,14 @@ Run `npm run storybook` for the loopback component explorer. Run `npm run test:s
 
 | Layer | Expected executions | Example risk |
 | --- | ---: | --- |
-| Vitest unit, integration and React | 210 | Invalid writes, stale responses, duplicate submissions |
+| Vitest unit, integration and React | 240 | Invalid writes, stale responses, duplicate submissions |
 | Playwright API | 27 | Incorrect status codes, partial updates, leaked error details |
 | Chromium baseline | 18 | A successful UI action loses data on reload |
 | Chromium advanced | 15 | Accessibility violations and overflow at 320, 768 and 1280 pixels |
 | Storybook Chromium | 36 | Missing states, inaccessible forms, layout and theme regressions |
 | Firefox and WebKit | 18 each | Browser-specific failures in the same 18 baseline scenarios |
 
-The main job expects **306 executions**. The two compatibility jobs bring the total to **342**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
+The main job expects **336 Vitest and browser executions**. The two compatibility jobs bring the total to **372**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
 
 ## Navigation and appearance
 

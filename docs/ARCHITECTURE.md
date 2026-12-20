@@ -114,3 +114,13 @@ Use foreign keys and enforce project ownership on child references. For every ev
 Prefer a same-origin UI and API. Evaluate Helmet, express-session with a persistent session store, Argon2id and rate limiting. Rotate sessions on login. Require HttpOnly, SameSite and Secure cookies on HTTPS. Restrict HTTP development to loopback. Keep liveness independent of the database and readiness dependent on database availability and migrations. Use Pino with allowlisted fields, request IDs and restricted prom-client metrics. Prometheus scrapes metrics and Grafana reads Prometheus. Avoid user IDs, secrets and raw URL paths in metric labels.
 
 OpenAPI 3.1 in Git will define the published contract. Check Zod behavior against it. Serve a pinned local Swagger UI without a CDN. Derive a Postman reference collection and keep hand-written workflows separate so regeneration cannot erase tests. No public backend, remote publishing or external credentials are required for normal development.
+
+## Release persistence adapter
+
+The [board adapter](../apps/backend/src/storage/board.ts) accepts trusted numeric project and actor identifiers and a dedicated local PostgreSQL socket. Callers must authenticate the actor, validate inputs and supply a handler for idle connection errors. Use a single pool per service and await close on shutdown. The v1 service does not construct this adapter.
+
+The lab_app role needs schema usage, membership and template reads, select/insert/update on candidates, candidate_checks, defects and approvals, select/insert on audit_events and usage on their identity sequences. Keep migration ownership separate. The [live fixture](../tests/migrations/board.mjs) grants these privileges only in a disposable cluster. It assumes fixed project memberships. Changing roles concurrently would require additional synchronization.
+
+The adapter locks the parent even for detail and history reads so a multi-query snapshot is consistent with writers following the same protocol. Every write and its audit event use one connection. The adapter closes an active approval before incrementing evidence revision. A repeated check result changes neither history nor revision. Both counters must match on decision writes. Do not retry an uncertain commit automatically.
+
+Phase 4.05C3 exercises both lock orders by queuing the writers behind a held candidate row and observing waiting locks. An audit permission fault exercises rollback. The fixture runs after the independent restore comparison, so the recovery fingerprint describes the C2 seed. HTTP validation, session identity, list/search APIs and hosted PostgreSQL execution remain separate work.
