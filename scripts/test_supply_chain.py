@@ -99,6 +99,66 @@ class SupplyChainTests(unittest.TestCase):
         path.write_text(json.dumps(data))
         self.verify("unexpected bundle marker")
 
+    def esbuild_fixture(self):
+        path = self.root / "package-lock.json"
+        data = json.loads((ROOT / "package-lock.json").read_text())
+        data["packages"].update(json.loads((ROOT / "scripts/esbuild_lock.json").read_text()))
+        return path, data
+
+    def test_reviewed_esbuild_family(self):
+        path, data = self.esbuild_fixture()
+        path.write_text(json.dumps(data))
+        self.verify()
+
+    def test_esbuild_record_changes(self):
+        parent = "node_modules/esbuild"
+        native = "node_modules/@esbuild/linux-x64"
+        for key, field, value in [
+            (parent, "version", "0.28.3"),
+            (parent, "integrity", "sha512-" + "A" * 86 + "=="),
+            (parent, "hasInstallScript", False),
+            (parent, "hasInstallScript", 1),
+            (parent, "optionalDependencies", {}),
+            (native, "resolved", "https://example.invalid/replaced.tgz"),
+            (native, "cpu", ["arm64"]),
+            (native, "hasInstallScript", True),
+            (native, "license", ""),
+        ]:
+            with self.subTest(key=key, field=field, value=value):
+                path, data = self.esbuild_fixture()
+                data["packages"][key][field] = value
+                path.write_text(json.dumps(data))
+                self.verify("review esbuild lock records")
+
+    def test_esbuild_membership(self):
+        for key in ["node_modules/esbuild", "node_modules/@esbuild/linux-x64",
+                    "node_modules/@esbuild/extra", "node_modules/nested/node_modules/esbuild",
+                    "node_modules/alias"]:
+            with self.subTest(key=key):
+                path, data = self.esbuild_fixture()
+                packages = data["packages"]
+                if key in packages:
+                    del packages[key]
+                else:
+                    packages[key] = dict(packages["node_modules/esbuild"], name="esbuild")
+                path.write_text(json.dumps(data))
+                self.verify("review esbuild lock records")
+
+    def test_storybook_requires_reviewed_esbuild(self):
+        path, data = self.esbuild_fixture()
+        packages = data["packages"]
+        for key in json.loads((ROOT / "scripts/esbuild_lock.json").read_text()):
+            del packages[key]
+        packages.setdefault("node_modules/storybook", {"version": "11.0.7"})
+        path.write_text(json.dumps(data))
+        self.verify("review esbuild lock records")
+
+    def test_esbuild_does_not_permit_other_hooks(self):
+        path, data = self.esbuild_fixture()
+        data["packages"]["node_modules/typescript"]["hasInstallScript"] = True
+        path.write_text(json.dumps(data))
+        self.verify("review lifecycle scripts")
+
     def test_tracked_credentials(self):
         (self.root / ".env").touch()
         subprocess.run(["git", "add", "-f", ".env"], cwd=self.root, check=True)
