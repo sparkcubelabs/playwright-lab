@@ -1,6 +1,6 @@
 # Sparkcube Playwright Lab
 
-**Next release · v2.0 Release Readiness Board** — [Roadmap](docs/ROADMAP-v2.md) and [v2 requirements](docs/REQUIREMENTS.md#release-readiness-board). Phase 4.00 covers planning only. The runnable product remains the v1 Task Manager. See [PostgreSQL migration tooling](docs/MIGRATIONS.md) for phase 4.05C1.
+**Next release · v2.0 Release Readiness Board** — [Roadmap](docs/ROADMAP-v2.md) and [v2 requirements](docs/REQUIREMENTS.md#release-readiness-board). Phase 4.00 covers planning only. The runnable product remains the v1 Task Manager. See [PostgreSQL migration tooling](docs/MIGRATIONS.md) and the [local v2 API contract preview](contracts/v2/README.md).
 
 [![Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml/badge.svg)](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) [MIT license](LICENSE)
 
