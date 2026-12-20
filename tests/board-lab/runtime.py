@@ -127,6 +127,9 @@ def create_args(name, token, image, sock):
             '--env','POSTGRES_DB='+DB,'--entrypoint=/bin/bash',image,'-ec',BOOT]
 
 
+APPLICATION = sys.argv[1:] == ['--application']
+
+
 def trial(report, folder):
     report['stage']='podman'
     report['host']=check_host(json.loads(pod('info','--format','json').stdout))
@@ -135,13 +138,24 @@ def trial(report, folder):
     require(image==PINS['image_id'],'Image changed since B2')
     report['stage']='candidate preparation'
     target,env=prepare(ROOT,folder,report)
+    if APPLICATION:
+        report['phase']='Board application'
+        backend=target/'apps/backend'
+        shutil.copyfile(KIT/'application.mjs',backend/'exercise.mjs')
+        shutil.copyfile(ROOT/'apps/backend/1797760002000-sessions.js',backend/'1797760002000-sessions.js')
+        shutil.copytree(ROOT/'apps/frontend/dist/board',backend/'web')
+        shutil.copytree(ROOT/'apps/backend/dist/board',backend/'dist/board')
     report['clusters']={}
     data=None
     for role in ('source','target'):
         entry=report['clusters'][role]={}
         report['cleanup']='UNVERIFIED'
         report['stage']=role
-        data=cluster(entry,folder,image,target,env,role,data,report)
+        try:
+            data=cluster(entry,folder,image,target,env,role,data,report)
+        finally:
+            if all(item.get('cleanup')=='REMOVED' for item in report['clusters'].values()):
+                report['cleanup']='REMOVED'
         require(entry['cleanup']=='REMOVED','Cluster cleanup incomplete')
         verify(target)
     report.update(stage='complete',cleanup='REMOVED')
@@ -224,8 +238,11 @@ WHERE current_setting('listen_addresses')='' AND current_setting('server_version
                 extra['LAB_K6']=shutil.which('k6')
                 expected.append('k6')
             expected.append('metrics')
+            if APPLICATION:
+                extra.pop('LAB_K6',None)
+                expected = ['upgrade', 'rollback', 'reapply', 'seed', 'guard', 'anonymous', 'bad-login', 'expiry', 'rotation', 'restart', 'roles', 'csrf', 'hidden', 'viewer', 'invalid-body', 'create', 'duplicate', 'search', 'precondition', 'blocked', 'passed', 'stale', 'approve', 'revoke', 'report', 'claim', 'submit', 'verify', 'reopen', 'audit', 'logout', 'inventory', 'react-create', 'react-report', 'react-developer', 'react-verify', 'react-stale', 'react-recover', 'react-360', 'react-1280', 'react-revoke', 'react-filter', 'react-reload', 'react-status', 'react-project-control', 'react-switch', 'react-viewer', 'react-viewer-reload', 'react-logout']
             summary['journey']={}
-            result=command(target/'apps/backend',extra,'node','exercise.mjs',str(sock),started,str(OUT.parent),timeout=145)
+            result=command(target/'apps/backend',extra,'node','exercise.mjs',str(sock),started,str(OUT.parent),timeout=190)
             validate(result,summary['journey'],expected)
         verify(target)
         report['stage']='stop'
