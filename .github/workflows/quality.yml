@@ -55,6 +55,7 @@ jobs:
         run: |
           python3 scripts/check_supply_chain.py
           python3 scripts/test_supply_chain.py
+          python3 scripts/test_policy_coverage.py
 
       - name: Install locked dependencies (no lifecycle scripts)
         run: |

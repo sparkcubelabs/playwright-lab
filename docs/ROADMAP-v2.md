@@ -1,6 +1,6 @@
 # Release Readiness Board v2.0
 
-Phase 4.00 planning baseline for Sparkcube Playwright Lab. No v2 code has shipped. Keep the v1.0.0 and v1.0.1 tags unchanged.
+Delivery plan for Sparkcube Playwright Lab. Phase 4.04 adds [isolated domain policies](DOMAIN-POLICIES.md). Keep the v1.0.0 and v1.0.1 tags unchanged.
 
 A reviewer opens a ready release on desktop. QA reopens a blocking defect on mobile. The reviewer submits the stale approval. The API rejects it and the dashboard explains why. After a developer submits a fix and QA verifies it, the reviewer can approve the latest revision. Restarting the service preserves the decision and history.
 
@@ -13,7 +13,7 @@ The [v1.0.1 release](https://github.com/sparkcubelabs/playwright-lab/releases/ta
 | Root package-lock.json SHA-256 | `f9753af3b6ec0c906446baace06527ef7974aa42b32e64d2608e67afe70914c0` |
 | Local tools | Node.js v26.15.0 and npm 11.21.3 |
 | Hosted result | The maintainer's Actions screenshot shows Quality gates run #14 passing for [807401e](https://github.com/sparkcubelabs/playwright-lab/commit/807401ec5881f17d9b4cf1c9aef338a22a537a44). |
-| Evidence gaps | The v1.0.1 coverage summary and hosted artifact contents remain unverified. No v2 tests have run. |
+| Evidence gaps | The v1.0.1 coverage summary and hosted artifact contents remain unverified. At the 4.00 baseline no v2 tests had run. |
 
 - [Requirements and role decisions](REQUIREMENTS.md#release-readiness-board)
 - [Architecture and data model](ARCHITECTURE.md#release-readiness-board)
