@@ -23,7 +23,7 @@ The [Quality gates workflow](../.github/workflows/quality.yml) runs for pushes t
 1. Check out the exact workflow revision with read-only repository access and no persisted Git credentials.
 2. Check runtime versions; install the committed lockfile with engine/peer checks and dependency lifecycle scripts disabled. Record installation-script review output.
 3. Install Chromium for the locked Playwright version and system browser packages on the disposable Ubuntu host. Do not copy the OS dependency-install command to Fedora. This setup uses the host runner's package-manager privileges.
-4. Verify a clean working tree and the expected commit; execute the same ten gates as the local evidence runner, once (3B.16A/B).
+4. Verify a clean working tree and the expected commit, then run all eleven local evidence gates once.
 5. On success, check the manifest's PASS status, clean-tree flag and exact commit, summarize gates/test counts and verify that the tree is still clean.
 6. Upload the evidence tree on success or failure unless the run is cancelled. If installation fails before evidence exists, read the failed setup step's Actions log; no complete evidence is claimed.
 
@@ -43,7 +43,7 @@ At 3B.16D the regular hosted three-job workflow and its 122 expected executions 
 
 ## Candidate gates
 
-Run #9 at `bb3ad22` passed 145 hosted executions and reported 56.19% Vitest line coverage. Phase 4.02B adds five theme component tests and one advanced Chromium journey. Phase 4.02C adds five UI component tests. Phase 4.02D adds four shell tests and three navigation journeys. Phase 4.02E adds one navigation integration case and five advanced journeys. The 4.02E coverage extension adds 30 Vitest cases. The main job expects 120 Vitest, 27 Playwright API, 18 Chromium and 15 advanced results plus 36 separate Storybook cases. The separate reliability run now expects 198 executions including 45 advanced repetitions. Firefox and WebKit each repeat the baseline 18. The advanced report includes [appearance captures](DESIGN-QUALIFICATION.md). Local pixel comparisons run separately. Check the [release checklist](RELEASE.md) before tagging.
+Run #9 at `bb3ad22` passed 145 hosted executions and reported 56.19% Vitest line coverage. Phase 4.02B adds five theme component tests and one advanced Chromium journey. Phase 4.02C adds five UI component tests. Phase 4.02D adds four shell tests and three navigation journeys. Phase 4.02E adds one navigation integration case and five advanced journeys. The 4.02E coverage extension adds 30 Vitest cases. The main job expects 210 Vitest, 27 Playwright API, 18 Chromium and 15 advanced results plus 36 separate Storybook cases. The separate reliability run now expects 198 executions including 45 advanced repetitions. Firefox and WebKit each repeat the baseline 18. The advanced report includes [appearance captures](DESIGN-QUALIFICATION.md). Local pixel comparisons run separately. Check the [release checklist](RELEASE.md) before tagging.
 
 The evidence runner checks the source inventory against both application workspaces and requires exercised lines in the HTTP adapter, frontend client and React UI. Vitest enforces the [coverage minimums](TEST-STRATEGY.md). Startup files remain in the denominator.
 
@@ -69,7 +69,7 @@ Require fresh reports on the intended commit. A failed setup may still upload pa
 ## Dependency controls
 
 Each quality job runs the offline supply chain check before npm ci. This setup
-step leaves the ten evidence gates unchanged. The Chromium job also runs `python3 scripts/test_supply_chain.py` against temporary fixtures. The separate Dependency audit
+step runs separately from the evidence gates. The Chromium job also runs `python3 scripts/test_supply_chain.py` against temporary fixtures. The separate Dependency audit
 workflow checks the root lock every Wednesday at 06:23 UTC and on manual dispatch.
 Investigate registry failures separately from advisories. Neither is a pass.
 Dependabot is configured for weekly npm workspace and Actions proposals. Review
@@ -79,3 +79,7 @@ Use [the maintainer checklist](SECURITY-REVIEW.md) for GitHub-side controls.
 ## Storybook
 
 The full quality job separately runs [Storybook checks](STORYBOOK.md) and retains the Playwright JSON and axe evidence for 14 days.
+
+## Domain policy verification
+
+The full quality job runs five coverage-gate regression checks with `python3 scripts/test_policy_coverage.py`. The evidence runner expects 210 Vitest executions including 90 release policy cases. Its policy-mutations gate independently inverts two rules in temporary copies. The coverage report must include every [policy module](DOMAIN-POLICIES.md) with 100% branch coverage. The Node replay and deliberate failures do not count as additional Vitest cases.

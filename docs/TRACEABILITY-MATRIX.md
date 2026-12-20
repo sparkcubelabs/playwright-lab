@@ -107,7 +107,7 @@ These entries include review and CI gates; they are not all executable test case
 
 ## Release Readiness Board
 
-Proposed v2 objectives. All execution results are NOT RUN. The document checker counts v1 and v2 together. A mapped row does not establish passing behavior.
+The [domain policy suite](DOMAIN-POLICIES.md) covers the implemented unit objectives. Execution results belong to the run manifest. The document checker counts v1 and v2 together. A mapped row does not establish passing behavior.
 
 | FR ID | AC ID | Test case ID | Layer | Verification objective | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -119,8 +119,8 @@ Proposed v2 objectives. All execution results are NOT RUN. The document checker 
 | FR-103 | AC-FR103-01 | TC-INT-FR103-01 | INT | Confirm only QA can create. Race two authorized creates. Check one committed candidate and one creation event. | PLANNED |
 | FR-103 | AC-FR103-02 | TC-API-FR103-02 | API | Create a second build after approval and compare both checklists. | PLANNED |
 | FR-104 | AC-FR104-01 | TC-E2E-FR104-01 | E2E | Use independent QA and developer sessions. Confirm ownership and the submitted fix. | PLANNED |
-| FR-104 | AC-FR104-02 | TC-UNIT-FR104-02 | UNIT | Enumerate legal edges, forbidden transitions and non-owner submissions. | PLANNED |
-| FR-105 | AC-FR105-01 | TC-UNIT-FR105-01 | UNIT | Test each cause alone and in combination. Include optional failures, high-severity nonblockers and low-severity blockers. | PLANNED |
+| FR-104 | AC-FR104-02 | TC-UNIT-FR104-02 | UNIT | Enumerate legal edges, forbidden transitions and non-owner submissions. | IMPLEMENTED |
+| FR-105 | AC-FR105-01 | TC-UNIT-FR105-01 | UNIT | Test each cause alone and in combination. Include optional failures, high-severity nonblockers and low-severity blockers. | IMPLEMENTED |
 | FR-105 | AC-FR105-02 | TC-API-FR105-02 | API | Change the last failing result and verify the complete reason list and status. | PLANNED |
 | FR-105 | AC-FR105-03 | TC-E2E-FR105-03 | E2E | Filter out a blocker. Assert the list is empty and approval remains unavailable. | PLANNED |
 | FR-106 | AC-FR106-01 | TC-API-FR106-01 | API | Check approval, duplicate approval, empty reason and revocation by another reviewer in the same project. Check persisted state. | PLANNED |
@@ -137,7 +137,7 @@ Proposed v2 objectives. All execution results are NOT RUN. The document checker 
 | Reference | Verification ID | Objective | Status |
 | --- | --- | --- | --- |
 | NFR-101 | CHECK-NFR101-01 | Read individual V8 summaries and fail missing or below-floor results. | PLANNED |
-| NFR-102 | TC-UNIT-NFR102-01 | Exercise denial paths and invert one key rule to prove the suite detects it. | PLANNED |
+| NFR-102 | TC-UNIT-NFR102-01 | Exercise denial paths and invert one key rule to prove the suite detects it. | IMPLEMENTED |
 | NFR-103 | CHECK-NFR103-01 | Validate operations, run collection from a clean seed and inspect documentation examples. | PLANNED |
 | NFR-104 | TC-E2E-NFR104-01 | Exercise rotation, long values, focus recovery and the blocker workflow. | PLANNED |
 | NFR-105 | TC-E2E-NFR105-01 | Scan key states with axe and verify keyboard behavior and focus order. | PLANNED |

@@ -44,6 +44,10 @@ The runner builds both workspaces and writes a manifest, logs, JUnit XML, HTML r
 
 For a manual demo, run `npm run dev:api` and `npm run dev:web` in separate terminals. Open [Task Manager](http://127.0.0.1:43100) and check [API health](http://127.0.0.1:43101/api/health). Create two tasks, mark one done, then filter by status and check the totals. Reloading preserves data until the API restarts.
 
+## Release Readiness Board policies
+
+[Project permissions, defect transitions and readiness](docs/DOMAIN-POLICIES.md) are implemented as isolated TypeScript functions. Run `npm run test:unit` for the unit suite and `python3 scripts/check_policy_mutations.py` for the two deliberate rule inversions. The running Task Manager still uses v1 endpoints.
+
 ## Explore component states
 
 Run `npm run storybook` for the loopback component explorer. Run `npm run test:storybook` to build the static site and exercise five synthetic states in Chromium. [Storybook checks](docs/STORYBOOK.md)
@@ -52,14 +56,14 @@ Run `npm run storybook` for the loopback component explorer. Run `npm run test:s
 
 | Layer | Expected executions | Example risk |
 | --- | ---: | --- |
-| Vitest unit, integration and React | 120 | Invalid writes, stale responses, duplicate submissions |
+| Vitest unit, integration and React | 210 | Invalid writes, stale responses, duplicate submissions |
 | Playwright API | 27 | Incorrect status codes, partial updates, leaked error details |
 | Chromium baseline | 18 | A successful UI action loses data on reload |
 | Chromium advanced | 15 | Accessibility violations and overflow at 320, 768 and 1280 pixels |
 | Storybook Chromium | 36 | Missing states, inaccessible forms, layout and theme regressions |
 | Firefox and WebKit | 18 each | Browser-specific failures in the same 18 baseline scenarios |
 
-The main job expects **216 executions**. The two compatibility jobs bring the total to **252**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
+The main job expects **306 executions**. The two compatibility jobs bring the total to **342**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
 
 ## Navigation and appearance
 

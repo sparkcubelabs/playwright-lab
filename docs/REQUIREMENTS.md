@@ -197,7 +197,7 @@ v1 register: 17 ACCEPTED, 2 DEFERRED, 0 pending approval. Changes to accepted de
 
 ## Release Readiness Board
 
-Phase 4.00 planning baseline. The earlier acceptance register applies to v1 only. New IDs start at 101. All v2 tests are planned and execution is NOT RUN. The board records a review decision and never deploys software.
+Phase 4.00 planning baseline. The earlier acceptance register applies to v1 only. New IDs start at 101. See the [verification matrix](TRACEABILITY-MATRIX.md#release-readiness-board) for current implementation status and run manifests for execution results. The board records a review decision and never deploys software.
 
 ### Scope and migration
 

@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GATES = (
     ("docs", ["npm", "run", "docs:check"]),
+    ("policy-mutations", [sys.executable, "scripts/check_policy_mutations.py"]),
     ("typecheck", ["npm", "run", "typecheck"]),
     ("lint", ["npm", "run", "lint"]),
     ("format", ["npm", "run", "format:check"]),
@@ -26,7 +27,7 @@ GATES = (
     ("advanced", ["npm", "run", "test:advanced"]),
     ("audit", ["npm", "audit"]),
 )
-EXPECTED = {"vitest": 120, "api": 27, "browser": 18, "advanced": 15}
+EXPECTED = {"vitest": 210, "api": 27, "browser": 18, "advanced": 15}
 
 
 def now():
@@ -105,6 +106,15 @@ def validate_coverage_metrics(metrics):
             raise ValueError(f"Invalid coverage percentage for {metric}")
 
 
+def verify_policy_branches(files):
+    for name in ("access", "defects", "readiness", "decision"):
+        relative = f"apps/backend/src/release/{name}.ts"
+        branches = files[relative]["branches"]
+        if (branches["total"] <= 0 or branches["covered"] != branches["total"]
+                or branches["pct"] != 100):
+            raise ValueError(f"NFR-102 requires 100% branch coverage for {relative}")
+
+
 def verify_reports(run_dir):
     counts, problems = {}, []
     for suite, expected in EXPECTED.items():
@@ -147,6 +157,7 @@ def verify_reports(run_dir):
         }
         if set(coverage_files) != expected_files:
             raise ValueError(f"Coverage source inventory differs: {sorted(set(coverage_files) ^ expected_files)}")
+        verify_policy_branches(coverage_files)
         for relative in ("apps/backend/src/app.ts", "apps/frontend/src/api.ts", "apps/frontend/src/App.tsx"):
             if coverage_files[relative]["lines"]["covered"] <= 0:
                 raise ValueError(f"Targeted coverage missing for {relative}")

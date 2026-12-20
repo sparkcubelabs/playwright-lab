@@ -24,8 +24,8 @@ Stop on failure. The last command requires a clean commit. Expect 198 executions
 ## 2. Verify the hosted run
 
 - Match the full commit and lockfile digest against all three downloaded manifests. Require clean identities and successful gates. Download before artifact expiry.
-- Compare JUnit counts with 120 Vitest, 27 API, 18 Chromium, 15 advanced, 18 Firefox and 18 WebKit executions. Verify 36 Storybook results separately in the JSON report. Require zero failures and skips. Inspect HTML reports, axe attachments and [drawer and theme captures](DESIGN-QUALIFICATION.md).
-- Check every source file in the V8 summary. Require at least 95% globally for each of lines, statements, functions and branches. Review uncovered code even when thresholds pass.
+- Compare JUnit counts with 210 Vitest, 27 API, 18 Chromium, 15 advanced, 18 Firefox and 18 WebKit executions. Verify 36 Storybook results separately in the JSON report. Require zero failures and skips. Inspect HTML reports, axe attachments and [drawer and theme captures](DESIGN-QUALIFICATION.md).
+- Check every source file in the V8 summary. Require at least 95% globally for each of lines, statements, functions and branches. Require 100% branch coverage on each release policy module and both expected mutation failures. Review uncovered code even when thresholds pass.
 - Review audit output as a point-in-time finding. Document unresolved risks. The package pins deliberately retain TypeScript 5.9.3 within the lint tooling peer range.
 - For local compatibility checks on a supported host with matching engines installed, run `npm run test:compatibility -- firefox` and `npm run test:compatibility -- webkit`.
 
