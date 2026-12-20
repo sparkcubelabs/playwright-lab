@@ -42,6 +42,11 @@ export function isPriority(value: unknown): value is Priority {
 function invalid(field: string, message: string): never {
   throw new ApiError(400, 'Task validation failed.', [{ field, message }]);
 }
+export function validateInput(
+  value: unknown,
+  partial: false,
+): Partial<TaskInput> & { title: string };
+export function validateInput(value: unknown, partial: boolean): Partial<TaskInput>;
 export function validateInput(value: unknown, partial: boolean): Partial<TaskInput> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new ApiError(400, 'Expected a JSON object.');
@@ -144,7 +149,6 @@ export class TaskService {
   }
   create(body: unknown): Task {
     const input = validateInput(body, false);
-    if (input.title === undefined) invalid('title', 'Title is required.');
     const timestamp = this.now().toISOString();
     const task: Task = {
       ...input,

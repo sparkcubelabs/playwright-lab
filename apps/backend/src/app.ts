@@ -28,36 +28,37 @@ export function createApp(service = new TaskService(new InMemoryTaskRepository()
     res.status(204).end();
   });
   app.use((_req, _res, next) => next(new ApiError(404, 'Resource not found.')));
-  const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
-    if (res.headersSent) {
-      next(error);
-      return;
-    }
-    const parserError =
-      typeof error === 'object' &&
-      error !== null &&
-      'status' in error &&
-      typeof error.status === 'number' &&
-      error.status >= 400 &&
-      error.status < 500;
-    const status = error instanceof ApiError ? error.status : parserError ? 400 : 500;
-    const detail =
-      error instanceof ApiError
-        ? error.message
-        : parserError
-          ? 'Invalid request body.'
-          : 'Unexpected server error.';
-    res
-      .status(status)
-      .type('application/problem+json')
-      .json({
-        type: 'about:blank',
-        title: STATUS_CODES[status],
-        status,
-        detail,
-        ...(error instanceof ApiError && error.errors ? { errors: error.errors } : {}),
-      });
-  };
   app.use(handleError);
   return app;
 }
+
+export const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+  const parserError =
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    typeof error.status === 'number' &&
+    error.status >= 400 &&
+    error.status < 500;
+  const status = error instanceof ApiError ? error.status : parserError ? 400 : 500;
+  const detail =
+    error instanceof ApiError
+      ? error.message
+      : parserError
+        ? 'Invalid request body.'
+        : 'Unexpected server error.';
+  res
+    .status(status)
+    .type('application/problem+json')
+    .json({
+      type: 'about:blank',
+      title: STATUS_CODES[status],
+      status,
+      detail,
+      ...(error instanceof ApiError && error.errors ? { errors: error.errors } : {}),
+    });
+};
