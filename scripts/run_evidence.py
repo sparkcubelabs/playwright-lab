@@ -107,6 +107,21 @@ def validate_coverage_metrics(metrics):
             raise ValueError(f"Invalid coverage percentage for {metric}")
 
 
+def application_coverage(files):
+    packages = {}
+    for app in ("backend", "frontend"):
+        group = [data for path, data in files.items() if path.startswith(f"apps/{app}/src/")]
+        metrics = {}
+        for name in ("lines", "statements", "functions", "branches"):
+            total = sum(data[name]["total"] for data in group)
+            covered = sum(data[name]["covered"] for data in group)
+            if total <= 0 or covered * 100 < total * 95:
+                raise ValueError(f"NFR-101: {app} {name} below 95% or missing ({covered}/{total})")
+            metrics[name] = dict(total=total, covered=covered, pct=round(100 * covered / total, 4))
+        packages[app] = metrics
+    return packages
+
+
 def verify_policy_branches(files):
     for name in ("access", "defects", "readiness", "decision"):
         relative = f"apps/backend/src/release/{name}.ts"
@@ -158,6 +173,7 @@ def verify_reports(run_dir):
         }
         if set(coverage_files) != expected_files:
             raise ValueError(f"Coverage source inventory differs: {sorted(set(coverage_files) ^ expected_files)}")
+        application_coverage(coverage_files)
         verify_policy_branches(coverage_files)
         for relative in ("apps/backend/src/app.ts", "apps/frontend/src/api.ts", "apps/frontend/src/App.tsx"):
             if coverage_files[relative]["lines"]["covered"] <= 0:
@@ -192,6 +208,7 @@ def main():
         manifest["tests"] = counts
         manifest["coverage"] = coverage
         manifest["coverage_files"] = coverage_files
+        manifest["applications"] = application_coverage(coverage_files) if coverage_files else {}
         manifest["problems"].extend(problems)
         if (read_command("git", "rev-parse", "HEAD") != manifest["environment"]["commit"]
                 or hashlib.sha256((ROOT / "package-lock.json").read_bytes()).hexdigest()

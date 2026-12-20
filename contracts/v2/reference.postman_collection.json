@@ -1,0 +1,375 @@
+{
+  "info": {
+    "name": "Sparkcube Labs | Local API examples only",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Independent synthetic responses on loopback. No real accounts or persisted writes."
+  },
+  "item": [
+    {
+      "name": "login",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4179/api/v2/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"fixture\",\n  \"password\": \"fixture-only\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "me",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4179/api/v2/auth/me",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "projects",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4179/api/v2/projects",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listReleases",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "createRelease",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "fixture-only"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"build\": \"rc-2\",\n  \"title\": \"Second build\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Location\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/v2/projects/1/releases/2\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "getRelease",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases/1",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listDefects",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases/1/defects",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reportDefect",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases/1/defects",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "fixture-only"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Broken link\",\n  \"blocking\": false,\n  \"severity\": \"low\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Location\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/v2/projects/1/releases/1/defects/2\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "changeDefect",
+      "request": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases/1/defects/1",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "fixture-only"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"claim\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "recordCheck",
+      "request": {
+        "method": "PUT",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases/1/checks/unit",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "fixture-only"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"result\": \"passed\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "getDecision",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases/1/decision",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"ETag\", () => pm.expect(pm.response.headers.get(\"ETag\")).to.eql(\"\\\"p1-r1-e1-v0\\\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "putDecision",
+      "request": {
+        "method": "PUT",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases/1/decision",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "fixture-only"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"p1-r1-e1-v0\""
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"approve\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"ETag\", () => pm.expect(pm.response.headers.get(\"ETag\")).to.eql(\"\\\"p1-r1-e1-v1\\\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:4179/api/v2/projects/1/releases/1/audit",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "logout",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4179/api/v2/auth/logout",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "fixture-only"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

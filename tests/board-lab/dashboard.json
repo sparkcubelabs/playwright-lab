@@ -1,0 +1,12 @@
+{
+  "title": "Release Board rehearsal",
+  "schemaVersion": 39,
+  "tags": ["sparkcube-lab"],
+  "panels": [{
+    "id": 1,
+    "type": "table",
+    "title": "Requests by operation and HTTP status",
+    "gridPos": {"x":0,"y":0,"w":24,"h":12},
+    "targets": [{"refId":"A","expr":"sum by(operation,status) (lab_http_requests_total)","instant":true,"format":"table"}]
+  }]
+}

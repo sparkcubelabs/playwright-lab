@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release board | Sparkcube Labs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;border-top:4px solid #9a41ed;background:#f4f4fb;color:#121232;font:1rem/1.5 system-ui}main{max-width:62rem;margin:auto;padding:1.2rem}header{font-weight:700;letter-spacing:.14em;color:#7621a5}section{padding:1rem;background:white;border:1px solid #d5d5e0;border-radius:1rem;margin:1rem 0}label{display:block;font-weight:600}select,button,input{font:inherit;min-height:44px;max-width:100%;padding:.5rem;border:1px solid #75758b;border-radius:.5rem;background:white;color:inherit;margin:.3rem 0}button{background:#6914ab;color:white;cursor:pointer}h1,h2,p{overflow-wrap:anywhere}h2{font-size:1.1rem}progress{width:100%;accent-color:#7621a5}article{border-top:1px solid #aaa;padding:.75rem 0}:focus-visible{outline:3px solid #0967ca;outline-offset:3px}
+@media(prefers-color-scheme:dark){body{background:#0d0e22;color:#f6f5ff}section,select,input{background:#202139}header{color:#efaaff}button{background:#efaaff;color:#111126}progress{accent-color:#efaaff}}
+</style>
+<main><header>SPARKCUBE LABS</header><h1>Release readiness</h1>
+<p role="status" id="notice">Loading projects…</p>
+<section hidden id="panel" aria-label="Project dashboard">
+<label for="project">Project</label><select id="project"></select>
+<label for="search">Release title</label><input id="search" type="search" maxlength="160">
+<button id="refresh">Refresh</button>
+<p id="totals"></p><progress id="progress" aria-label="Mandatory checks passed"></progress>
+<div id="items"></div></section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let generation=0;
+async function get(path){
+ const r=await fetch('/api/v2/projects'+path);
+ if(!r.ok)throw Error(r.status===401?'Sign in to continue.':'Unable to load releases. Refresh to retry.');
+ return r.json();
+}
+async function load(){
+ const seq=++generation,project=el('project').value, q=el('search').value.trim();
+ el('notice').textContent='Loading releases…';
+ el('items').replaceChildren();el('totals').textContent='';el('progress').hidden=true;
+ history.replaceState(null,'','?'+new URLSearchParams({project,q}));
+ try{
+  const all=await get('/'+project+'/releases');
+  if(seq!==generation)return;
+  const checks=all.flatMap(row=>row.checks.filter(c=>c.mandatory));
+  const passed=checks.filter(c=>c.result==='passed').length;
+  const blockers=all.reduce((total,row)=>total+row.decision.blockers,0);
+  el('totals').textContent=passed+' of '+checks.length+' mandatory checks passed · '+blockers+(blockers===1?' blocking defect':' blocking defects');
+  el('progress').max=checks.length||1;el('progress').value=passed;el('progress').hidden=false;
+  const rows=all.filter(row=>row.title.toLowerCase().includes(q.toLowerCase()));
+  for(const row of rows){
+   const item=document.createElement('article');
+   const title=document.createElement('h2');title.textContent=row.title;
+   const description=document.createElement('p');
+   description.textContent=row.build+' · '+({blocked:'Blocked',approved:'Approved',readyForReview:'Ready for review'})[row.decision.status];
+   item.append(title,description);el('items').append(item);
+  }
+  el('notice').textContent=rows.length?rows.length+(rows.length===1?' release':' releases'):'No matching releases.';
+ }catch(e){if(seq===generation)el('notice').textContent=e.message;}
+}
+get('').then(rows=>{
+ const params=new URLSearchParams(location.search);
+ for(const p of rows)el('project').add(new Option(p.name,p.id,false,String(p.id)===params.get('project')));
+ if(!rows.length){el('notice').textContent='No assigned projects.';return;}
+ el('search').value=params.get('q')||'';
+ el('project').onchange=load;el('search').oninput=load;el('refresh').onclick=load;
+ el('panel').hidden=false;return load();
+}).catch(e=>el('notice').textContent=e.message);
+</script></html>
