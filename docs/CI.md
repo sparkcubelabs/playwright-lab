@@ -43,7 +43,7 @@ At 3B.16D the regular hosted three-job workflow and its 122 expected executions 
 
 ## Candidate gates
 
-Run #9 at `bb3ad22` passed 145 hosted executions and reported 56.19% Vitest line coverage. Phase 4.02B adds five theme component tests and one advanced Chromium journey. Phase 4.02C adds five UI component tests. Phase 4.02D adds four shell tests and three navigation journeys. Phase 4.02E adds one navigation integration case and five advanced journeys. The 4.02E coverage extension adds 30 Vitest cases. The main job expects 115 Vitest, 27 Playwright API, 18 Chromium and 15 advanced results. The separate reliability run now expects 198 executions including 45 advanced repetitions. Firefox and WebKit each repeat the baseline 18. The advanced report includes [appearance captures](DESIGN-QUALIFICATION.md). Local pixel comparisons run separately. Check the [release checklist](RELEASE.md) before tagging.
+Run #9 at `bb3ad22` passed 145 hosted executions and reported 56.19% Vitest line coverage. Phase 4.02B adds five theme component tests and one advanced Chromium journey. Phase 4.02C adds five UI component tests. Phase 4.02D adds four shell tests and three navigation journeys. Phase 4.02E adds one navigation integration case and five advanced journeys. The 4.02E coverage extension adds 30 Vitest cases. The main job expects 120 Vitest, 27 Playwright API, 18 Chromium and 15 advanced results plus 36 separate Storybook cases. The separate reliability run now expects 198 executions including 45 advanced repetitions. Firefox and WebKit each repeat the baseline 18. The advanced report includes [appearance captures](DESIGN-QUALIFICATION.md). Local pixel comparisons run separately. Check the [release checklist](RELEASE.md) before tagging.
 
 The evidence runner checks the source inventory against both application workspaces and requires exercised lines in the HTTP adapter, frontend client and React UI. Vitest enforces the [coverage minimums](TEST-STRATEGY.md). Startup files remain in the denominator.
 
@@ -75,3 +75,7 @@ Investigate registry failures separately from advisories. Neither is a pass.
 Dependabot is configured for weekly npm workspace and Actions proposals. Review
 lockfile changes, peer compatibility, scripts and upstream action SHAs before merge.
 Use [the maintainer checklist](SECURITY-REVIEW.md) for GitHub-side controls.
+
+## Storybook
+
+The full quality job separately runs [Storybook checks](STORYBOOK.md) and retains the Playwright JSON and axe evidence for 14 days.
