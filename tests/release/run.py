@@ -3,18 +3,27 @@ import argparse, json, os, platform, shutil, subprocess, sys, tempfile, zipfile,
 from pathlib import Path
 from verify import identity, verify, require, operations
 from dashboard import grafana, pod
+from contextlib import nullcontext
+from webkit_host import webkit, ENDPOINT
 HERE=Path(__file__).resolve().parent
 root=Path('test-results')
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--pull',action='store_true',help='Resolve linux/amd64 manifests and pull the two Grafana images by digest')
+    parser.add_argument('--container-webkit',action='store_true')
+    parser.add_argument('--pull-webkit',action='store_true')
+    parser.add_argument('--preflight-only',action='store_true')
+    parser.add_argument('--copy-to',type=Path,help='Existing directory for a unique evidence copy')
     args=parser.parse_args()
+    require(not args.pull_webkit or args.container_webkit,'Specify --container-webkit')
+    require(ENDPOINT not in os.environ,'Refusing inherited WebKit endpoint')
     require(os.geteuid()!=0 and Path.cwd()==HERE.parents[1],'Run as a regular user at repository root')
+    if args.preflight_only:
+        with webkit({'images':{}},args.pull_webkit) if args.container_webkit else nullcontext() as endpoint:
+            env=dict(os.environ)
+            if endpoint:env[ENDPOINT]=endpoint
+            return subprocess.run(['node',HERE/'preflight.mjs'],env=env).returncode
     start=identity()
-    print('== Browser launch, mobile interaction and axe preflight',flush=True)
-    if subprocess.run(['node',HERE/'preflight.mjs']).returncode:
-        print('REVIEW browser preflight. Resolve the browser errors above before qualification.')
-        return 1
     root.mkdir(exist_ok=True)
     out=Path(tempfile.mkdtemp(prefix='release-local-',dir=root))
     report=dict(**start,host=[platform.system(),platform.machine(),platform.release(),os.cpu_count()],passed=[],failures=[],images={},status='REVIEW')
@@ -29,7 +38,10 @@ def main():
             report['failures'].append(label)
         require(identity()==start,'Checkout drift')
     def run(*cmd):
-        subprocess.run(cmd,check=True,timeout=1200)
+        env=dict(os.environ)
+        if endpoint and (cmd[-1]=='webkit' or cmd[-1] in (HERE/'live.py',HERE/'preflight.mjs')):
+            env[ENDPOINT]=endpoint
+        subprocess.run(cmd,check=True,timeout=1200,env=env)
     def collect(pattern,name,*cmd):
         old=set(root.glob(pattern))
         try:run(*cmd)
@@ -57,7 +69,7 @@ def main():
         require(info['Architecture']=='amd64' and info['Os']=='linux' and (ref in (info.get('RepoDigests') or []) or info.get('Digest')==ref.split('@')[1]),'Image mismatch')
         report['images'][key]=dict(ref=ref,id=info['Id'])
         if key=='k6':os.environ['BOARD_K6_IMAGE']=ref
-    try:
+    def qualify():
         os.environ.pop('BOARD_K6_IMAGE',None)
         for key in ('k6','grafana'):
             if key=='k6' and shutil.which('k6') and not os.getenv('LAB_K6_REF') and not args.pull:continue
@@ -86,13 +98,35 @@ def main():
             guarded('local parity',lambda:verify(out,start))
         else:
             report['failures'].append('missing parity inputs')
-        if not report['failures'] and 'grafana' in report:
+    try:
+        report['stage']='WebKit runtime'
+        with webkit(report,args.pull_webkit) if args.container_webkit else nullcontext() as endpoint:
+            report['stage']='browser preflight'
+            guarded('browser preflight',lambda:run('node',HERE/'preflight.mjs'))
+            if not report['failures']:
+                report['stage']='qualification'
+                qualify()
+                report['stage']='WebKit cleanup'
+        require(identity()==start,'Checkout drift')
+        if not report['failures'] and 'grafana' in report and 'local parity' in report['passed']:
             report['status']='LOCAL_CANDIDATE_PASSED'
+            report['stage']='complete'
+    except Exception as exc:
+        report['failures'].append(report['stage'])
+        print('REVIEW',report['stage'],type(exc).__name__,str(exc)[:240],flush=True)
     finally:
         (out/'summary.json').write_text(json.dumps(report,indent=2))
         with zipfile.ZipFile(out.with_suffix('.zip'),'x',zipfile.ZIP_DEFLATED) as z:
             for file in sorted(out.iterdir()):
                 if file.is_file():z.write(file,file.name)
-        print(report['status'],report['failures'],out.with_suffix('.zip'))
+        archive=out.with_suffix('.zip')
+        print(report['status'],report['failures'],archive)
+        if args.copy_to:
+            target=args.copy_to/('playwright-lab-BC-R2-'+start['commit'][:10]+'-'+archive.name)
+            with zipfile.ZipFile(archive) as z:
+                require(z.testzip() is None and json.loads(z.read('summary.json'))['commit']==start['commit'],'Archive identity mismatch')
+            with target.open('xb') as f, archive.open('rb') as src:
+                shutil.copyfileobj(src,f)
+            print('New evidence:',target.absolute())
     return int(report['status']!='LOCAL_CANDIDATE_PASSED')
 if __name__=='__main__':sys.exit(main())

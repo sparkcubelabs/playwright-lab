@@ -22,6 +22,8 @@ def extended(folder,env,*cmd,timeout=90):
     settings=dict(env,BOARD_K6_NAME=tag,BOARD_HOME=os.environ['HOME'],
                   BOARD_XDG=os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid())),
                   BOARD_K6_IMAGE=os.environ.get('BOARD_K6_IMAGE',''))
+    if 'LAB_WEBKIT_WS' in os.environ:
+        settings['LAB_WEBKIT_WS']=os.environ['LAB_WEBKIT_WS']
     if env['PLAYWRIGHT_BROWSERS_PATH'] != '0':
         settings['PLAYWRIGHT_BROWSERS_PATH']=str(Path(env['PLAYWRIGHT_BROWSERS_PATH']).expanduser().resolve())
     try:

@@ -42,3 +42,24 @@ test('failure summary never copies arbitrary error text',()=>{
   assert.equal(result.stage,'axe');
   assert.ok(!JSON.stringify(result).includes('secret'));
 });
+
+test('only WebKit uses the loopback connection', async () => {
+  const calls = [];
+  const endpoint = 'ws://127.0.0.1:41234/0123456789abcdef';
+  const browser = {
+    newContext: async () => ({newPage: async () => ({setDefaultTimeout(){}}),close: async()=>{}}),
+    version: () => 'test',
+    close: async () => {},
+  };
+  process.env.LAB_WEBKIT_WS = endpoint;
+  try {
+    for (const name of ['webkit','firefox','chromium']) {
+      const engine = {name:()=>name,connect:async url=>{calls.push(url);return browser;},
+        launch:async()=>{calls.push(name);return browser;}};
+      await withDevice(engine,{},'light',async()=>{},()=>{});
+    }
+    assert.deepEqual(calls,[endpoint,'firefox','chromium']);
+    process.env.LAB_WEBKIT_WS='ws://example.invalid:22/bad';
+    await assert.rejects(withDevice({name:()=> 'webkit'}, {},'light',async()=>{},()=>{}),/private WebKit/);
+  } finally {delete process.env.LAB_WEBKIT_WS;}
+});

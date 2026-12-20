@@ -52,7 +52,7 @@ try{
         console.log('PASS',name,key,version);
       },s=>{stage=s;});
     }catch(error){
-      console.error('Preflight failed',name,key,stage,error.message);
+      console.error('Preflight failed',name,key,stage,error.message.replaceAll(/ws:\/\/[^\s]+/g, "[private endpoint]"));
       process.exitCode=1;
     }
   }

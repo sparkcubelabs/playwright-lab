@@ -27,3 +27,11 @@ The evidence ZIP includes a sanitized variable-based Postman reference. Run only
 Use the repository's locked Playwright CLI. Run `node tests/release/preflight.mjs --install-browsers` to install the pinned Firefox and WebKit binaries in the user cache and smoke-test all browsers. Omit the option for an entirely local check. The runner always checks browser readiness before expensive suites. On a missing system library, review the exact launch diagnostics for this host. Do not treat a failed preflight as a qualification result.
 
 The mobile checks use explicit contexts for axe and wait for the refreshed release response. The evidence retains the failing operation, classified reason and line without raw page contents or exception strings. Independent test cases check cleanup and reporting with simulated browser failures.
+
+## Fedora and WebKit
+
+The optional Linux amd64 path uses rootless Podman to run WebKit in the matching Playwright Noble image. Use only on a trusted local machine for these lab pages. Host networking provides access to the disposable loopback HTTP servers. Playwright's browser server is unauthenticated and is bound to 127.0.0.1 with the default random path. Do not forward the port or share raw browser logs. The only bind mount is a read-only temporary copy of the locked playwright-core package. No checkout, home directory or Podman socket is mounted. The container runs as root inside a rootless user namespace with capabilities dropped. The host browser libraries are unchanged.
+
+Run `python3 -B tests/release/run.py --container-webkit --pull-webkit --preflight-only` for the first check. The image tag follows Playwright 1.66.0. Rerun with --container-webkit and no --pull-webkit for a cached image. The test runner records the inspected image digest and uses the immutable local image ID. Firefox and Chromium keep using native browsers. Do not set LAB_WEBKIT_WS manually.
+
+Pass --copy-to with an existing directory to receive a uniquely named evidence ZIP, even after a failed browser preflight in a full run. Each summary identifies the checkout and report status. A preflight-only run does not produce qualification evidence. Never select a release archive by modification time. A REVIEW archive is diagnostic only.

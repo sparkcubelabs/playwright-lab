@@ -8,7 +8,9 @@ import {collection} from './collection.mjs';
 import {join} from 'node:path';
 function child(cmd,args,input='',env=process.env){
  return new Promise((resolve,reject)=>{
-  const p=spawn(cmd,args,{env,timeout:85000,stdio:['pipe','pipe','pipe']});
+  const childEnv={...env};
+  delete childEnv.LAB_WEBKIT_WS;
+  const p=spawn(cmd,args,{env:childEnv,timeout:85000,stdio:['pipe','pipe','pipe']});
   let text='';
   p.stdout.on('data',chunk=>{if(text.length<200000)text+=chunk;});
   p.stderr.resume();p.stdin.on('error',()=>{});p.stdin.end(input);

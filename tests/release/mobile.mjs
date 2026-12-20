@@ -5,7 +5,14 @@ export const profiles = [
 
 export async function withDevice(engine, device, colorScheme, visit, stage) {
   stage('launch');
-  const browser = await engine.launch();
+  const endpoint = process.env.LAB_WEBKIT_WS;
+  const remote = endpoint && engine.name?.() === 'webkit';
+  if (remote && !/^ws:\/\/127\.0\.0\.1:\d+\/[A-Za-z0-9_-]{16,128}$/.test(endpoint)) {
+    throw Error('Expected private WebKit endpoint');
+  }
+  const browser = remote
+    ? await engine.connect(endpoint, { timeout: 20000 })
+    : await engine.launch();
   try {
     stage('context');
     const context = await browser.newContext({ ...device, colorScheme });
