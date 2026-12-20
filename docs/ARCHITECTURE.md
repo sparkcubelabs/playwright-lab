@@ -81,7 +81,7 @@ The [MCP guide](MCP.md) prepares a separately installed STDIO Playwright MCP ser
 
 ## 6. Deferred architecture
 
-PostgreSQL: evaluate migration tooling, connection lifecycle and isolated database fixtures when D-010 is revisited. Later: Podman, k6/Grafana (D-009), further browser/device coverage beyond the 3B.16C engine matrix, further manual accessibility review, authentication. Performance targets remain deferred. Coverage gates are defined in the [test strategy](TEST-STRATEGY.md). The accepted initial API and domain decisions are in the requirements decision register. Resolve only unspecified implementation details when needed; do not duplicate the contract here.
+D-010 selects [PostgreSQL migration tooling](MIGRATIONS.md). Application startup remains independent of the migration process. Later: Podman, k6/Grafana (D-009), further browser/device coverage beyond the 3B.16C engine matrix, further manual accessibility review, authentication. Performance targets remain deferred. Coverage gates are defined in the [test strategy](TEST-STRATEGY.md). The accepted initial API and domain decisions are in the requirements decision register. Resolve only unspecified implementation details when needed; do not duplicate the contract here.
 
 ## Release Readiness Board
 

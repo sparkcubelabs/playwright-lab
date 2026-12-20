@@ -182,7 +182,7 @@ Errors use [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457.htm
 | D-007 | ACCEPTED | No initial authentication/authorization. |
 | D-008 | ACCEPTED | One Playwright worker for shared backend state; isolated workers later. |
 | D-009 | DEFERRED | k6/Grafana. |
-| D-010 | DEFERRED | PostgreSQL migration tooling. |
+| D-010 | ACCEPTED | Use pg and node-pg-migrate with ordered, transactional ESM migrations and explicit single-step rollback. |
 | D-DM-001 | ACCEPTED | Default status is TODO. |
 | D-DM-002 | ACCEPTED | Default priority is MEDIUM. |
 | D-DM-003 | ACCEPTED | Server-generated UUID v4 using crypto.randomUUID(). |
@@ -203,7 +203,7 @@ Phase 4.00 planning baseline. The earlier acceptance register applies to v1 only
 
 Retain list, filter and search behavior from FR-001, FR-006 and FR-007 in FR-102. Adapt FR-002, FR-003 and FR-005 to FR-103 and FR-104. Retire destructive task deletion (FR-004) in favor of recorded transitions and history (FR-108). Retain FR-008 validation and FR-009 UI states in FR-109. Replace filtered task statistics (FR-010) with FR-105 and FR-110. Keep v1 tests until each change has a reviewed replacement or retirement record. No durable v1 task data exists to import.
 
-The existing NFRs remain a quality baseline. Revisit D-010 for migrations in 4.05 and D-009 for monitoring and load testing in 4.14–15. D-API-003 remains binding on v1. Only v2 lists can gain pagination. No changes to v1 routes in this phase.
+The existing NFRs remain a quality baseline. D-010 selects migration tooling in 4.05. Revisit D-009 for monitoring and load testing in 4.14–15. D-API-003 remains binding on v1. Only v2 lists can gain pagination. No changes to v1 routes in this phase.
 
 ### Project permissions
 
