@@ -62,6 +62,9 @@ jobs:
           npm ci --ignore-scripts --engine-strict --strict-peer-deps
           npm install-scripts ls
 
+      - name: Test migration tooling without a database
+        run: npm run test:migrations
+
       - name: Install pinned Chromium and Ubuntu browser dependencies
         run: npm exec --offline -- playwright install --with-deps chromium
 

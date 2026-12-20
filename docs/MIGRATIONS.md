@@ -1,0 +1,15 @@
+# PostgreSQL migration tooling
+
+D-010 adopts pg 8.23.1, @types/pg 8.23.1 and node-pg-migrate 9.0.1. Install the root lockfile with development dependencies and lifecycle scripts disabled. The backend imports no database code at startup. The Task Manager still uses memory.
+
+Run `npm run test:migrations` from the repository root. CI runs this Node test suite separately from Vitest. It checks paths, configuration, session rejection and client cleanup using temporary files and injected clients. It does not start PostgreSQL.
+
+## Operating boundary
+
+Phase 4.05C1 supplies tooling only. The application migrations directory arrives in C2. Until then an apply command must stop before connecting. Never copy recovery fixtures into the application directory. Keep only reviewed ESM files there, named with a unique 13-digit epoch in milliseconds, a hyphen, a lowercase slug and the .js extension. Export up and down functions. Preserve applied files unchanged.
+
+After C2, set LAB_PG_SOCKET to an absolute, private socket directory and LAB_PG_DATABASE to an isolated lab database such as lab_demo. Provision lab_owner with login and schema creation rights in public, without cluster administration rights. Use only a trusted local server and reviewed migration files. Connection checks are guardrails, not server authentication. No URL or network fallback is configured. Keep secrets out of the repository.
+
+Run `npm run db:migrate -- up` to apply pending files. The runner checks order and uses a single transaction with the public.lab_history ledger. Before an explicitly approved rollback, verify a restorable backup and review the down operation for data loss. Run `npm run db:migrate -- down-one` to revert the latest migration only. No migration runs as part of application startup, build or ordinary unit tests.
+
+The qualification drill covered synthetic rows, upgrade, rollback and logical restore on PostgreSQL 18.7. Application schema recovery for NFR-109 remains planned. The database adapters and hosted database workflow are separate milestones.

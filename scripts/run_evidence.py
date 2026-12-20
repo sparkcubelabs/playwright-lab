@@ -54,6 +54,7 @@ def metadata():
         "python": platform.python_version(),
         "packages": {name: package_version(name) for name in (
             "vitest", "@vitest/coverage-v8", "@playwright/test", "@axe-core/playwright",
+            "pg", "@types/pg", "node-pg-migrate",
             "typescript", "vite", "jsdom", "@testing-library/react", "@testing-library/dom"
         )},
         "chromium_target": next(
