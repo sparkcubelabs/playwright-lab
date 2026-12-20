@@ -11,6 +11,10 @@ def main():
     args=parser.parse_args()
     require(os.geteuid()!=0 and Path.cwd()==HERE.parents[1],'Run as a regular user at repository root')
     start=identity()
+    print('== Browser launch, mobile interaction and axe preflight',flush=True)
+    if subprocess.run(['node',HERE/'preflight.mjs']).returncode:
+        print('REVIEW browser preflight. Resolve the browser errors above before qualification.')
+        return 1
     root.mkdir(exist_ok=True)
     out=Path(tempfile.mkdtemp(prefix='release-local-',dir=root))
     report=dict(**start,host=[platform.system(),platform.machine(),platform.release(),os.cpu_count()],passed=[],failures=[],images={},status='REVIEW')
@@ -58,6 +62,7 @@ def main():
         for key in ('k6','grafana'):
             if key=='k6' and shutil.which('k6') and not os.getenv('LAB_K6_REF') and not args.pull:continue
             guarded('image '+key,lambda:image(key))
+        guarded('mobile regression',lambda:run('node','--test',HERE/'mobile.test.mjs'))
         guarded('quality',lambda:collect('evidence/*/manifest.json','quality','npm','run','evidence'))
         for check in ('check_supply_chain','test_supply_chain','test_policy_coverage'):
             guarded(check,lambda:run(sys.executable,'-B','scripts/'+check+'.py'))
@@ -77,7 +82,10 @@ def main():
                 guarded(n+' operations',lambda:operations(json.loads((out/(n+'-ops.json')).read_text())))
         if 'grafana' in report['images']:
             guarded('grafana',lambda:report.update(grafana=grafana(report['images']['grafana']['ref'],out,json.loads((out/'live1-ops.json').read_text()))))
-        guarded('local parity',lambda:verify(out,start))
+        if all((out/(key+'.json')).is_file() for key in ('quality','firefox','webkit','reliability','live1','live2','live1-ops','live2-ops')):
+            guarded('local parity',lambda:verify(out,start))
+        else:
+            report['failures'].append('missing parity inputs')
         if not report['failures'] and 'grafana' in report:
             report['status']='LOCAL_CANDIDATE_PASSED'
     finally:

@@ -51,6 +51,7 @@ def verify(directory, expected, hosted=False):
         counts(quality['tests'][suite],n)
     for engine in ['firefox','webkit']:
         row=read(engine)
+        require(row.get('status')=='PASS',engine+' compatibility manifest failed')
         gate(row,['build','browser'],expected)
         require(row['browser']==engine, 'Engine mismatch')
         counts(row['tests'],18)
@@ -93,6 +94,12 @@ def verify(directory, expected, hosted=False):
 
 def operations(data):
     import math
+    failed=[]
+    for key in ('android','iphone','postman','k6'):
+        result=data.get(key,{})
+        if not result or 'failure' in result:
+            failed.append(f"{key} at {result.get('stage','unknown')} ({result.get('failure','missing')})")
+    require(not failed,', '.join(failed))
     for key,device,scheme in [('android','Pixel 5','dark'),('iphone','iPhone 13','light')]:
         mobile=data[key]
         require(mobile.get('device')==device and mobile['scheme']==scheme and mobile['passes']>0

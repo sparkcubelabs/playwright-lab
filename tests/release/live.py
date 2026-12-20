@@ -16,12 +16,14 @@ def extended(folder,env,*cmd,timeout=90):
     if src.count(anchor)!=1:
         raise ValueError('Unexpected application harness')
     target.write_text(src.replace(anchor,"  await (await import('./operations.mjs')).operations({base:service.base,accounts,qa,owner,out});\n"+anchor))
-    for name in ('operations.mjs','collection.mjs','workload.js'):
+    for name in ('operations.mjs','mobile.mjs','collection.mjs','workload.js'):
         shutil.copyfile(HERE/name,folder/name)
     tag='board-load-'+secrets.token_hex(14)
     settings=dict(env,BOARD_K6_NAME=tag,BOARD_HOME=os.environ['HOME'],
                   BOARD_XDG=os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid())),
                   BOARD_K6_IMAGE=os.environ.get('BOARD_K6_IMAGE',''))
+    if env['PLAYWRIGHT_BROWSERS_PATH'] != '0':
+        settings['PLAYWRIGHT_BROWSERS_PATH']=str(Path(env['PLAYWRIGHT_BROWSERS_PATH']).expanduser().resolve())
     try:
         return original(folder,settings,*cmd,timeout=420)
     finally:

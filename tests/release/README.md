@@ -21,3 +21,9 @@ For a successful main push run with artifacts available, run `python3 -B tests/r
 Outstanding release decisions include production credential provisioning, session races and throttling, migration privilege review, restricted live metrics and log redaction, real device and keyboard review, performance budgets, hosted Postman and operational CI, demo, rollback and human release approval. A successful local run alone does not close these decisions. No release or tag is created.
 
 The evidence ZIP includes a sanitized variable-based Postman reference. Run only on a fresh synthetic fixture. Provide qaPassword, devPassword and reviewPassword in a private local environment. The collection asserts all 14 method/path pairs against OpenAPI at generation. It writes one named release and should only be run once per seed. Never publish resolved values or a raw reporter export.
+
+## Browser preflight
+
+Use the repository's locked Playwright CLI. Run `node tests/release/preflight.mjs --install-browsers` to install the pinned Firefox and WebKit binaries in the user cache and smoke-test all browsers. Omit the option for an entirely local check. The runner always checks browser readiness before expensive suites. On a missing system library, review the exact launch diagnostics for this host. Do not treat a failed preflight as a qualification result.
+
+The mobile checks use explicit contexts for axe and wait for the refreshed release response. The evidence retains the failing operation, classified reason and line without raw page contents or exception strings. Independent test cases check cleanup and reporting with simulated browser failures.

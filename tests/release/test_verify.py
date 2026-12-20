@@ -25,3 +25,15 @@ class Acceptance(unittest.TestCase):
                 row[key]=value
                 operations(self.ops)
             row[key]=previous
+
+class Diagnostics(unittest.TestCase):
+    def test_both_failures_are_reported(self):
+        data={'android':{'failure':'page-ownership','stage':'axe'},
+              'iphone':{'failure':'missing-executable','stage':'launch'},
+              'postman':{'version':'fixture'},'k6':{'requests':60}}
+        with self.assertRaisesRegex(ValueError,'android at axe.*iphone at launch'):
+            operations(data)
+
+    def test_missing_results_fail_closed(self):
+        with self.assertRaisesRegex(ValueError,'android.*iphone.*postman.*k6'):
+            operations({})

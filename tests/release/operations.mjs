@@ -1,3 +1,4 @@
+import {profiles,withDevice,diagnostic} from './mobile.mjs';
 import {chromium,webkit,devices,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {readFileSync,writeFileSync,rmSync} from 'node:fs';
@@ -17,41 +18,50 @@ function child(cmd,args,input='',env=process.env){
 export async function operations({base,accounts,qa,owner,out}){
  const result={};
  async function task(name,fn){
-  try{result[name]=await fn();}
-  catch(e){result[name]={failure:e.name,line:Number(e.stack?.match(/operations.mjs:(\d+)/)?.[1]??0)};}
+  let stage=name;
+  try{result[name]=await fn(value=>{stage=value;});}
+  catch(e){result[name]=diagnostic(e,stage);}
   writeFileSync(join(out,'ops.json'),JSON.stringify(result));
  }
- for(const [name,engine,device,scheme] of [['android',chromium,'Pixel 5','dark'],['iphone',webkit,'iPhone 13','light']]){
-  await task(name,async()=>{
-   const browser=await engine.launch();
-   try{
-    const page=await browser.newPage({...devices[device],colorScheme:scheme});
-    page.setDefaultTimeout(7500);
+ for(const [name,key,device,scheme] of profiles){
+  await task(name,stage=>withDevice({chromium,webkit}[key],devices[device],scheme,async(page,version)=>{
     const errors=[];
     page.on('pageerror',()=>errors.push('page'));
     await page.route('**/*',route=>{
      if(new URL(route.request().url()).origin===base)return route.continue();
      errors.push('external');return route.abort();
     });
+    stage('navigation');
     await page.goto(base);
     await page.getByLabel('Login',{exact:true}).fill('outsider');
+    stage('keyboard');
     await page.keyboard.press('Tab');
     const pwd=page.getByLabel('Password',{exact:true});
     await expect(pwd).toBeFocused();
     await pwd.fill(accounts.get('outsider').password);
+    stage('login');
     await pwd.press('Enter');
     await expect(page.getByRole('heading',{name:'Beta',exact:true})).toBeVisible();
-    await page.getByRole('button',{name:'Refresh',exact:true}).tap();
+    stage('refresh');
+    const [refreshed]=await Promise.all([
+      page.waitForResponse(r=>r.url()===base+'/api/v2/projects/2/releases'&&r.request().method()==='GET'),
+      page.getByRole('button',{name:'Refresh',exact:true}).tap()
+    ]);
+    assert.equal(refreshed.status(),200);
     await expect(page.getByRole('button',{name:'Refresh',exact:true})).toBeEnabled();
+    stage('width');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    stage('axe');
     const scan=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+    stage('screenshot');
     await page.screenshot({path:join(out,name+'.png'),fullPage:true,animations:'disabled'});
+    stage('logout');
     await page.getByRole('button',{name:'Sign out · outsider'}).tap();
     await expect(page.getByLabel('Login',{exact:true})).toBeVisible();
+    stage('browser-errors');
     assert.equal(errors.length,0);
-    return {device,scheme,version:browser.version(),passes:scan.passes.length,violations:scan.violations.map(v=>v.id),incomplete:scan.incomplete.map(v=>v.id)};
-   }finally{await browser.close();}
-  });
+    return {device,scheme,version,passes:scan.passes.length,violations:scan.violations.map(v=>v.id),incomplete:scan.incomplete.map(v=>v.id)};
+  },stage));
  }
  await task('postman',async()=>{
   const data=collection(base,accounts);
