@@ -68,7 +68,7 @@ Phase 4.02C adds five component tests for loading actions, field descriptions, n
 
 Three responsive scenarios use 320×800, 768×1024 and 1280×720 CSS-pixel viewports (not physical devices). Each creates maximum-length unbroken task content, checks document and dialog horizontal overflow (one-pixel rounding tolerance), cancels deletion, edits and deletes through the UI. The narrow-width styles permit filter controls to shrink and long dialog text to wrap. These are scoped compatibility checks under NFR-005, not new functional requirements. The initial 18 Chromium scenarios remain separate. No new browser or dependency other than the pinned axe integration is introduced in 3B.16A/B.
 
-Compatibility jobs reuse the original 18 cases without changing functional expectations or creating new traceability IDs. Each engine runs with one worker, zero retries and isolated fixtures; no advanced axe/viewport specs run in these jobs. Acceptance requires both 18/18 JUnit results and separate evidence manifests and HTML reports for the same clean commit. The 211 expected hosted executions include repeated cases, not additional unique test scenarios. Fedora retains the Chromium-only local baseline.
+Compatibility jobs reuse the original 18 cases without changing functional expectations or creating new traceability IDs. Each engine runs with one worker, zero retries and isolated fixtures; no advanced axe/viewport specs run in these jobs. Acceptance requires both 18/18 JUnit results and separate evidence manifests and HTML reports for the same clean commit. The 252 expected hosted executions include repeated cases, not additional unique test scenarios. Fedora retains the Chromium-only local baseline.
 
 References: [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing), [axe-core](https://github.com/dequelabs/axe-core). Expand browser engines only after stable initial tests and verified runner/browser compatibility. API tests do not need to be rerun per browser merely for browser coverage.
 
@@ -132,3 +132,7 @@ Keep the aggregate 95% gate when adding package-level checks. Measure Vitest V8 
 Raise thresholds only after measured evidence. Never lower a stronger gate. Require 100% branches for pure authorization and readiness modules. Reject missing reports, absent packages and unexpected skips. Rehearse a below-floor failure. Review uncovered risks even on a passing run.
 
 Run core verification on PRs. Schedule heavier repetitions and performance tests on a controlled host. Review k6 measurements before choosing budgets. Require release evidence tied to the same clean commit and lockfile, including independent reports for each engine, mobile, accessibility, contract, Postman, security, reliability and manual gaps. Redact artifacts before publication.
+
+## Storybook browser checks
+
+Five Vitest integration tests render the actual story arguments. See [Storybook checks](STORYBOOK.md) for the separate 36-case Chromium suite and its scope.

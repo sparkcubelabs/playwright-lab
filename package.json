@@ -32,7 +32,10 @@
     "test:advanced": "npm run build --workspace @sparkcubelabs/frontend && playwright test --config playwright.advanced.config.ts",
     "test:compatibility": "python3 scripts/run_compatibility.py",
     "test:reliability": "python3 scripts/run_reliability.py",
-    "test:components": "vitest run tests/integration/task-manager.test.ts"
+    "test:components": "vitest run tests/integration/task-manager.test.ts",
+    "storybook": "cd apps/frontend && STORYBOOK_DISABLE_TELEMETRY=1 npm_config_offline=true storybook dev --host 127.0.0.1 --port 6006 --no-open",
+    "storybook:build": "(cd apps/frontend && STORYBOOK_DISABLE_TELEMETRY=1 npm_config_offline=true storybook build --output-dir ../../test-results/storybook/site) && python3 tests/storybook/preview.py",
+    "test:storybook": "npm run storybook:build && playwright test --config tests/storybook/playwright.config.mjs && python3 tests/storybook/check.py"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
