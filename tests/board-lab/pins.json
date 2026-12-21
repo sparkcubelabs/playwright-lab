@@ -9,12 +9,12 @@
     "zod": "4.6.7"
   },
   "inputs": {
-    "package-lock.json": "6c990334b69e434ac32a3341fa39ea5bafeb1336609992f1c2c5d8e3adbc0c5f",
-    "apps/backend/package.json": "546877ce0bd8935aac1f23104d3981a5e50d679c2fd71cc8871d397709167a63",
+    "package-lock.json": "1337076bf46d0db56efc9afb9d8ae5ed3bb9096c26eae0a3c32af3ae6480cf0d",
+    "apps/backend/package.json": "7ca651c1b2294ebe16d53470e6f0f4c2b629843323235180d002933fddbc4283",
     "apps/backend/scripts/migrate.mjs": "908fbd1850617bae4cadadef0d4f69599167ef9f8b786f66b2120f37ce1d825b",
     "apps/backend/migrations/1797760000000-projects.js": "3e3fafb2199cc8097bfdfb08d462a922b2b02dd86aed02f5a052477679efcae6",
     "apps/backend/migrations/1797760001000-evidence.js": "7daa770e4e58d3ce47ab9e6bc140589e5e0718b96b5e0cd5f1aa74f78a46783a",
-    "contracts/v2/openapi.json": "dd56a5206651a4d11c4377c3de89a5597b0ea74e7ec56f8adc68adae279f2b9c",
+    "contracts/v2/openapi.json": "48fd45a90b892a2fb32acc1d89e7ea59bfb1c2eec47edf3d62a6a8cc687eb16a",
     "contracts/v2/requests.mjs": "ad53c220d0df94354b66225991534e5f9c1783859a8cf322933c2e3d5ebd5fbe",
     "contracts/v2/reference.mjs": "662515fa85ee7e89d733f1a4c7a7b00021f636d7f0c804c82ec564c2b071b349",
     "contracts/v2/preview.mjs": "48a758740de33b450d01578852dbf2096ba6400f91ac55925b09c667b1c421be"

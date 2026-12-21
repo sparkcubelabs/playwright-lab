@@ -24,13 +24,17 @@ Stop on failure. The last command requires a clean commit. Expect 198 executions
 ## 2. Verify the hosted run
 
 - Match the full commit and lockfile digest against all three downloaded manifests. Require clean identities and successful gates. Download before artifact expiry.
-- Compare JUnit counts with 240 Vitest, 27 API, 18 Chromium, 15 advanced, 18 Firefox and 18 WebKit executions. Verify 36 Storybook results separately in the JSON report. Require zero failures and skips. Inspect HTML reports, axe attachments and [drawer and theme captures](DESIGN-QUALIFICATION.md).
+- Compare JUnit counts with 378 Vitest, 27 API, 18 Chromium, 15 advanced, 18 Firefox and 18 WebKit executions. Verify 36 Storybook results separately in the JSON report. Require zero failures and skips. Inspect HTML reports, axe attachments and [drawer and theme captures](DESIGN-QUALIFICATION.md).
 - Check every source file in the V8 summary. Require at least 95% globally for each of lines, statements, functions and branches. Require 100% branch coverage on each release policy module and both expected mutation failures. Review uncovered code even when thresholds pass.
 - Review audit output as a point-in-time finding. Document unresolved risks. The package pins deliberately retain TypeScript 5.9.3 within the lint tooling peer range.
 - For local compatibility checks on a supported host with matching engines installed, run `npm run test:compatibility -- firefox` and `npm run test:compatibility -- webkit`.
 
-## 3. Decide and publish
+## 3. Validate the final commit
+
+Run the [operational suite](../tests/release/README.md) again on clean main. Require LOCAL_CANDIDATE_PASSED and compare the exact local directory with the hosted quality, Firefox and WebKit artifacts using hosted.py. Inspect the eight captures, both operational reports and the CI job logs. Review the current branch tip, release scope and open decisions before approval. An earlier branch run cannot qualify a squash commit.
+
+## 4. Decide and publish
 
 Record the SHA, CI run link, reliability result, counts, coverage and known limitations in release notes. Check keyboard navigation, focus restoration, screen reader behavior and mobile usability manually. Use only synthetic examples. Inspect reports and traces for sensitive data before sharing. Keep evidence directories out of Git.
 
-The demo has no authentication or durable storage. Browser engines do not represent every device or branded browser. Performance and production capacity remain unmeasured. Review package versioning, licensing and repository visibility separately before creating a tag. Any code or dependency change needs fresh evidence.
+The Task Manager is an in-memory demo. The [board](BOARD.md) has authenticated PostgreSQL workflows with disposable qualification data. Browser engines do not represent every device or branded browser. The small k6 workload measures latency. Production capacity remains unqualified. Review package versioning, licensing and repository visibility separately before creating a tag. Any code or dependency change needs fresh evidence.

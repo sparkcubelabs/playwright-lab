@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0]
+
+- Add a React Release Readiness Board with project roles, session login, CSRF checks and conditional approval updates.
+- Persist release decisions, defects, checks and audit events in PostgreSQL. Retain the standalone Task Manager.
+- Include 14 OpenAPI operations, local Swagger examples, Storybook states and Postman workflows.
+- Exercise restore and migration replay, browser compatibility, mobile accessibility, k6 latency sampling and Grafana dashboard retrieval.
+- Check the release commit, dependency pins, evidence completeness and hosted manifests. See the [release checklist](docs/RELEASE.md) for publication criteria.
+
 ## [1.0.1]
 
 - Check npm sources, integrity metadata, install flags and sensitive paths before CI installs.

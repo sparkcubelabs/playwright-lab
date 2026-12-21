@@ -20,7 +20,7 @@ def identity():
 
 
 def counts(row, expected):
-    require(expected>0 and row == dict(passed=expected,total=expected,failed=0,skipped=0), 'Test count mismatch')
+    require(expected>0 and all(type(v) is int for v in row.values()) and row == dict(passed=expected,total=expected,failed=0,skipped=0), 'Test count mismatch')
 
 
 def gate(row, names, expected):
@@ -35,10 +35,10 @@ def coverage(quality):
     for name in ('branches','statements','lines','functions'):
         for data in [quality['coverage'],quality['applications']['backend'],quality['applications']['frontend']]:
             metric=data[name]
-            require(0<metric['total'] and 95*metric['total']<=100*metric['covered']<=100*metric['total'], 'Coverage below floor')
+            require(type(metric['total']) is int and type(metric['covered']) is int and 0<metric['total'] and 95*metric['total']<=100*metric['covered']<=100*metric['total'], 'Coverage below floor')
     for module in ('decision','readiness','defects','access'):
         b=quality['coverage_files'][f'apps/backend/src/release/{module}.ts']['branches']
-        require(b['total']>0 and b['total']==b['covered'], 'Policy branch gap')
+        require(type(b['total']) is int and type(b['covered']) is int and b['total']>0 and b['total']==b['covered'], 'Policy branch gap')
 
 
 def verify(directory, expected, hosted=False):
@@ -107,10 +107,10 @@ def operations(data):
     post=data['postman']
     require(post.get('requests')==post.get('assertions')==31 and post['failures']==0 and post['version'],'Postman inventory')
     k=data['k6']
-    require(k.get('requests')==60 and k['failed']==0 and k['correct']==1 and k['vus']==2 and k['created']==12 and k['rate']>0,'Load inventory')
+    require(k.get('requests')==60 and k['failed']==0 and k['correct']==1 and k['vus']==2 and k['created']==12 and math.isfinite(k['rate']) and k['rate']>0,'Load inventory')
     for key in ('read','write'):
         times=[k[key][stat] for stat in ('med','p(95)','p(99)','max')]
-        require(all(math.isfinite(n) and n>=0 for n in times) and times==sorted(times) and times[-1]>0,'Invalid latency')
+        require(all(type(n) in (float,int) and math.isfinite(n) and n>=0 for n in times) and times==sorted(times) and times[-1]>0,'Invalid latency')
 
 
 def release(directory, hosted):
@@ -118,14 +118,10 @@ def release(directory, hosted):
     verify(directory,expected)
     verify(hosted,expected,hosted=True)
     summary=json.loads((directory/'summary.json').read_text())
-    require(all(summary[k]==v for k,v in expected.items()) and summary['status']=='LOCAL_CANDIDATE_PASSED'
-            and summary['failures']==[],'Local qualification missing')
-    g=summary['grafana']
-    require(g['matched']==2 and g['anonymous']=='denied' and g['cleanup']=='REMOVED','Dashboard evidence')
-    for path in ('package.json','apps/backend/package.json','apps/frontend/package.json'):
-        require(json.loads(Path(path).read_text())['version']=='2.0.0','Version review required in '+path)
-    lock=json.loads(Path('package-lock.json').read_text())
-    require(lock['version']=='2.0.0' and all(lock['packages'][key]['version']=='2.0.0' for key in ('','apps/frontend','apps/backend')),'Version lock mismatch')
+    from candidate import complete, metadata, fingerprints
+    complete(summary, expected)
+    require(fingerprints(directory)==summary['sha256'], 'Evidence changed after qualification')
+    metadata()
     require(identity()==expected,'Checkout drift')
     print('MANIFEST_PARITY_ONLY',expected['commit'],'Manual approval and provenance review required.')
 

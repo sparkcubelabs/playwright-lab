@@ -62,7 +62,7 @@ class ArchiveTests(unittest.TestCase):
                 self.assertEqual(run.main(),1)
                 cmd.assert_called_once()
             self.assertEqual(stale.read_bytes(),b'old run')
-            exports=list(folder.glob('playwright-lab-BC-R2-*.zip'))
+            exports=list(folder.glob('playwright-lab-v2.0.0-*.zip'))
             self.assertEqual(len(exports),1)
             with zipfile.ZipFile(exports[0]) as z:
                 summary=json.loads(z.read('summary.json'))

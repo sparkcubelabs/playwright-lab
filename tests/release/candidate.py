@@ -1,41 +1,75 @@
-"""Generate a reviewable release metadata diff without editing tracked files."""
+"""Read-only release metadata and qualification inventory checks."""
+import hashlib
+import json
 from pathlib import Path
-import difflib,hashlib,json,subprocess
-from verify import identity,require
+from verify import require
 
-def upgrade():
-    identity()
-    paths=['package.json','apps/backend/package.json','apps/frontend/package.json','package-lock.json','tests/board-lab/pins.json']
-    original={p:Path(p).read_text() for p in paths}
-    meta={k:json.loads(v) for k,v in original.items()}
-    lock=meta['package-lock.json']
-    pins=meta['tests/board-lab/pins.json']['inputs']
-    updated={}
-    for path in paths[:3]:
-        key='' if path=='package.json' else str(Path(path).parent)
-        require(meta[path]['private'] is True and meta[path]['version']==lock['packages'][key]['version']=='1.0.1','Unexpected manifest')
-        meta[path]['version']=lock['packages'][key]['version']='2.0.0'
-        updated[path]=original[path].replace('"version": "1.0.1"','"version": "2.0.0"',1)
-    require(lock['version']=='1.0.1','Unexpected lock')
-    lock['version']='2.0.0'
-    updated['package-lock.json']=original['package-lock.json'].replace('"version": "1.0.1"','"version": "2.0.0"',4)
-    pinfile=paths[-1]
-    updated[pinfile]=original[pinfile]
-    for key in ('package-lock.json','apps/backend/package.json'):
-        old=hashlib.sha256(original[key].encode()).hexdigest()
-        require(old==pins[key],'Unreviewed pin drift '+key)
-        pins[key]=hashlib.sha256(updated[key].encode()).hexdigest()
-        updated[pinfile]=updated[pinfile].replace(old,pins[key])
-    patch=[]
-    for path in paths:
-        require(json.loads(updated[path])==meta[path],'Non-version drift '+path)
-        patch.extend(difflib.unified_diff(original[path].splitlines(True),updated[path].splitlines(True),'a/'+path,'b/'+path))
-    return ''.join(patch)
-if __name__=='__main__':
-    content=upgrade()
-    target=Path('test-results/v2-version.patch')
-    target.parent.mkdir(exist_ok=True)
-    target.write_text(content)
-    subprocess.run(['git','apply','--check',target],check=True)
-    print(content)
-    print('Version patch for review:',target)
+VERSION = '2.0.0'
+WEBKIT = 'sha256:53d5d5e3cd8179ce4918b00797931f5bc2c4ea4963349bef423e6d43628308e9'
+IMAGES = {
+    'k6': 'docker.io/grafana/k6@sha256:70949facc324f13a8903d24ee5b817ff32aca02bda3458389611e6aa4b38a097',
+    'grafana': 'docker.io/grafana/grafana@sha256:39ea0b320e028714b493a24fe8b3fc6223bbced72c3af22016fa485e74c0d2f5',
+}
+STEPS = [
+    'browser preflight', 'image k6', 'image grafana', 'mobile regression',
+    'quality', 'check_supply_chain', 'test_supply_chain', 'test_policy_coverage',
+    'tests/board-lab', 'tests/storybook', 'tests/release', 'contract', 'Postman reference',
+    'test:migrations', 'test:storybook', 'firefox', 'webkit', 'reliability', 'board build',
+    'live1', 'live1 operations', 'live2', 'live2 operations', 'grafana', 'local parity',
+]
+
+
+def metadata(root=Path('.')):
+    def read(path):
+        return json.loads((root / path).read_text())
+    lock = read('package-lock.json')
+    require(lock['version'] == VERSION, 'Lock version')
+    for key in ('', 'apps/backend', 'apps/frontend'):
+        manifest = read(Path(key) / 'package.json')
+        entry = lock['packages'][key]
+        require(manifest['private'] is True and manifest['name'] == entry['name']
+                and manifest['version'] == entry['version'] == VERSION, 'Manifest drift ' + key)
+    api = read('contracts/v2/openapi.json')
+    require(api['info']['version'] == VERSION, 'API version')
+    pins = read('tests/board-lab/pins.json')['inputs']
+    for name in ('package-lock.json', 'apps/backend/package.json', 'contracts/v2/openapi.json'):
+        require(hashlib.sha256((root / name).read_bytes()).hexdigest() == pins[name], 'Pin drift ' + name)
+
+
+def complete(report, expected):
+    require(all(report.get(k) == v for k, v in expected.items()), 'Stale qualification')
+    require(report.get('status') == 'LOCAL_CANDIDATE_PASSED' and report.get('stage') == 'complete'
+            and report.get('failures') == [] and report.get('passed') == STEPS, 'Incomplete qualification')
+    images = report['images']
+    for name, ref in IMAGES.items():
+        require(images.get(name, {}).get('ref') == ref, 'Unexpected image ' + name)
+    if 'webkit' in images:
+        image = images['webkit']
+        require(image['digest'] == WEBKIT and image['cleanup'] == 'REMOVED', 'WebKit image or cleanup')
+    grafana = report['grafana']
+    require(grafana['matched'] == 2 and grafana['anonymous'] == 'denied'
+            and grafana['cleanup'] == 'REMOVED' and grafana['version'], 'Dashboard evidence')
+
+
+def fingerprints(directory):
+    paths = ['quality.json', 'firefox.json', 'webkit.json', 'reliability.json',
+             'dashboard.json', 'board.postman_collection.json']
+    for name in ('live1', 'live2'):
+        paths.extend(name + suffix for suffix in (
+            '.json', '-ops.json', '-axe-360.json', '-axe-1280.json', '-android.png', '-iphone.png', '-dashboard-360.png', '-dashboard-1280.png'))
+    hashes = {}
+    for name in paths:
+        path = directory / name
+        require(path.is_file() and not path.is_symlink() and path.stat().st_size > 0, 'Missing evidence ' + name)
+        data = path.read_bytes()
+        if name.endswith('.png'):
+            require(data.startswith(b'\x89PNG\r\n\x1a\n') and data.endswith(b'IEND\xaeB`\x82'), 'Invalid PNG ' + name)
+        else:
+            require(isinstance(json.loads(data), dict), 'Invalid report ' + name)
+        hashes[name] = hashlib.sha256(data).hexdigest()
+    return hashes
+
+
+if __name__ == '__main__':
+    metadata()
+    print('Release metadata verified', VERSION)

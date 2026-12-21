@@ -1,6 +1,8 @@
 # Sparkcube Playwright Lab
 
-**Next release · v2.0 Release Readiness Board** — [Roadmap](docs/ROADMAP-v2.md) and [v2 requirements](docs/REQUIREMENTS.md#release-readiness-board). Phase 4.00 covers planning only. The runnable product remains the v1 Task Manager. See [PostgreSQL migration tooling](docs/MIGRATIONS.md) and the [local v2 API contract preview](contracts/v2/README.md).
+**v2.0.0 · Release Readiness Board** — [Board setup](docs/BOARD.md) · [API examples](contracts/v2/README.md) · [Release qualification](tests/release/README.md) · [Roadmap](docs/ROADMAP-v2.md)
+
+The React board uses PostgreSQL for project membership, release checks, defect ownership, approval decisions and audit history. Run `npm run board:build` followed by `npm run board:rehearse` on a configured lab host for a disposable exercise with synthetic users. The original Task Manager remains available separately.
 
 [![Quality gates](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml/badge.svg)](https://github.com/sparkcubelabs/playwright-lab/actions/workflows/quality.yml) [MIT license](LICENSE)
 
@@ -8,7 +10,7 @@
 
 **What happens when a slow search finishes after a newer one?** The Task Manager must keep the latest results. A [component test](tests/integration/task-manager.test.ts) resolves the requests out of order and checks both cancellation and the final screen. [HTTP tests](tests/api/contract.spec.ts) verify query semantics against Express. [Browser tests](tests/e2e/tasks.spec.ts) exercise the real search control across three engines.
 
-This SDET portfolio from [Sparkcube Labs](https://github.com/sparkcubelabs) pairs a React and TypeScript application with its own API, test fixtures and CI evidence. The in-memory store gives each test a fresh starting point. No external account, database or AI service is required.
+This SDET portfolio from [Sparkcube Labs](https://github.com/sparkcubelabs) pairs a React and TypeScript application with its own API, test fixtures and CI evidence. The Task Manager’s in-memory store gives each test a fresh starting point. This Task Manager example needs no external account, database or AI service.
 
 ![Task Manager with the create form, status filter, task statistics and two sample tasks](docs/images/task-manager.png)
 
@@ -56,14 +58,14 @@ Run `npm run storybook` for the loopback component explorer. Run `npm run test:s
 
 | Layer | Expected executions | Example risk |
 | --- | ---: | --- |
-| Vitest unit, integration and React | 240 | Invalid writes, stale responses, duplicate submissions |
+| Vitest unit, integration and React | 378 | Invalid writes, stale responses, duplicate submissions |
 | Playwright API | 27 | Incorrect status codes, partial updates, leaked error details |
 | Chromium baseline | 18 | A successful UI action loses data on reload |
 | Chromium advanced | 15 | Accessibility violations and overflow at 320, 768 and 1280 pixels |
 | Storybook Chromium | 36 | Missing states, inaccessible forms, layout and theme regressions |
 | Firefox and WebKit | 18 each | Browser-specific failures in the same 18 baseline scenarios |
 
-The main job expects **336 Vitest and browser executions**. The two compatibility jobs bring the total to **372**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
+The main job expects **474 Vitest and browser executions**. The two compatibility jobs bring the total to **510**. Repeating scenarios across engines increases the execution count without adding new test cases. The separate [reliability check](scripts/run_reliability.py) repeats runs in parallel and changes spec order.
 
 ## Navigation and appearance
 

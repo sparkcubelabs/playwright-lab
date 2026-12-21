@@ -1,4 +1,4 @@
-# Release board integration candidate
+# Release Readiness Board lab setup
 
 Use a fresh disposable lab database with the existing lab_owner and lab_app roles and a private Unix socket. Keep the v1 Task Manager on its normal build and test commands. Run `npm run board:build` before `npm run board:rehearse`. The rehearsal owns its synthetic credentials, tests the session migration after restoring the original schema, then removes the disposable database. Default rehearsal behavior stays available without the application option.
 

@@ -1,7 +1,8 @@
 """Local B and C evidence for a clean candidate. No release or remote write."""
-import argparse, json, os, platform, shutil, subprocess, sys, tempfile, zipfile, re
+import argparse, json, os, platform, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from verify import identity, verify, require, operations
+from candidate import complete, metadata, fingerprints, IMAGES
 from dashboard import grafana, pod
 from contextlib import nullcontext
 from webkit_host import webkit, ENDPOINT
@@ -9,7 +10,7 @@ HERE=Path(__file__).resolve().parent
 root=Path('test-results')
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--pull',action='store_true',help='Resolve linux/amd64 manifests and pull the two Grafana images by digest')
+    parser.add_argument('--pull',action='store_true',help='Pull both approved linux/amd64 images by digest')
     parser.add_argument('--container-webkit',action='store_true')
     parser.add_argument('--pull-webkit',action='store_true')
     parser.add_argument('--preflight-only',action='store_true')
@@ -24,6 +25,7 @@ def main():
             if endpoint:env[ENDPOINT]=endpoint
             return subprocess.run(['node',HERE/'preflight.mjs'],env=env).returncode
     start=identity()
+    metadata()
     root.mkdir(exist_ok=True)
     out=Path(tempfile.mkdtemp(prefix='release-local-',dir=root))
     report=dict(**start,host=[platform.system(),platform.machine(),platform.release(),os.cpu_count()],passed=[],failures=[],images={},status='REVIEW')
@@ -56,14 +58,8 @@ def main():
                         if path.is_file():shutil.copyfile(path,out/(name+'-'+file))
             else:raise ValueError('Expected one new report for '+name)
     def image(key):
-        repo='docker.io/grafana/'+key
-        ref=os.environ.get('LAB_'+key.upper()+'_REF','')
-        if not ref and args.pull:
-            manifest=json.loads(pod('manifest','inspect',repo+':latest'))
-            selected=[m['digest'] for m in manifest['manifests'] if m.get('platform',{}).get('os')=='linux' and m['platform'].get('architecture')=='amd64']
-            require(len(selected)==1,'Expected one Linux amd64 manifest')
-            ref=repo+'@'+selected[0]
-        require(re.fullmatch(re.escape(repo)+r'@sha256:[a-f0-9]{64}',ref),'Missing pinned '+key+' reference')
+        ref=IMAGES[key]
+        require(os.environ.get('LAB_'+key.upper()+'_REF',ref)==ref,'Unexpected image override '+key)
         if args.pull:pod('pull',ref)
         info=json.loads(pod('image','inspect',ref))[0]
         require(info['Architecture']=='amd64' and info['Os']=='linux' and (ref in (info.get('RepoDigests') or []) or info.get('Digest')==ref.split('@')[1]),'Image mismatch')
@@ -72,8 +68,9 @@ def main():
     def qualify():
         os.environ.pop('BOARD_K6_IMAGE',None)
         for key in ('k6','grafana'):
-            if key=='k6' and shutil.which('k6') and not os.getenv('LAB_K6_REF') and not args.pull:continue
             guarded('image '+key,lambda:image(key))
+        if report['failures']:
+            return
         guarded('mobile regression',lambda:run('node','--test',HERE/'mobile.test.mjs'))
         guarded('quality',lambda:collect('evidence/*/manifest.json','quality','npm','run','evidence'))
         for check in ('check_supply_chain','test_supply_chain','test_policy_coverage'):
@@ -110,8 +107,12 @@ def main():
         require(identity()==start,'Checkout drift')
         if not report['failures'] and 'grafana' in report and 'local parity' in report['passed']:
             report['status']='LOCAL_CANDIDATE_PASSED'
+            report['stage']='evidence integrity'
+            report['sha256']=fingerprints(out)
+            complete(dict(report,stage='complete'),start)
             report['stage']='complete'
     except Exception as exc:
+        report['status']='REVIEW'
         report['failures'].append(report['stage'])
         print('REVIEW',report['stage'],type(exc).__name__,str(exc)[:240],flush=True)
     finally:
@@ -122,7 +123,7 @@ def main():
         archive=out.with_suffix('.zip')
         print(report['status'],report['failures'],archive)
         if args.copy_to:
-            target=args.copy_to/('playwright-lab-BC-R2-'+start['commit'][:10]+'-'+archive.name)
+            target=args.copy_to/('playwright-lab-v2.0.0-'+start['commit'][:10]+'-'+archive.name)
             with zipfile.ZipFile(archive) as z:
                 require(z.testzip() is None and json.loads(z.read('summary.json'))['commit']==start['commit'],'Archive identity mismatch')
             with target.open('xb') as f, archive.open('rb') as src:

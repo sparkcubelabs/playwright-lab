@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Sparkcube Labs Release Readiness Board",
-    "version": "2.0.0-draft.1",
-    "description": "Contract preview. JSON bodies up to 16 KiB. Session and CSRF enforcement are planned for phase 4.07."
+    "version": "2.0.0",
+    "description": "JSON bodies up to 16 KiB. The local preview serves synthetic examples. The board application enforces sessions and CSRF checks."
   },
   "servers": [
     {

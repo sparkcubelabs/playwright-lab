@@ -10,6 +10,7 @@ import time
 from contextlib import contextmanager
 
 from verify import require
+from candidate import WEBKIT
 
 REPO = 'mcr.microsoft.com/playwright'
 ENDPOINT = 'LAB_WEBKIT_WS'
@@ -51,14 +52,18 @@ def select_image(ver,pull):
     tag=f'{REPO}:v{ver}-noble'
     if pull:
         print('Pulling',tag,flush=True)
-        pod('pull',tag,timeout=1200)
-    image=json.loads(pod('image','inspect',tag))[0]
+        pod('pull',REPO+'@'+WEBKIT,timeout=1200)
+    try:
+        raw=pod('image','inspect',REPO+'@'+WEBKIT)
+    except subprocess.CalledProcessError:
+        raw=pod('image','inspect',tag)
+    image=json.loads(raw)[0]
     digest=image.get('Digest','')
     ident=image['Id'].removeprefix('sha256:')
     require(image['Os']=='linux' and image['Architecture']=='amd64' and
             re.fullmatch('sha256:[a-f0-9]{64}',digest) and re.fullmatch('[a-f0-9]{64}',ident),
             'Invalid WebKit image metadata')
-    require(any(x.startswith(REPO+'@sha256:') for x in image.get('RepoDigests') or []),'Microsoft image provenance missing')
+    require(digest == WEBKIT, 'Unexpected WebKit image digest')
     return dict(tag=tag,digest=digest,id=ident)
 
 def ready(cid):
