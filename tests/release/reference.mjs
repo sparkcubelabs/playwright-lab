@@ -1,0 +1,13 @@
+import {collection} from './collection.mjs';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const accounts=new Map(['qa','dev','review'].map(name=>[name,{password:'{{'+name+'Password}}'}]));
+const data=collection('{{baseUrl}}',accounts);
+const spec=JSON.parse(readFileSync(new URL('../../contracts/v2/openapi.json',import.meta.url),'utf8'));
+const expected=Object.entries(spec.paths).flatMap(([path,ops])=>Object.keys(ops).filter(key=>['get','post','patch','put','delete'].includes(key)).map(key=>key.toUpperCase()+' '+path.replace(/\{[^}]+\}/g,':id')));
+const actual=data.item.map(({request:r})=>r.method+' '+r.url.replace('{{baseUrl}}','').replace(/\{\{(?:rid|did)\}\}/g,':id').replace(/\/projects\/[12](?=\/)/,'/projects/:id').replace('/checks/unit','/checks/:id'));
+assert.equal(expected.length,14);
+assert.deepEqual([...new Set(actual)].sort(),expected.sort());
+assert.equal(data.item.length,31);
+data.variable=[{key:'baseUrl',value:'http://127.0.0.1:43103'}];
+process.stdout.write(JSON.stringify(data,null,2)+'\n');

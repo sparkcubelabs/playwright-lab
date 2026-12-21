@@ -1,6 +1,12 @@
 # Release Readiness Board v2.0
 
-Delivery plan for Sparkcube Playwright Lab. Phase 4.04 adds [isolated domain policies](DOMAIN-POLICIES.md). Keep the v1.0.0 and v1.0.1 tags unchanged.
+## 2.0.0 candidate scope
+
+The [board](BOARD.md) and the Task Manager ship in the same source tree. The board includes project roles, server-side sessions, conditional decisions, PostgreSQL audit history and a React interface. The [API examples](../contracts/v2/README.md) and [operational rehearsal](../tests/release/README.md) are separate entry points.
+
+The table below preserves the original plan. It does not certify every milestone. The delivered Grafana exercise uses measured snapshots, Postman runs locally, and mobile checks use emulation. See [traceability](TRACEABILITY-MATRIX.md#release-readiness-board) for outstanding objectives and the [release checklist](RELEASE.md) for publication criteria. Preserve both existing v1 tags.
+
+## Example workflow
 
 A reviewer opens a ready release on desktop. QA reopens a blocking defect on mobile. The reviewer submits the stale approval. The API rejects it and the dashboard explains why. After a developer submits a fix and QA verifies it, the reviewer can approve the latest revision. Restarting the service preserves the decision and history.
 
@@ -20,9 +26,9 @@ The [v1.0.1 release](https://github.com/sparkcubelabs/playwright-lab/releases/ta
 - [Test strategy and thresholds](TEST-STRATEGY.md#release-readiness-board)
 - [Planned verification](TRACEABILITY-MATRIX.md#release-readiness-board)
 
-## Delivery plan
+## Original delivery plan
 
-Allow roughly 20–24 weeks at 8–10 hours per week. Re-estimate after the first PostgreSQL-backed screen. Review one milestone at a time and test behavior when introduced.
+The original estimate was 20–24 weeks at 8–10 hours per week. Implementation combined several milestones into application, operations and release qualification packages.
 
 | Phase | Deliverable | Exit evidence |
 | --- | --- | --- |
@@ -46,7 +52,7 @@ Allow roughly 20–24 weeks at 8–10 hours per week. Re-estimate after the firs
 | 4.17 | CI and reliability | Match manifests across jobs, including Postman CLI. Repeat isolated suites without retries. |
 | 4.18 | Release review | Review public examples, documentation, sanitized Postman publication and demo. Tag only the validated commit after approval. |
 
-## Phase 4.00 review
+## Historical Phase 4.00 review
 
 - [x] Record clean local baseline, hosted run identity and evidence gaps.
 - [x] Record the four [approved design decisions](REQUIREMENTS.md#phase-400-decisions).
@@ -55,7 +61,7 @@ Allow roughly 20–24 weeks at 8–10 hours per week. Re-estimate after the firs
 
 ## Phase 4.01 frontend dependency review
 
-The December 19, 2026 trial used commit `80b9916`, Node.js 26.15.0 and npm 11.21.3. The four candidates below are eligible for a controlled Phase 4.02 build. This review leaves the application, compiler, manifests and root lockfile unchanged.
+The December 19, 2026 trial used commit `80b9916`, Node.js 26.15.0 and npm 11.21.3. The four candidates below were eligible for a controlled Phase 4.02 build. This review leaves the application, compiler, manifests and root lockfile unchanged.
 
 | Frontend candidate | Exact version | Declared license | Reason for trial |
 | --- | --- | --- | --- |

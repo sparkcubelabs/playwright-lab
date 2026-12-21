@@ -1,6 +1,6 @@
 # AI-assisted engineering workflow
 
-Status: 3B.12 and 3B.13 passed hosted structural and quality gates at commits f787477 and 708bd8a. The supplied combined smoke response was partially compliant; Background Exec and NOT RUN were omitted, and observed actions and skill discovery still need confirmation. 3B.14 added [independent review](AI-REVIEW.md) and passed hosted CI; a reviewer response was received. 3B.15 prepares a [local MCP integration](MCP.md), separate from agent and application acceptance. Cline with local Ollama is the reference assistant. Other compatible clients are optional and require separate authorization. No AI service, model, MCP server or agent is required to build, test or run CI.
+The 3B.12 and 3B.13 milestones passed hosted structural and quality gates at commits f787477 and 708bd8a. The supplied combined smoke response was partially compliant; Background Exec and NOT RUN were omitted, and observed actions and skill discovery still need confirmation. 3B.14 added [independent review](AI-REVIEW.md) and passed hosted CI; a reviewer response was received. 3B.15 prepared a [local MCP integration](MCP.md), separate from agent and application acceptance. Cline with local Ollama is the reference assistant. Other compatible clients are optional and require separate authorization. No AI service, model, MCP server or agent is required to build, test or run CI.
 
 ## 1. Instruction routing
 
@@ -33,7 +33,8 @@ Open the repository root in the IDE. Confirm AGENTS.md and the Cline workspace r
 | TypeScript/application change | npm run typecheck; npm run lint; npm run format:check; npm run build; affected tests |
 | Unit/integration tests | npm run test:unit or npm run test:integration; relevant static checks |
 | API/browser tests | npm run test:api or npm run test:browser; relevant static checks |
-| Full milestone or release acceptance | npm run evidence; inspect manifest and GitHub Actions for the intended commit |
+| Standard quality gates | `npm run evidence` and review the manifest for the intended commit |
+| Board release | Follow [qualification](../tests/release/README.md) with explicit approval for live tools. Compare local and hosted evidence on clean main. |
 | Dependency change | Review registry metadata, lockfile, lifecycle scripts and npm audit; require approval before installs |
 
 Never weaken tests, ignore failures, change expected evidence counts or enable retries to make a run appear green. A new approved test scope may legitimately require updating documentation and expected counts. An audit is a point-in-time check, not a guarantee of security. Keep raw logs, generated reports and traces out of Git; inspect before disclosure.

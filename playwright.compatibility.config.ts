@@ -3,6 +3,9 @@ import { resolve } from 'node:path';
 
 const evidenceRoot = process.env.SPARKCUBE_EVIDENCE_DIR ?? 'test-results/compatibility/manual';
 
+const wsEndpoint = process.env.LAB_WEBKIT_WS;
+const remote = wsEndpoint ? { connectOptions: { wsEndpoint } } : {};
+
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.ts',
@@ -24,6 +27,6 @@ export default defineConfig({
   },
   projects: [
     { name: 'firefox', use: { browserName: 'firefox' } },
-    { name: 'webkit', use: { browserName: 'webkit' } },
+    { name: 'webkit', use: { browserName: 'webkit', ...remote } },
   ],
 });

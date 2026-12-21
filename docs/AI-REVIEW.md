@@ -1,6 +1,6 @@
 # Independent AI engineering review
 
-Status: 3B.14 hosted CI passed at commit d49873e. The supplied reviewer response identified all three synthetic defects, flagged a fixture-dependent risk without claiming a confirmed defect, and reported NOT RUN. Severity labels differed from the prescribed taxonomy (High/Medium/Low instead of BLOCKER/MAJOR/MINOR). Record the real model/client, discovery, observed actions, and human disposition before full acceptance. The missingId fixture property was not inspected; verify the existing fixture and malformed-ID tests before approving changes. Independent review is not an automated CI gate or a replacement for tests, code-owner approval or security review.
+Hosted CI for 3B.14 passed at commit d49873e. The supplied reviewer response identified all three synthetic defects, flagged a fixture-dependent risk without claiming a confirmed defect, and reported NOT RUN. Severity labels differed from the prescribed taxonomy (High/Medium/Low instead of BLOCKER/MAJOR/MINOR). Record the real model/client, discovery, observed actions, and human disposition before full acceptance. The missingId fixture property was not inspected; verify the existing fixture and malformed-ID tests before approving changes. Independent review is not an automated CI gate or a replacement for tests, code-owner approval or security review.
 
 ## 1. Roles and separation
 

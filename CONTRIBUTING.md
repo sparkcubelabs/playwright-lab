@@ -8,7 +8,7 @@ respectful, focus on the behavior under review and avoid personal information.
 2. Add a regression test for behavior changes. Update the [traceability matrix](docs/TRACEABILITY-MATRIX.md)
    when coverage changes. Keep retries, thresholds and expected counts honest.
 3. Run `python3 scripts/check_supply_chain.py`, `npm run validate` and `npm run build`.
-   Run affected browser suites. Report failures and anything you could not run.
+   For documentation changes, run `python3 scripts/check_docs.py` and `git diff --check`. Check command examples against the current scripts. For board changes, select the [relevant rehearsal](tests/release/README.md). Run affected browser suites. Report failures and anything you could not run.
 4. Submit a focused pull request with reproduction steps and sanitized results.
    Explain dependency changes and any new permissions or lifecycle scripts.
 

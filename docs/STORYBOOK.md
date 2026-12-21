@@ -1,12 +1,12 @@
 # Storybook workspace states
 
-Phase 4.03 uses Storybook 11.0.7 with React, Vite, Tailwind, docs and accessibility addons. Stories use real UI components and synthetic props. They require no API or accounts.
+The workspace uses Storybook 11.0.7 with React, Vite, Tailwind and the documentation and accessibility add-ons. Stories use real UI components and synthetic props. They require no API or accounts.
 
 From the root after the locked installation and Chromium setup described in the [README](../README.md), run any of the following commands.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run storybook` | Open the local developer service on 127.0.0.1 port 6006. Stop with Ctrl+C. |
+| `npm run storybook` | Start the server and open [Storybook](http://127.0.0.1:6006/) manually. Stop with Ctrl+C. |
 | `npm run storybook:build` | Generate the site in test-results/storybook/site |
 | `npm run test:storybook` | Build and run the Chromium suite with one worker and zero retries |
 

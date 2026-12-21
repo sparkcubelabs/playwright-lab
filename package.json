@@ -1,6 +1,6 @@
 {
   "name": "sparkcube-playwright-lab",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -37,7 +37,11 @@
     "storybook:build": "(cd apps/frontend && STORYBOOK_DISABLE_TELEMETRY=1 npm_config_offline=true storybook build --output-dir ../../test-results/storybook/site) && python3 tests/storybook/preview.py",
     "db:migrate": "node apps/backend/scripts/db.mjs",
     "test:migrations": "node --test tests/migrations/*.test.mjs",
-    "test:storybook": "npm run storybook:build && playwright test --config tests/storybook/playwright.config.mjs && python3 tests/storybook/check.py"
+    "test:storybook": "npm run storybook:build && playwright test --config tests/storybook/playwright.config.mjs && python3 tests/storybook/check.py",
+    "board:build": "npm run build && node apps/frontend/board-build.mjs",
+    "board:rehearse": "python3 -B tests/board-lab/runtime.py --application",
+    "board:migrate": "node apps/backend/board-migrate.mjs",
+    "board:start": "node apps/backend/start-board.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

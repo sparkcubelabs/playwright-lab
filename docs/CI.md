@@ -1,6 +1,28 @@
 # Continuous integration
 
-Status: 3B.11 first hosted run passed on December 16, 2026. Commit 430964e; [run 49895904258](https://github.com/sparkcubelabs/playwright-lab/actions/runs/49895904258); all nine gates passed, 80/80 tests passed, zero failed/skipped, zero vulnerabilities reported, clean identity verified and 39 files uploaded (527,806-byte archive). Artifact upload is verified from logs; independent inspection of the downloaded archive is separate.
+## v2.0.0 verification
+
+The [quality workflow](../.github/workflows/quality.yml) runs one Chromium job and two compatibility jobs. The standard manifest contains eleven gates and 438 Vitest and Playwright executions. Storybook contributes 36 more and the compatibility jobs contribute 18 each. The 510 subtotal excludes the separate Node, Python, contract and migration checks. It is an expected count, not a result.
+
+The Chromium job also checks release metadata, release regressions, mobile helper behavior, migration tooling, Swagger UI and API examples. The [manual board workflow](../.github/workflows/board-lab.yml) invokes the fixture gate and retains its synthetic results for seven days. The [full operational rehearsal](../tests/release/README.md) runs separately on the lab host. Passing the three quality jobs alone cannot establish that the board, Postman, k6 and Grafana checks passed.
+
+For publication, compare the clean main commit, lockfile, workflow attempt and local evidence using the [release checklist](RELEASE.md).
+
+### Local candidate snapshot
+
+Commit `1eaaab3a77dfab74c47d8af6716235e920ac498f` passed all 25 local steps on 21 December 2026. Quality run `20261221T070231Z-7ef962c9` reported the following Vitest V8 coverage. These numbers apply only to that commit, before the documentation revision.
+
+| Scope | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: |
+| Combined | 98.96% | 97.23% | 100% | 100% |
+| Backend | 99.39% | 97.85% | 100% | 100% |
+| Frontend | 98.52% | 96.69% | 100% | 100% |
+
+The local archive contained 22 matching file hashes. Each rehearsal used a source cluster and a separate restore target. This record supplies a comparison point for the next run. Hosted results and publication require separate verification.
+
+## Historical Task Manager runs
+
+The 3B.11 first hosted run passed on December 16, 2026. Commit 430964e; [run 49895904258](https://github.com/sparkcubelabs/playwright-lab/actions/runs/49895904258); all nine gates passed, 80/80 tests passed, zero failed/skipped, zero vulnerabilities reported, clean identity verified and 39 files uploaded (527,806-byte archive). Artifact upload is verified from logs; independent inspection of the downloaded archive is separate.
 
 The second hosted run (3B.12) also passed on December 16, 2026: commit f787477, [run 49910607571](https://github.com/sparkcubelabs/playwright-lab/actions/runs/49910607571), all nine gates and 80/80 tests passed, zero failed/skipped and zero vulnerabilities reported. The job summary reported 37.14% Vitest-only line coverage and the logs confirmed 39 evidence files uploaded. Rule/skill behavior is not a CI assertion.
 
@@ -35,7 +57,7 @@ The matrix adds two independent Ubuntu 24.04 jobs, Firefox and WebKit, without m
 
 Each job checks clean commit identity, records the lockfile digest and target browser metadata, checks both command exit codes, requires 18 passed with zero failed/skipped from JUnit and a nonempty HTML report, and publishes separate evidence as `compatibility-<browser>-<run-id>-<attempt>`. A failed or missing required report fails that job. Reports are retained for 14 days; available evidence uploads even on failure unless cancelled. Setup failures before a manifest is created are recorded in Actions logs, not presented as a completed test run.
 
-For 3B.16C acceptance, require all three jobs green for the intended commit, the original 86 passing executions and 18/18 on each additional engine (122 total executions across jobs), the three corresponding artifacts and matching clean commit/lockfile identity. Inspect the downloaded manifests and reports; a job summary alone is not full artifact inspection. Run #7 met the visible job-summary counts; complete artifact acceptance still requires downloaded evidence review. No extra browser installations are required on the Fedora reference workstation. Existing branch protection is not modified; required checks must be configured separately if desired.
+The historical 3B.16C acceptance criteria required all three jobs green for the intended commit, the original 86 passing executions and 18/18 on each additional engine (122 total executions across jobs), the three corresponding artifacts and matching clean commit/lockfile identity. Inspect the downloaded manifests and reports; a job summary alone is not full artifact inspection. Run #7 met the visible job-summary counts; complete artifact acceptance still requires downloaded evidence review. The local Fedora release run now requires native Chromium and Firefox plus the pinned WebKit container. Existing branch protection is not modified; required checks must be configured separately if desired.
 
 ## Opt-in reliability evidence (3B.16D)
 
@@ -43,7 +65,7 @@ At 3B.16D the regular hosted three-job workflow and its 122 expected executions 
 
 ## Candidate gates
 
-Run #9 at `bb3ad22` passed 145 hosted executions and reported 56.19% Vitest line coverage. Phase 4.02B adds five theme component tests and one advanced Chromium journey. Phase 4.02C adds five UI component tests. Phase 4.02D adds four shell tests and three navigation journeys. Phase 4.02E adds one navigation integration case and five advanced journeys. The 4.02E coverage extension adds 30 Vitest cases. The main job expects 240 Vitest, 27 Playwright API, 18 Chromium and 15 advanced results plus 36 separate Storybook cases. The separate reliability run now expects 198 executions including 45 advanced repetitions. Firefox and WebKit each repeat the baseline 18. The advanced report includes [appearance captures](DESIGN-QUALIFICATION.md). Local pixel comparisons run separately. Check the [release checklist](RELEASE.md) before tagging.
+The main job expects 378 Vitest, 27 Playwright API, 18 Chromium baseline and 15 advanced results plus 36 separate Storybook cases. The optional reliability run expects 198 executions, including 45 advanced repetitions. The advanced report includes [appearance captures](DESIGN-QUALIFICATION.md). Local pixel comparisons run separately.
 
 The evidence runner checks the source inventory against both application workspaces and requires exercised lines in the HTTP adapter, frontend client and React UI. Vitest enforces the [coverage minimums](TEST-STRATEGY.md). Startup files remain in the denominator.
 
@@ -62,7 +84,7 @@ References: [Playwright CI](https://playwright.dev/docs/ci), [Node.js version ar
 
 ## Evidence and acceptance
 
-Open the repository Actions tab, select the Quality gates run, inspect the job summary and download the artifact named quality-evidence-<run-id>-<attempt>. The artifact includes the manifest, per-gate logs, Vitest JUnit and V8 coverage, separate Playwright API/browser/advanced JUnit and HTML, and available browser failure traces/screenshots. Hidden files are excluded. Retention is 14 days subject to repository settings. Artifacts are not committed; use synthetic data only and inspect files before distributing them. Local Vitest coverage does not measure Playwright execution.
+Open the repository Actions tab, select the Quality gates run, inspect the job summary and download the artifact named `quality-evidence-<run-id>-<attempt>`. The artifact includes the manifest, per-gate logs, Vitest JUnit and V8 coverage, separate Playwright API/browser/advanced JUnit and HTML, and available browser failure traces/screenshots. Hidden files are excluded. Retention is 14 days subject to repository settings. Artifacts are not committed; use synthetic data only and inspect files before distributing them. Local Vitest coverage does not measure Playwright execution.
 
 Require fresh reports on the intended commit. A failed setup may still upload partial results. Treat missing evidence as incomplete. Review branch protection and required checks separately in repository settings.
 
@@ -82,4 +104,4 @@ The full quality job separately runs [Storybook checks](STORYBOOK.md) and retain
 
 ## Domain policy verification
 
-The full quality job runs five coverage-gate regression checks with `python3 scripts/test_policy_coverage.py`. The evidence runner expects 240 Vitest executions including 90 release policy cases. Its policy-mutations gate independently inverts two rules in temporary copies. The coverage report must include every [policy module](DOMAIN-POLICIES.md) with 100% branch coverage. The Node replay and deliberate failures do not count as additional Vitest cases.
+The full quality job runs ten coverage-gate regression checks with `python3 scripts/test_policy_coverage.py`. The evidence runner expects 378 Vitest executions including 90 release policy cases. Its policy-mutations gate independently inverts two rules in temporary copies. The coverage report must include every [policy module](DOMAIN-POLICIES.md) with 100% branch coverage. The Node replay and deliberate failures do not count as additional Vitest cases.

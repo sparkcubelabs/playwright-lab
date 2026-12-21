@@ -1,12 +1,12 @@
-# Sparkcube Task Manager — requirements specification
+# Sparkcube Playwright Lab — requirements specification
 
-The opening sections describe v1. The [Release Readiness Board](#release-readiness-board) section records the v2 proposal. See the [roadmap](ROADMAP-v2.md) for milestones.
+The opening sections cover the v1 Task Manager. Jump to the [Release Readiness Board](#release-readiness-board) for v2.0.0 or see the [roadmap](ROADMAP-v2.md) for the original plan.
 
-Status: accepted requirements and design baseline. Application, Vitest, Playwright API and initial Chromium E2E test sources exist; automated execution evidence is recorded separately. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
+This specification records the accepted requirements and design baseline. The [matrix](TRACEABILITY-MATRIX.md) tracks test implementation. Run manifests record execution results. This file is the sole authority for functional requirements, acceptance criteria, API behavior and decision status.
 
 ## 1. Scope
 
-The Task Manager is a small application under test for a professional SDET portfolio. Initial scope: CRUD, status changes, filtering/search, input validation, UI states, statistics, six REST endpoints, in-memory data and basic accessibility. FR-007 and FR-010 are should-have; all other FRs are must-have. Authentication/authorization, production deployment, file uploads, real-time features, mobile coverage, internationalization and advanced accessibility are outside the initial release. PostgreSQL, Podman, k6 and Grafana are later milestones.
+The Task Manager is a small application under test for a professional SDET portfolio. Initial scope: CRUD, status changes, filtering/search, input validation, UI states, statistics, six REST endpoints, in-memory data and basic accessibility. FR-007 and FR-010 are should-have; all other FRs are must-have. Authentication/authorization, production deployment, file uploads, real-time features, mobile coverage, internationalization and advanced accessibility are outside the initial release. The board and its qualification tools use PostgreSQL, Podman, k6 and Grafana separately.
 
 ## 2. Functional requirements
 
@@ -193,17 +193,17 @@ Errors use [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457.htm
 | D-API-004 | ACCEPTED | POST accepts title, description, status and priority only. Title is required. Status and priority have the approved defaults. Description is optional. Reject unknown fields, explicit null values, malformed JSON, non-object bodies and invalid types. Malformed UUIDs return 400; valid UUIDs for missing tasks return 404. Use RFC 9457 error responses. |
 | D-UI-001 | ACCEPTED | Require accessible confirmation before deletion. Cancel leaves data unchanged. Statistics reflect the currently displayed filtered task list, including counts by status and priority. Display a visible error state for failed HTTP responses and network failures. |
 
-v1 register: 17 ACCEPTED, 2 DEFERRED, 0 pending approval. Changes to accepted decisions or criteria require human approval and synchronized traceability updates. Deferred decisions are outside the initial release. Implementation details not specified here (for example exact ports, package versions, test harness lifecycle, Unicode length counting, and error precedence for simultaneous invalid ID/body) must be settled when relevant; do not silently add business requirements.
+The original register now has 18 accepted decisions and one deferred decision. The four approved board decisions appear below. Changes to accepted decisions or criteria require human approval and synchronized traceability updates. Deferred decisions are outside the initial release. Implementation details not specified here (for example exact ports, package versions, test harness lifecycle, Unicode length counting, and error precedence for simultaneous invalid ID/body) must be settled when relevant; do not silently add business requirements.
 
 ## Release Readiness Board
 
-Phase 4.00 planning baseline. The earlier acceptance register applies to v1 only. New IDs start at 101. See the [verification matrix](TRACEABILITY-MATRIX.md#release-readiness-board) for current implementation status and run manifests for execution results. The board records a review decision and never deploys software.
+The v2 requirements build on the 4.00 baseline. The earlier acceptance register applies to v1 only. New IDs start at 101. See the [verification matrix](TRACEABILITY-MATRIX.md#release-readiness-board) for current implementation status and run manifests for execution results. The board records a review decision and never deploys software.
 
 ### Scope and migration
 
 Retain list, filter and search behavior from FR-001, FR-006 and FR-007 in FR-102. Adapt FR-002, FR-003 and FR-005 to FR-103 and FR-104. Retire destructive task deletion (FR-004) in favor of recorded transitions and history (FR-108). Retain FR-008 validation and FR-009 UI states in FR-109. Replace filtered task statistics (FR-010) with FR-105 and FR-110. Keep v1 tests until each change has a reviewed replacement or retirement record. No durable v1 task data exists to import.
 
-The existing NFRs remain a quality baseline. D-010 selects migration tooling in 4.05. Revisit D-009 for monitoring and load testing in 4.14–15. D-API-003 remains binding on v1. Only v2 lists can gain pagination. No changes to v1 routes in this phase.
+The existing NFRs remain a quality baseline. D-010 selects migration tooling in 4.05. D-009 stays deferred for the Task Manager. The board rehearsal includes bounded k6 and Grafana checks. D-API-003 remains binding on v1. Only v2 lists can gain pagination. No changes to v1 routes in this phase.
 
 ### Project permissions
 
@@ -307,7 +307,7 @@ QA creates candidates from a project checklist template. A new build gets a dist
 
 ### API contract outline
 
-Use project-scoped routes. The common prefix P means `/api/v2/projects/{projectId}` and R means `P/releases/{releaseId}`. These are notation shortcuts only. Phase 4.06 will define exact payloads, size limits and OpenAPI examples before endpoint implementation.
+Use project-scoped routes. The common prefix P means `/api/v2/projects/{projectId}` and R means `P/releases/{releaseId}`. These are notation shortcuts only. See [OpenAPI](../contracts/v2/openapi.json) for payloads, the 16 KiB JSON limit and examples.
 
 | Operation | Success |
 | --- | --- |
@@ -336,4 +336,4 @@ The maintainer approved these rules on 19 December 2026. Acceptance here records
 | D-RB-003 | ACCEPTED | Any reviewer in the same project can revoke an active approval with a reason, including a different reviewer from the approver (FR-106). |
 | D-RB-004 | ACCEPTED | Scope candidate resources under the project and require the current strong decision ETag on decision writes (FR-101, FR-107). |
 
-Additional list pagination, replay keys and the exact authentication middleware remain design tasks.
+The [board service](../apps/backend/src/board/server.ts) enforces sessions and CSRF checks. Additional pagination and replay keys remain outside this contract.

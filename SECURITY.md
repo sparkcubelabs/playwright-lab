@@ -1,9 +1,11 @@
 # Security policy
 
-This lab runs on loopback with synthetic tasks. Anyone who can reach the API can
-read and change tasks. Keep the frontend and API on a trusted local machine.
-Avoid public tunnels, port forwarding and production data. Restarting the API
-clears the in-memory store. Browser reports and traces can persist on disk.
+Use synthetic data on trusted local machines. Keep the services on loopback and avoid public tunnels, port forwarding and production credentials.
+
+- **Task Manager.** Anyone who can reach the API can read or change tasks. Restarting the process clears its in-memory store.
+- **Release Readiness Board.** The application uses PostgreSQL, project roles, session cookies and CSRF checks. Restarting the service does not erase the database. Manual setup has no default account. See [board setup](docs/BOARD.md) for deployment limits.
+- **Local fixtures.** Swagger examples and seeded rehearsals use synthetic identities. Keep database sockets private. Run the WebKit and k6 containers only on a trusted host because they share its network. Never forward the browser control port.
+- **Evidence.** Treat screenshots, logs, traces, API reports and database backups as private until reviewed. Remove session cookies, CSRF values, passwords, local paths and identifying data before disclosure.
 
 ## Report privately
 
