@@ -2,6 +2,10 @@
   max-width: 82rem;
   overflow-wrap: anywhere;
 }
+/* Only the release list and details share a row, even on wide screens. */
+.rb > main {
+  display: block;
+}
 .rb .card {
   padding: clamp(1rem, 2vw, 1.6rem);
   border-radius: 1rem;

@@ -326,6 +326,29 @@ try {
       await button(page, 'Refresh').click();
       await expect(page.getByRole('heading', { name: 'Approved', exact: true })).toBeVisible();
       await expect(button(page, 'Refresh')).toBeEnabled();
+      const layout = await page.locator('main').evaluate((main) => {
+        const bounds = (selector) => main.querySelector(selector).getBoundingClientRect();
+        const list = bounds('.columns > aside');
+        const detail = bounds('.columns > .detail');
+        return {
+          available: main.getBoundingClientRect().width,
+          columns: bounds('.columns').width,
+          summary: bounds('.stats').width,
+          list: list.width,
+          detail: detail.width,
+          stacked: detail.top >= list.bottom,
+          beside: detail.left >= list.right && Math.abs(detail.top - list.top) < 2,
+        };
+      });
+      const diagnostic = JSON.stringify({ width, ...layout });
+      assert.ok(layout.available >= width * 0.75, diagnostic);
+      assert.ok(layout.columns >= layout.available - 2, diagnostic);
+      assert.ok(layout.summary >= layout.available - 2, diagnostic);
+      if (width === 1280) {
+        assert.ok(layout.beside && layout.detail >= layout.available * 0.55, diagnostic);
+      } else {
+        assert.ok(layout.stacked && layout.detail >= layout.available - 2, diagnostic);
+      }
       const scan = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
