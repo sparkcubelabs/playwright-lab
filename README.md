@@ -4,6 +4,8 @@
 
 The board tracks builds, required checks, blocking defects and approval history. If QA reopens a blocker while a reviewer has the page open, the board rejects the stale approval and shows the updated reasons. The API checks the decision version and evidence revision before saving.
 
+![Sparkcube Labs Release Readiness Board showing mandatory checks, blocking defects and approval history for the Alpha project](docs/images/release-readiness-board-v2.png)
+
 | Choose a workflow | Start here |
 | --- | --- |
 | Try the in-memory Task Manager | Follow [local setup](#run-the-project), then start the two development servers. |
@@ -20,8 +22,6 @@ All three private npm manifests and OpenAPI target 2.0.0. A version number ident
 **What happens when a slow search finishes after a newer one?** The Task Manager must keep the latest results. A [component test](tests/integration/task-manager.test.ts) resolves the requests out of order and checks both cancellation and the final screen. [HTTP tests](tests/api/contract.spec.ts) verify query semantics against Express. [Browser tests](tests/e2e/tasks.spec.ts) exercise the real search control across three engines.
 
 This SDET portfolio from [Sparkcube Labs](https://github.com/sparkcubelabs) pairs a React and TypeScript application with its own API, test fixtures and CI evidence. The Task Manager’s in-memory store gives each test a fresh starting point. This Task Manager example needs no external account, database or AI service.
-
-![Task Manager with the create form, status filter, task statistics and two sample tasks](docs/images/task-manager.png)
 
 ## Historical Task Manager baseline
 
