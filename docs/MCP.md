@@ -1,6 +1,6 @@
 # Optional local Playwright MCP integration
 
-Status: 3B.15 configuration and acceptance procedure prepared; package installation, client connection and live smoke are not verified. The 3B.14 hosted CI run passed; local reviewer observations remain subject to human acceptance.
+The 3B.15 configuration and acceptance procedure are documented, but package installation, client connection and live smoke are not verified. The 3B.14 hosted CI run passed; local reviewer observations remain subject to human acceptance.
 
 ## 1. Scope and trust boundary
 

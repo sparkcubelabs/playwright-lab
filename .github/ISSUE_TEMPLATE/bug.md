@@ -7,7 +7,7 @@ For security reports follow SECURITY.md. Remove personal data, tokens, local pat
 
 ## Version and environment
 
-Commit or tag, OS, Node.js version and browser engine.
+Name the affected application or fixture. Include the commit or tag, OS, Node.js version and browser engine. For board rehearsals, include the failed step and whether cleanup completed. Omit credentials and raw reports.
 
 ## Steps to reproduce
 

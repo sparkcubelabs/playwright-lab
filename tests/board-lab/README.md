@@ -1,5 +1,15 @@
 # Release Board integration rehearsal
 
+## Choose a rehearsal
+
+| Command | Scope |
+| --- | --- |
+| `python3 -B tests/board-lab/gate.py` | Two fixture runs using synthetic identities and a test dashboard. Build the backend first. |
+| `npm run board:rehearse` | One [application run](application.mjs) against a disposable database with credential verification, sessions and the React UI. Run `npm run board:build` first. |
+| [Release qualification](../release/README.md) | Two application runs with mobile, Postman and performance checks plus the other release gates. |
+
+## Fixture mode
+
 This is test infrastructure. Run it from the project root using the existing locked installation and built backend. It has no durable credentials or persistent user-facing server. Never use its in-memory identity map for real accounts.
 
 Run `npm run build --workspace @sparkcubelabs/backend`, then `python3 -B tests/board-lab/gate.py`. Each execution requires rootless Linux amd64 Podman, the cached PostgreSQL image in pins.json and the matching Playwright Chromium browser. A locally installed k6 is optional. No installation, image pull, existing database or external identity provider is required by this command. The first failure stops the sequence. Repetitions are independent trials.

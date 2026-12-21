@@ -1,6 +1,6 @@
 # Reusable repository agent skills
 
-Status: the seven 3B.13 skill files passed structural validation and hosted CI at commit 708bd8a. A supplied Cline response recognized the authority and blocked incomplete evidence; Background Exec and NOT RUN were not stated explicitly. Full skill discovery and observed tool actions remain unconfirmed. 3B.14 added independent review; its hosted run passed. 3B.15 adds one local browser inspection skill. Skills are optional development guidance, never runtime/CI dependencies or permission grants.
+The current catalog contains nine skills. The original seven 3B.13 skill files passed structural validation and hosted CI at commit 708bd8a. A supplied Cline response recognized the authority and blocked incomplete evidence; Background Exec and NOT RUN were not stated explicitly. Full skill discovery and observed tool actions remain unconfirmed. 3B.14 added independent review; its hosted run passed. 3B.15 added one local browser inspection skill. Skills are optional development guidance, never runtime/CI dependencies or permission grants.
 
 ## Routing
 

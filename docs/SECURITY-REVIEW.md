@@ -1,5 +1,9 @@
 # Maintainer security review
 
+## Board release review
+
+Check the [release runner](../tests/release/README.md) against the reviewed image digests. Verify that database clusters and temporary containers were removed. Inspect the eight captures, generated Postman variables and dashboard data before sharing evidence. Keep raw exports, session information, local paths and the browser control endpoint private. Review the [application boundaries](BOARD.md) separately from the npm audit.
+
 ## Before sharing a commit
 
 Run these commands from a trusted checkout. Inspect the remote before fetching.

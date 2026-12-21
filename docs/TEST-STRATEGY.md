@@ -1,6 +1,6 @@
-# Sparkcube Task Manager — test strategy
+# Sparkcube Playwright Lab — test strategy
 
-The opening sections describe v1. The [Release Readiness Board](#release-readiness-board) section records the v2 proposal. See the [roadmap](ROADMAP-v2.md) for milestones.
+The opening sections cover the v1 Task Manager. Jump to the [Release Readiness Board](#release-readiness-board) for v2.0.0 or see the [roadmap](ROADMAP-v2.md) for the original plan.
 
 The [traceability matrix](TRACEABILITY-MATRIX.md) maps specifications to test objectives. Use the [release checklist](RELEASE.md) for run-specific acceptance.
 
@@ -52,9 +52,9 @@ Official reference: [Playwright best practices](https://playwright.dev/docs/best
 
 | Target | Status |
 | --- | --- |
-| Chromium | Initial local/CI target; native Chromium smoke and all 17 E2E scenarios passed |
-| Firefox / WebKit | 3B.16C: 18/18 per engine passed on hosted run #7 at 3f20826 |
-| Branded Safari / mobile | Not initial coverage; WebKit is not proof of Safari compatibility |
+| Chromium | 18 Task Manager baseline cases, 15 advanced cases and 36 separate Storybook cases. The board rehearsal runs additional Chromium journeys. |
+| Firefox / WebKit | Each engine repeats the 18 Task Manager baseline cases. The board also uses WebKit for the iPhone profile. |
+| Physical devices and branded Safari | Record manual results separately. The Pixel 5 and iPhone 13 profiles emulate mobile browsers. |
 
 Basic semantic HTML, accessible form labels and keyboard navigation remain mandatory. Phase 3B.16A/B adds a separate Chromium advanced suite, using the existing per-test fixture and no retries. Three axe scans cover the settled empty state, populated list/form and open deletion confirmation dialog. Axe selects WCAG 2.0/2.1 A/AA and 2.2 AA rule tags; detected violations fail the scan, and results (including incomplete checks) are retained as JSON attachments. Automated scans cannot establish WCAG conformance; manual screen-reader, keyboard and visual review remains necessary.
 
@@ -82,7 +82,7 @@ Accept the check only if the clean commit and lockfile stay unchanged, the build
 
 The December 17, 2026 local Vitest report at the 3B.16D baseline showed 37.14% global lines, 64.81% backend lines, 7.84% frontend lines, 97.22% domain lines and 100% frontend types/statistics lines. The HTTP adapter, frontend request client, React UI and both entrypoints had zero Vitest line coverage. The existing Playwright suites exercise the application independently; their execution is not merged into this metric.
 
-Add eleven real HTTP integration executions covering health, CRUD, exact HTTP filters, atomic validation errors, malformed/oversized bodies, missing routes/IDs and redacted unexpected errors. Add twelve frontend client executions covering empty and encoded filters, POST/PATCH/DELETE construction, error details and fallback, network rejection and cancellation. Tests exercise observable contracts with deterministic data; fetch is mocked only in client unit tests and restored after each case. Deliberate overlap with API/E2E is scoped to the adapter boundaries. No new dependency or application behavior change; the frontend client uses a NodeNext-compatible type-only import.
+The 3B.16E extension added eleven real HTTP integration cases covering health, CRUD, exact HTTP filters, atomic validation errors, malformed/oversized bodies, missing routes/IDs and redacted unexpected errors. Add twelve frontend client executions covering empty and encoded filters, POST/PATCH/DELETE construction, error details and fallback, network rejection and cancellation. Tests exercise observable contracts with deterministic data; fetch is mocked only in client unit tests and restored after each case. Deliberate overlap with API/E2E is scoped to the adapter boundaries. No new dependency or application behavior change; the frontend client uses a NodeNext-compatible type-only import.
 
 The 3B.16E baseline reached 56.19% Vitest line coverage. Twelve component executions now cover loading, search races, rejected writes, validation, editing and deletion. React Testing Library exercises Radix Dialog in jsdom. Playwright checks keyboard focus and modal behavior in real browsers.
 
@@ -98,7 +98,7 @@ Six service cases cover explicit priorities, clock rollback, generated identifie
 
 Configured: separate Playwright API, browser and advanced HTML/JUnit reports, browser failure traces/screenshots, Vitest JUnit and optional V8 text/HTML/LCOV/JSON-summary coverage. Coverage includes application TS/TSX source including untested files; it measures Vitest execution only, not API/browser test coverage. The local evidence runner captures one run of each gate and its exit code, logs, commit/dirty status, lockfile digest, runtime/tool versions and JUnit results in a unique ignored run directory. Missing or invalid expected reports fail evidence acceptance. Inspect/redact raw artifacts before sharing. CI uploads available run-specific evidence on completion (including test failure, excluding cancellation), with 14-day retention and hidden files excluded. See [CI guide](CI.md). Report flaky tests and diagnose rather than suppress them.
 
-Documentation gate: `python3 scripts/check_docs.py` checks structure and traceability; semantic review remains mandatory. Use `--baseline` before implementation.
+Documentation gate: `python3 scripts/check_docs.py` checks structure and traceability; semantic review remains mandatory. Reserve `--baseline` for the historical 3B.02 snapshot.
 
 Entry: approved relevant requirements and decisions, implemented test target, verified dependencies, deterministic setup and reachable environment. Exit for initial release: in-scope criteria mapped to actual tests or review evidence; lint/typecheck/build pass; unit/integration/API and supported Chromium E2E pass; 3B.16C additionally requires both Firefox and WebKit regression jobs to pass; no unresolved blocking defects or high/critical dependency findings without documented human exception. Vitest and Playwright API are included in the local validation gate; Run `npm run test:browser` and `npm run test:advanced` separately for the Chromium regression and advanced suites; the CI workflow runs the full evidence suite and verifies clean commit identity; hosted acceptance requires the actual run. Execution results require actual run evidence.
 
@@ -106,30 +106,28 @@ Run `npm audit` from first dependency installation, review all findings and inst
 
 ## Release Readiness Board
 
-Phase 4.04 implements the [domain policy checks](DOMAIN-POLICIES.md). Other v2 layers retain their individual matrix statuses. The [matrix](TRACEABILITY-MATRIX.md#release-readiness-board) tracks objectives. Keep the existing v1 gates active throughout planning.
+The [verification matrix](TRACEABILITY-MATRIX.md#release-readiness-board) distinguishes implemented checks from remaining objectives. The [board rehearsal](BOARD.md) covers PostgreSQL, authenticated HTTP and React. The [release runner](../tests/release/README.md) repeats that journey and adds Postman, mobile, k6 and Grafana checks. The original Task Manager suites run separately. Treat the cases below as verification objectives and confirm their implementation in the matrix.
 
 ### What must fail
 
 - Unit tests cover every policy outcome, including an empty checklist and a filtered-out blocker. A controlled rule inversion must break the appropriate test.
-- Component tests use Vitest, Testing Library, user-event and controlled responses to exercise stale queries, logout, accessible errors and failed saves. Use MSW only where an HTTP boundary adds value.
-- Use disposable PostgreSQL on rootless Podman locally and an equivalent CI database. Trial Testcontainers before adoption. Assign each worker its own database and each test its own fixtures. Never truncate shared state while other workers run.
+- Board component tests use Vitest, jsdom and controlled responses to exercise stale queries, logout and failed writes. Exercise the real HTTP boundary separately.
+- The local runner uses disposable PostgreSQL clusters on rootless Podman. The dispatch-only workflow checks the fixture separately. Keep independent databases for parallel runs and never truncate shared state.
 - Use two database clients with explicit synchronization for both commit orders. Inject an audit write failure and check the record, version and history after rollback.
-- Playwright API covers exact sets, schema, session expiry, CSRF, role denial and conditional writes. Keep the Postman CLI suite focused on executable documentation. Check documented operation paths and methods against OpenAPI, test sanitized examples and run a workflow against a fresh seed. Never upload real cookies or session data.
-- Browser tests keep independent reviewer and QA contexts. Wait for a confirmed reopen, then submit the stale decision. Check 412, refreshed blocker and absence of an approval event. No arbitrary sleeps or automatic retries.
+- The Playwright API suite targets the Task Manager. The board HTTP rehearsal exercises sessions, CSRF, role denial and conditional writes. Compare the Postman workflow with OpenAPI and run it against a fresh seed. Never upload real cookies or session data.
+- The browser journey confirms the mobile reopen before the reviewer submits a stale approval. It checks one PUT, a refreshed status and a disabled approval action. HTTP and database probes separately check preconditions and persisted effects.
 - Keep Chromium, Firefox, WebKit and widths 320, 768 and 1280. Add touch and rotation in mobile projects. Record physical Android and iOS checks separately. Review keyboard navigation and screen reader behavior manually. Pin visual baselines to deterministic fonts, data and browser environments.
 
 ### Coverage and release acceptance
 
-Keep the aggregate 95% gate when adding package-level checks. Measure Vitest V8 lines, statements, functions and branches independently for each application and any executable shared package. Keep entry points and locally maintained UI components in scope. Publish per-package and aggregate reports. Do not mix Playwright, Postman or Python counts into V8 coverage.
+The evidence runner applies 95% floors globally and separately to both applications. Include entry points and locally maintained UI components. Vitest V8 coverage excludes Playwright, Postman and Python execution.
 
 | Milestone | Lines | Statements | Functions | Branches |
 | --- | --- | --- | --- | --- |
 | Current global minimum | 95% | 95% | 95% | 95% |
-| 4.09 proposed per package | 92% | 92% | 94% | 90% |
-| 4.13 proposed per package | 94% | 94% | 95% | 93% |
-| 4.16 required per package | 95% | 95% | 95% | 95% |
+| Backend and frontend, each | 95% | 95% | 95% | 95% |
 
-Raise thresholds only after measured evidence. Never lower a stronger gate. Require 100% branches for pure authorization and readiness modules. Reject missing reports, absent packages and unexpected skips. Rehearse a below-floor failure. Review uncovered risks even on a passing run.
+Raise thresholds only after measured evidence. Never lower a stronger gate. Require 100% branch coverage for access, decisions, defects and readiness. Reject missing reports, absent packages and unexpected skips. Rehearse a below-floor failure. Review uncovered risks even on a passing run.
 
 Run core verification on PRs. Schedule heavier repetitions and performance tests on a controlled host. Review k6 measurements before choosing budgets. Require release evidence tied to the same clean commit and lockfile, including independent reports for each engine, mobile, accessibility, contract, Postman, security, reliability and manual gaps. Redact artifacts before publication.
 

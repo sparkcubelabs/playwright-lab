@@ -1,6 +1,6 @@
 # Release Board contract preview
 
-Run from the root after the locked installation and Chromium setup.
+The [OpenAPI 3.1 document](openapi.json) describes the 2.0.0 board. Run the preview from the repository root after the locked installation and Chromium setup. Use the [board guide](../../docs/BOARD.md) to exercise the application against PostgreSQL.
 
 - Run `python3 -B contracts/v2/check.py` for asset validation, contract examples, schema comparison, Postman request replay and a Chromium rendering test.
 - Run `python3 -B contracts/v2/check.py --serve` and open <http://127.0.0.1:4179/docs>. Stop with Ctrl+C. The versioned specification is served at `/openapi.json`.

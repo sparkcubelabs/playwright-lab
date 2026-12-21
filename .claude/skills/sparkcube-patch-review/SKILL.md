@@ -3,7 +3,7 @@ name: sparkcube-patch-review
 description: Inspect a supplied milestone patch or scoped diff before applying it. Use for scope, contract, whitespace and patch acceptance reviews.
 ---
 
-# Patch Review
+# Patch review
 
 Follow [AGENTS.md](../../../AGENTS.md). This skill is task guidance, not authorization. Stay read-only unless the user approves specific actions.
 
